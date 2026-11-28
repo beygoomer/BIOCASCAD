@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#307a3e">
-<link rel="manifest" href="manifest.json">
-<title>BIOCASCADE v14.4 — Kişisel Hesap &amp; Lab Suite</title>
+<link rel="manifest" href="manifest.webmanifest">
+<title>BIOCASCAD v14.4 — Kişisel Hesap &amp; Lab Suite</title>
 <style>
 :root {
   --bg: #071510;
@@ -38,6 +38,86 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   min-height: 100vh;
+}
+/* SİNEMATİK DNA SİMÜLASYON AÇILIŞI */
+.bio-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at center, #0a241a 0%, #030b08 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bio-intro-overlay.intro-exit {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+#dnaCanvas {
+  width: 100%;
+  max-width: 440px;
+  height: 280px;
+  display: block;
+}
+.intro-hud {
+  text-align: center;
+  margin-top: -10px;
+  z-index: 2;
+  padding: 0 20px;
+}
+.intro-brand {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #ffffff;
+  text-shadow: 0 0 20px rgba(52, 211, 153, 0.6);
+  margin: 0;
+}
+.intro-sub {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #34d399;
+  margin-top: 6px;
+  font-weight: 700;
+}
+.intro-seq-stream {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #95b8a8;
+  letter-spacing: 1.5px;
+  min-height: 16px;
+}
+.intro-progress-wrap {
+  width: 220px;
+  height: 3px;
+  background: rgba(52, 211, 153, 0.15);
+  border-radius: 99px;
+  margin: 14px auto 0;
+  overflow: hidden;
+}
+.intro-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #059669, #6ee7b7);
+  box-shadow: 0 0 10px #34d399;
+  transition: width 0.2s linear;
+}
+.skip-intro-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
 }
 /* GİRİŞ & KAYIT EKRANI STİLLERİ */
 .auth-overlay {
@@ -734,11 +814,25 @@ td { color: var(--ink); }
 </head>
 <body>
 
+<!-- DNA SİMÜLASYON AÇILIŞ EKRANI -->
+<div class="bio-intro-overlay" id="bioIntroOverlay">
+  <button type="button" class="skip-intro-btn" onclick="finishBioIntro()">ATLA ⏭</button>
+  <canvas id="dnaCanvas" width="440" height="280"></canvas>
+  <div class="intro-hud">
+    <h1 class="intro-brand">BIOCASCAD</h1>
+    <div class="intro-sub">GENOMİK &amp; PROTEOMİK ANALİZ MOTORU</div>
+    <div class="intro-seq-stream" id="introSeqText">5'-ATG GAG GAG CCG CAG TCA-3'</div>
+    <div class="intro-progress-wrap">
+      <div class="intro-progress-bar" id="introProgressBar"></div>
+    </div>
+  </div>
+</div>
+
 <!-- KİŞİSEL KAYIT & SADE GİRİŞ EKRANI -->
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCADE v14.4</h1>
+    <h1 class="auth-title">BIOCASCAD v14.4</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı bilgilerinizle giriş yapın veya telefon / e-posta kodu ile hesap oluşturun.</p>
 
     <div class="auth-tabs">
@@ -839,7 +933,7 @@ td { color: var(--ink); }
   <div class="brand-stage">
     <div class="brand-plaque">
       <div class="brand-top">
-        <div class="brand-mark"><span class="live-dot"></span>BIOCASCADE</div>
+        <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
         <span class="brand-tag">LAB SUITE v14.4</span>
       </div>
       <div class="header-sub">Veri &amp; Grafik, Renkli Dizi / ORF / Peptit, Dilüsyon Hesabı &amp; Kişisel Lab Konsolu</div>
@@ -1052,7 +1146,7 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCADE v14.4</span>
+    <span>BIOCASCAD v14.4</span>
   </div>
 </div>
 
@@ -1291,7 +1385,7 @@ td { color: var(--ink); }
           body: JSON.stringify({
             phone: normalizedPhone,
             code: code,
-            message: "BIOCASCADE dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
+            message: "BIOCASCAD dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
           })
         });
         if (!smsRes.ok) throw new Error("SMS servisi HTTP " + smsRes.status);
@@ -1314,9 +1408,9 @@ td { color: var(--ink); }
           headers: mailHeaders,
           body: JSON.stringify({
             to: normalizedEmail,
-            subject: "BIOCASCADE Dogrulama Kodu",
+            subject: "BIOCASCAD Dogrulama Kodu",
             code: code,
-            text: "BIOCASCADE hesap dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
+            text: "BIOCASCAD hesap dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
           })
         });
         if (!mailRes.ok) throw new Error("E-posta servisi HTTP " + mailRes.status);
@@ -2810,7 +2904,7 @@ td { color: var(--ink); }
   function downloadReport() {
     if (!records.length) { setFb("Kayıt yok."); return; }
     var owner = activeUser ? activeUser.name : "Kullanici";
-    var lines = ["BIOCASCADE v14.4 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
+    var lines = ["BIOCASCAD v14.4 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       lines.push("#" + (i+1) + " | " + r.time + " | " + r.mode + (r.tag ? " [" + r.tag + "]" : "") + " | " + r.variant);
@@ -2823,7 +2917,7 @@ td { color: var(--ink); }
     var txt = lines.join("\n");
     el("reportArea").value = txt;
     el("reportBox").style.display = "block";
-    triggerDownload(txt, "biocascade_rapor.txt", "text/plain;charset=utf-8");
+    triggerDownload(txt, "biocascad_rapor.txt", "text/plain;charset=utf-8");
     setFb("TXT raporu indirildi.");
   }
 
@@ -2835,13 +2929,13 @@ td { color: var(--ink); }
       var cols = [i+1, r.time, r.mode, r.tag || "", r.species || "", r.variant, r.params || "", r.customData || "", r.seq || "", r.note || ""];
       rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
     }
-    triggerDownload("\uFEFF" + rows.join("\n"), "biocascade_kayitlar.csv", "text/csv;charset=utf-8");
+    triggerDownload("\uFEFF" + rows.join("\n"), "biocascad_kayitlar.csv", "text/csv;charset=utf-8");
     setFb("CSV dosyası indirildi.");
   }
 
   function exportJSON() {
     if (!records.length) { setFb("Kayıt yok."); return; }
-    triggerDownload(JSON.stringify(records, null, 2), "biocascade_yedek.json", "application/json");
+    triggerDownload(JSON.stringify(records, null, 2), "biocascad_yedek.json", "application/json");
     setFb("JSON yedeği indirildi.");
   }
 
@@ -2915,6 +3009,109 @@ td { color: var(--ink); }
       navigator.serviceWorker.register("./sw.js").catch(function() {});
     });
   }
+
+  /* SİNEMATİK DNA SARMALI AÇILIŞ SİMÜLASYONU */
+  var introAnimId = null;
+  var introFinished = false;
+
+  function finishBioIntro() {
+    if (introFinished) return;
+    introFinished = true;
+    if (introAnimId) cancelAnimationFrame(introAnimId);
+    var ov = document.getElementById("bioIntroOverlay");
+    if (ov) {
+      ov.classList.add("intro-exit");
+      setTimeout(function() {
+        if (ov && ov.parentNode) ov.style.display = "none";
+      }, 680);
+    }
+  }
+  window.finishBioIntro = finishBioIntro;
+
+  (function startDnaIntroSimulation() {
+    var canvas = document.getElementById("dnaCanvas");
+    var bar = document.getElementById("introProgressBar");
+    var seqEl = document.getElementById("introSeqText");
+    if (!canvas || !canvas.getContext) {
+      finishBioIntro();
+      return;
+    }
+    var ctx = canvas.getContext("2d");
+    var w = canvas.width;
+    var h = canvas.height;
+    var startTime = performance.now();
+    var duration = 2400;
+    var codons = [
+      "5'-ATG GAG GAG CCG CAG TCA-3'",
+      "ORF TARAMASI: +1 / +2 / +3 ÇERÇEVE...",
+      "PEPTİT SENTEZİ: Met-Glu-Glu-Pro-Gln-Ser",
+      "ŞİFRELİ LAB KASASI DOĞRULANDI [OK]"
+    ];
+
+    function renderFrame(now) {
+      if (introFinished) return;
+      var elapsed = now - startTime;
+      var progress = Math.min(1, elapsed / duration);
+
+      if (bar) bar.style.width = (progress * 100).toFixed(1) + "%";
+      if (seqEl) {
+        var idx = Math.min(codons.length - 1, Math.floor(progress * codons.length));
+        seqEl.textContent = codons[idx];
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      var t = elapsed * 0.0045;
+      var pairs = 18;
+      var spacing = (w - 100) / pairs;
+      var centerY = h / 2;
+      var amp = 48;
+
+      var scanX = 50 + ((elapsed * 0.25) % (w - 100));
+      var grad = ctx.createLinearGradient(scanX - 25, 0, scanX + 25, 0);
+      grad.addColorStop(0, "rgba(52, 211, 153, 0)");
+      grad.addColorStop(0.5, "rgba(52, 211, 153, 0.28)");
+      grad.addColorStop(1, "rgba(52, 211, 153, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(scanX - 25, 30, 50, h - 60);
+
+      for (var i = 0; i <= pairs; i++) {
+        var x = 50 + i * spacing;
+        var phase = t + i * 0.42;
+        var y1 = centerY + Math.sin(phase) * amp;
+        var y2 = centerY + Math.sin(phase + Math.PI) * amp;
+        var depth1 = Math.cos(phase);
+        var depth2 = Math.cos(phase + Math.PI);
+
+        ctx.strokeStyle = "rgba(110, 231, 183, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+
+        var r1 = 4.5 + depth1 * 1.8;
+        ctx.fillStyle = depth1 > 0 ? "#34d399" : "#059669";
+        ctx.beginPath();
+        ctx.arc(x, y1, Math.max(2.5, r1), 0, Math.PI * 2);
+        ctx.fill();
+
+        var r2 = 4.5 + depth2 * 1.8;
+        ctx.fillStyle = depth2 > 0 ? "#6ee7b7" : "#047857";
+        ctx.beginPath();
+        ctx.arc(x, y2, Math.max(2.5, r2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (progress < 1) {
+        introAnimId = requestAnimationFrame(renderFrame);
+      } else {
+        setTimeout(finishBioIntro, 200);
+      }
+    }
+
+    introAnimId = requestAnimationFrame(renderFrame);
+  })();
 
   (function boot() {
     try {
