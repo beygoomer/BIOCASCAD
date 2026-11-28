@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#307a3e">
+<link rel="manifest" href="manifest.json">
+<title>BIOCASCADE v14.4 — Kişisel Hesap &amp; Lab Suite</title>
+<style>
+:root {
+  --bg: #071510;
+  --bg-grad: radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.22), transparent 42%),
+               radial-gradient(circle at 88% 18%, rgba(56, 189, 148, 0.14), transparent 45%),
+               linear-gradient(165deg, #06120d 0%, #0b2018 55%, #07140f 100%);
+  --surface: rgba(13, 33, 25, 0.88);
+  --surface-elev: rgba(19, 46, 35, 0.96);
+  --surface-soft: rgba(9, 24, 18, 0.78);
+  --ink: #ecfdf5;
+  --muted: #95b8a8;
+  --primary: #10b981;
+  --primary-bright: #34d399;
+  --primary-dark: #059669;
+  --accent-bg: rgba(16, 185, 129, 0.15);
+  --border: rgba(52, 211, 153, 0.24);
+  --border-strong: rgba(52, 211, 153, 0.52);
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.45);
+  --danger-ink: #fca5a5;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-border: rgba(251, 191, 36, 0.45);
+  --warn-ink: #fde68a;
+}
+* { box-sizing: border-box; font-family: "Segoe UI", Consolas, monospace; }
+body {
+  margin: 0;
+  padding: 24px 18px;
+  background: var(--bg-grad);
+  background-color: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+/* GİRİŞ & KAYIT EKRANI STİLLERİ */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.2), rgba(4, 15, 11, 0.98) 70%);
+  backdrop-filter: blur(18px);
+}
+.auth-card {
+  width: 100%;
+  max-width: 470px;
+  margin: auto;
+  padding: 26px 24px;
+  background: rgba(12, 31, 24, 0.96);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.auth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid var(--border-strong);
+  color: #6ee7b7;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+}
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+}
+.auth-desc {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 5px;
+  background: rgba(6, 19, 14, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.auth-tab-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.auth-tab-btn.active {
+  background: linear-gradient(135deg, #065f46, #059669);
+  border-color: var(--primary-bright);
+  color: #ffffff;
+}
+.channel-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.channel-btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(6, 19, 14, 0.78);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.channel-btn.active {
+  background: var(--accent-bg);
+  border-color: var(--primary-bright);
+  color: #a7f3d0;
+}
+.auth-field { margin-bottom: 12px; }
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.auth-input-wrap input { padding-right: 68px; }
+.toggle-pass-btn {
+  position: absolute;
+  right: 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-error {
+  display: none;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.auth-ok {
+  display: none;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid var(--border-strong);
+  color: #a7f3d0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.otp-inbox-box {
+  display: none;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.otp-code-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: rgba(6, 19, 14, 0.9);
+  border: 1px solid var(--warn-border);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+.otp-verify-panel {
+  display: none;
+  padding: 13px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(6, 19, 14, 0.85);
+  border: 1px solid var(--border-strong);
+}
+.otp-input {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 6px;
+}
+.strength-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-top: 6px;
+  overflow: hidden;
+}
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.auth-links {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.container {
+  display: none;
+  max-width: 1160px;
+  margin: auto;
+  padding: 24px;
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.brand-stage {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (max-width: 820px) {
+  .brand-stage { grid-template-columns: 1fr; }
+}
+.brand-plaque {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(14, 116, 144, 0.16));
+  border: 1px solid var(--border-strong);
+}
+.brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #ffffff;
+}
+.brand-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #34d399;
+  color: #041b12;
+}
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+  animation: pulseDot 1.8s infinite ease-in-out;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.65; }
+}
+.header-sub { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.pulse-line {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #a7f3d0;
+  background: rgba(6, 20, 14, 0.72);
+  border-left: 3px solid var(--primary-bright);
+  padding: 6px 12px;
+  border-radius: 0 8px 8px 0;
+}
+.telemetry-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+}
+.telemetry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.telemetry-head {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #a7f3d0;
+}
+.lock-now-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lock-now-btn:hover { background: rgba(239, 68, 68, 0.25); }
+.header-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mini-stat {
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: rgba(6, 19, 14, 0.75);
+  font-size: 10px;
+  text-align: center;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.mini-stat strong { display: block; font-size: 17px; color: #34d399; margin-bottom: 2px; }
+.guide-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.guide-step {
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.guide-step strong { color: #a7f3d0; display: block; margin-bottom: 2px; font-size: 11px; }
+.boot-box {
+  max-height: 70px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary-bright);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 13px;
+  margin-bottom: 20px;
+}
+.option-btn {
+  padding: 16px 17px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.option-btn:hover {
+  background: rgba(24, 58, 44, 0.96);
+  border-color: var(--border-strong);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.16);
+}
+.option-btn:active { transform: translateY(0) scale(0.99); }
+.option-btn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #065f46, #059669);
+  border-color: var(--primary-bright);
+  box-shadow: 0 12px 26px rgba(16, 185, 129, 0.28);
+}
+.option-btn.active .option-desc { color: rgba(236, 253, 245, 0.92); }
+.option-title { display: block; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 6px; }
+.option-desc { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.workspace {
+  display: none;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.ws-title {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  color: var(--primary-bright);
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 11.5px;
+}
+.preset-btn {
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+.preset-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--primary-bright);
+  color: #a7f3d0;
+  transform: translateY(-1px);
+}
+.preset-btn:active { transform: scale(0.97); }
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dyn-box {
+  padding: 15px;
+  margin-bottom: 14px;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.dyn-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--primary-bright);
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: #a7f3d0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: rgba(6, 19, 14, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 12.5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+textarea { min-height: 70px; resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary-bright);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+.btn-section-label {
+  width: 100%;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  margin: 14px 0;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.btn-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(52, 211, 153, 0.14);
+  margin: 4px 0;
+}
+.run-btn, .secondary-btn, .danger-btn, .del-btn {
+  min-height: 36px;
+  padding: 7px 13px;
+  cursor: pointer;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.run-btn:active, .secondary-btn:active, .danger-btn:active, .del-btn:active {
+  transform: scale(0.97);
+}
+.run-btn {
+  color: #041b12;
+  background: linear-gradient(135deg, #34d399, #10b981);
+  border: 1px solid #6ee7b7;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+}
+.run-btn:hover {
+  background: linear-gradient(135deg, #6ee7b7, #34d399);
+  transform: translateY(-1px);
+}
+.secondary-btn {
+  color: var(--ink);
+  background: rgba(11, 29, 22, 0.9);
+  border: 1px solid var(--border);
+}
+.secondary-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--primary-bright);
+  color: #a7f3d0;
+  transform: translateY(-1px);
+}
+.danger-btn, .del-btn {
+  color: var(--danger-ink);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+}
+.danger-btn:hover, .del-btn:hover { background: rgba(239, 68, 68, 0.24); }
+.feedback {
+  padding: 12px 15px;
+  margin-bottom: 12px;
+  color: #d1fae5;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--primary-bright);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+.feedback.pop { transform: translateX(4px); }
+.card {
+  padding: 15px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.65;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+.seq-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 9px;
+  background: rgba(6, 18, 13, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.base-box {
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(20, 44, 34, 0.85);
+  color: #e2e8f0;
+}
+.base-box.start-b { background: rgba(16, 185, 129, 0.28); border-color: #34d399; color: #a7f3d0; }
+.base-box.stop-b { background: rgba(239, 68, 68, 0.28); border-color: #f87171; color: #fecaca; }
+.mut-mark {
+  background: rgba(16, 185, 129, 0.26);
+  color: #6ee7b7;
+  font-weight: 700;
+  border: 1px solid #34d399;
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.codon-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  margin: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(8, 22, 16, 0.85);
+  font-size: 11px;
+  color: #d1fae5;
+}
+.codon-chip.stop-c {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--accent-bg);
+  color: #6ee7b7;
+  border: 1px solid var(--border-strong);
+}
+.badge.warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(251, 191, 36, 0.45); }
+.badge.stop { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
+.best-row { background: rgba(16, 185, 129, 0.16); font-weight: 700; }
+.cmp-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: end;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+th, td {
+  padding: 8px 10px;
+  text-align: left;
+  border: 1px solid var(--border);
+}
+th { color: #a7f3d0; background: rgba(16, 185, 129, 0.14); }
+td { color: var(--ink); }
+.diff-cell { background: rgba(245, 158, 11, 0.2); font-weight: 700; color: #fde68a; }
+.chk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chk-row input { width: auto; accent-color: var(--primary-bright); }
+.saved-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-top: 8px;
+  background: rgba(8, 22, 16, 0.72);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary-bright);
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+.saved-text { flex: 1; overflow-wrap: anywhere; }
+.item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.del-btn { min-height: 28px; padding: 4px 9px; }
+.chart-wrap {
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(6, 18, 13, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  color: #a7f3d0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+}
+.small-note { color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- KİŞİSEL KAYIT & SADE GİRİŞ EKRANI -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
+    <h1 class="auth-title">BIOCASCADE v14.4</h1>
+    <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı bilgilerinizle giriş yapın veya telefon / e-posta kodu ile hesap oluşturun.</p>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">GİRİŞ YAP</button>
+      <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">KAYIT OL</button>
+    </div>
+
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-ok" id="authOk"></div>
+
+    <!-- DOĞRULAMA KODU BİLDİRİM KUTUSU -->
+    <div class="otp-inbox-box" id="otpInboxBox">
+      <div id="otpInboxHeader">Doğrulama Kodu Gönderildi:</div>
+      <div class="otp-code-pill" id="otpPreviewCode">000000</div>
+      <div class="small-note" id="otpTimerLabel" style="margin-top:4px;color:#fde68a">Geçerlilik süresi: 120 sn</div>
+    </div>
+
+    <!-- SADE GİRİŞ FORMU (YALNIZCA KAYIT BİLGİSİ + ŞİFRE) -->
+    <form id="loginFormPanel" onsubmit="handleUserLogin(event)">
+      <div class="auth-field">
+        <label for="loginIdentifierInput">TELEFON NUMARASI VEYA E-POSTA</label>
+        <input id="loginIdentifierInput" type="text" placeholder="Kayıtlı telefon veya e-postanız" autocomplete="username" required>
+      </div>
+      <div class="auth-field">
+        <label for="loginPasswordInput">ŞİFRE</label>
+        <div class="auth-input-wrap">
+          <input id="loginPasswordInput" type="password" placeholder="Şifreniz..." autocomplete="current-password" required>
+          <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('loginPasswordInput', this)">GÖSTER</button>
+        </div>
+      </div>
+      <button type="submit" class="run-btn" id="loginSubmitBtn" style="width:100%;font-size:12px;">GİRİŞ YAP</button>
+
+      <div class="auth-links">
+        <span class="small-note" id="registeredCountLabel">Kayıtlı hesap: 0</span>
+        <button type="button" class="link-btn" onclick="switchAuthTab('register')">Hesabın yok mu? Kayıt Ol</button>
+      </div>
+    </form>
+
+    <!-- KAYIT OL FORMU -->
+    <div id="registerFormPanel" style="display:none">
+      <div class="channel-tabs">
+        <button type="button" class="channel-btn active" id="chPhoneBtn" onclick="selectRegChannel('phone')">TELEFON İLE KAYIT</button>
+        <button type="button" class="channel-btn" id="chEmailBtn" onclick="selectRegChannel('email')">E-POSTA İLE KAYIT</button>
+      </div>
+
+      <div class="auth-field">
+        <label for="regFullNameInput">AD SOYAD / KULLANICI ADI</label>
+        <input id="regFullNameInput" type="text" placeholder="Örn: Ahmet Yılmaz">
+      </div>
+
+      <div class="auth-field" id="regPhoneField">
+        <label for="regPhoneInput">TELEFON NUMARASI</label>
+        <input id="regPhoneInput" type="tel" placeholder="Örn: 0555 123 45 67">
+      </div>
+
+      <div class="auth-field" id="regEmailField" style="display:none">
+        <label for="regEmailInput">E-POSTA ADRESİ</label>
+        <input id="regEmailInput" type="email" placeholder="Örn: kullanici@ornek.com">
+      </div>
+
+      <div class="auth-field">
+        <label for="regPasswordInput">GİRİŞ ŞİFRESİ BELİRLE (MİN. 6 KARAKTER)</label>
+        <div class="auth-input-wrap">
+          <input id="regPasswordInput" type="password" placeholder="Girişte kullanacağınız şifre..." oninput="evalPassStrength(this.value)">
+          <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('regPasswordInput', this)">GÖSTER</button>
+        </div>
+        <div class="strength-meter"><div class="strength-fill" id="passStrengthBar"></div></div>
+        <div class="small-note" id="passStrengthText" style="margin-top:4px">Şifre gücü: -</div>
+      </div>
+
+      <div class="auth-field">
+        <label for="regPasswordConfirm">ŞİFRE (TEKRAR)</label>
+        <input id="regPasswordConfirm" type="password" placeholder="Şifreyi tekrar girin...">
+      </div>
+
+      <button type="button" class="run-btn" id="sendCodeBtn" style="width:100%;font-size:12px;" onclick="requestVerificationCode()">DOĞRULAMA KODU GÖNDER</button>
+
+      <!-- KOD DOĞRULAMA ADIMI -->
+      <div class="otp-verify-panel" id="otpVerifyPanel" style="margin-top:12px">
+        <label for="otpCodeInput">GELEN 6 HANELİ DOĞRULAMA KODU</label>
+        <input id="otpCodeInput" class="otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="••••••">
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" class="run-btn" style="flex:1" onclick="verifyCodeAndCompleteReg()">KODU DOĞRULA VE GİRİŞ YAP</button>
+          <button type="button" class="secondary-btn" onclick="requestVerificationCode()">TEKRAR GÖNDER</button>
+        </div>
+      </div>
+
+      <div class="auth-links">
+        <span class="small-note">Doğrulama sonrası otomatik giriş yapılır</span>
+        <button type="button" class="link-btn" onclick="switchAuthTab('login')">Zaten hesabım var</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANA UYGULAMA -->
+<div class="container" id="mainAppContainer">
+  <div class="brand-stage">
+    <div class="brand-plaque">
+      <div class="brand-top">
+        <div class="brand-mark"><span class="live-dot"></span>BIOCASCADE</div>
+        <span class="brand-tag">LAB SUITE v14.4</span>
+      </div>
+      <div class="header-sub">Veri &amp; Grafik, Renkli Dizi / ORF / Peptit, Dilüsyon Hesabı &amp; Kişisel Lab Konsolu</div>
+      <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya hazır senaryoya tıkla.</div>
+    </div>
+    <div class="telemetry-panel">
+      <div class="telemetry-top">
+        <div class="telemetry-head" id="activeUserLabel">KULLANICI: -</div>
+        <button type="button" class="lock-now-btn" onclick="lockAppNow('Çıkış yapıldı / Ekran kilitlendi')">ÇIKIŞ / KİLİTLE</button>
+      </div>
+      <div class="header-stats">
+        <div class="mini-stat"><strong id="statRuns">0</strong><span>İŞLEM</span></div>
+        <div class="mini-stat"><strong id="statLoaded">0</strong><span>SATIR</span></div>
+        <div class="mini-stat"><strong id="statRecs">0</strong><span>KAYIT</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-strip">
+    <div class="guide-step"><strong>1. Modül veya Senaryo Seç</strong>Çalışma alanını aç; istersen hazır senaryo ile saniyede dene.</div>
+    <div class="guide-step"><strong>2. Dizi veya Ölçüm Gir</strong>FASTA/baz dizisi veya sayısal ölçüm yapıştır ya da dosya yükle.</div>
+    <div class="guide-step"><strong>3. Analiz Et &amp; Kaydet</strong>Grafik, ORF ve peptit çıktısını incele; kişisel kasana kaydet.</div>
+  </div>
+
+  <div class="boot-box" id="bootLog">
+    <div>[OK] Kişisel hesap ve şifreli kayıt motoru hazır (v14.4).</div>
+  </div>
+
+  <div class="grid" id="moduleGrid">
+    <button type="button" class="option-btn" onclick="selectModule('Insan / Memeli', this)">
+      <span class="option-title">İNSAN / MEMELİ</span>
+      <span class="option-desc">Gen, protein, hücre hattı ve inkübasyon</span>
+    </button>
+    <button type="button" class="option-btn" onclick="selectModule('Bitki / Eksplant', this)">
+      <span class="option-title">BİTKİ / EKSPLANT</span>
+      <span class="option-desc">Doku kültürü, hormon dengesi ve fotoperiyot</span>
+    </button>
+    <button type="button" class="option-btn" onclick="selectModule('Mantar / Mikrop', this)">
+      <span class="option-title">MANTAR / MİKROP</span>
+      <span class="option-desc">Besiyeri, sıcaklık, rpm ve indüksiyon</span>
+    </button>
+    <button type="button" class="option-btn" onclick="selectModule('Virus / Vektor', this)">
+      <span class="option-title">VİRÜS / VEKTÖR</span>
+      <span class="option-desc">Vektör sistemi, MOI ve BSL düzeyi</span>
+    </button>
+    <button type="button" class="option-btn" onclick="selectModule('Mutasyon & Zincir', this)">
+      <span class="option-title">MUTASYON &amp; ZİNCİR</span>
+      <span class="option-desc">Kodon etkisi, protein ve yolak akışı</span>
+    </button>
+    <button type="button" class="option-btn" onclick="selectModule('Lab Protokol Kalkani', this)">
+      <span class="option-title">LAB PROTOKOL KALKANI</span>
+      <span class="option-desc">Sapma analizi ve kritik kontrol noktası</span>
+    </button>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <h2 class="ws-title" id="wsTitle">ÇALIŞMA ALANI</h2>
+
+    <div class="preset-bar">
+      <strong>HIZLI ÖRNEKLER:</strong>
+      <button type="button" class="preset-btn" onclick="applyPreset('missense')">TP53 Missense</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('nonsense')">Erken STOP</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('plant')">Bitki MS + BAP/NAA</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('protocol')">Protokol Sapması</button>
+    </div>
+
+    <div class="dyn-box">
+      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME (.CSV / .TSV / .TXT / .FA / .JSON)</div>
+      <div class="btn-group" style="margin:0 0 8px 0;padding:8px">
+        <button type="button" class="run-btn" onclick="triggerWorkFile()">VERİ DOSYASI YÜKLE</button>
+        <button type="button" class="secondary-btn" onclick="analyzeUploadedPool()">YÜKLÜ VERİYİ ANALİZ ET</button>
+        <button type="button" class="secondary-btn" onclick="saveUploadedToRecords()">YÜKLÜ VERİYİ KAYDA AL</button>
+      </div>
+      <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" style="display:none" onchange="handleWorkFile(this)">
+      <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — CSV, TSV, FASTA veya JSON seçebilirsin.</div>
+      <div id="uploadedRowsBox"></div>
+    </div>
+
+    <div class="dyn-box">
+      <div class="dyn-title">DİLÜSYON / STOK HAZIRLAMA (C1 · V1 = C2 · V2)</div>
+      <div class="form-row" style="margin-bottom:8px">
+        <div>
+          <label for="c1Input">STOK DERİŞİM (C1)</label>
+          <input id="c1Input" type="number" step="any" value="100">
+        </div>
+        <div>
+          <label for="c2Input">HEDEF DERİŞİM (C2)</label>
+          <input id="c2Input" type="number" step="any" value="10">
+        </div>
+        <div>
+          <label for="v2Input">SON HACİM (V2)</label>
+          <input id="v2Input" type="number" step="any" value="50">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button type="button" class="secondary-btn" style="width:100%" onclick="calcDilution()">DİLÜSYON HESAPLA</button>
+        </div>
+      </div>
+      <div id="dilutionResult" class="small-note">Stok (V1) ve çözücü hacmi burada görünür.</div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label for="speciesSelect">TÜR</label>
+        <select id="speciesSelect">
+          <option value="homo_sapiens">Homo sapiens</option>
+          <option value="arabidopsis_thaliana">Arabidopsis thaliana</option>
+          <option value="saccharomyces_cerevisiae">Saccharomyces cerevisiae</option>
+          <option value="mus_musculus">Mus musculus</option>
+        </select>
+      </div>
+      <div>
+        <label for="geneInput">GEN / ÖRNEK KODU</label>
+        <input id="geneInput" type="text" value="TP53">
+      </div>
+      <div>
+        <label for="tagInput">ETİKET</label>
+        <input id="tagInput" type="text" placeholder="Örn: Seri-1">
+      </div>
+      <div>
+        <label for="posInput">POZİSYON (BAZ)</label>
+        <input id="posInput" type="number" value="5" min="1">
+      </div>
+      <div>
+        <label for="changeType">DEĞİŞİKLİK TİPİ</label>
+        <select id="changeType">
+          <option value="Nokta Mutasyon">Nokta Mutasyon</option>
+          <option value="Knockout">Knockout</option>
+          <option value="Asiri Ifade">Aşırı İfade</option>
+        </select>
+      </div>
+      <div>
+        <label for="newVal">YENİ BAZ</label>
+        <input id="newVal" type="text" value="G" maxlength="1">
+      </div>
+    </div>
+
+    <div class="dyn-box">
+      <div class="dyn-title" id="dynTitle">MODÜLE ÖZEL PARAMETRELER</div>
+      <div class="form-row" id="dynamicParamsRow" style="margin-bottom:0"></div>
+    </div>
+
+    <label for="seqInput">DİZİ / FASTA</label>
+    <textarea id="seqInput" placeholder="&gt;TP53_fragman&#10;ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea>
+
+    <div style="margin-top:12px">
+      <label for="customDataInput">SAYISAL / ÖLÇÜM VERİSİ</label>
+      <textarea id="customDataInput" placeholder="12.4, 13.1, 12.8, 19.5"></textarea>
+    </div>
+
+    <div style="margin-top:12px">
+      <label for="noteInput">NOT</label>
+      <textarea id="noteInput" placeholder="Deney notu..."></textarea>
+    </div>
+
+    <div class="btn-group">
+      <div class="btn-section-label">TEMEL İŞLEMLER</div>
+      <button type="button" class="secondary-btn" onclick="analyzeSeq()">DİZİ, ORF &amp; PEPTİT</button>
+      <button type="button" class="secondary-btn" onclick="analyzeCustomData()">VERİ &amp; GRAFİK</button>
+      <button type="button" class="secondary-btn" onclick="showMutant()">MUTANT &amp; AA</button>
+      <button type="button" class="run-btn" onclick="runSim()">SİMÜLASYON</button>
+      <button type="button" class="run-btn" id="saveBtn" onclick="saveRec()">KAYDA EKLE</button>
+      <button type="button" class="secondary-btn" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">İPTAL</button>
+      <div class="btn-divider"></div>
+      <div class="btn-section-label">EK ANALİZ &amp; AKTARIM ARAÇLARI</div>
+      <button type="button" class="secondary-btn" onclick="scanSixFrames()">6-ÇERÇEVE ORF</button>
+      <button type="button" class="secondary-btn" onclick="findAllORFs()">TÜM ORF'LER</button>
+      <button type="button" class="secondary-btn" onclick="complementSeq()">KOMPLEMENTER &amp; mRNA</button>
+      <button type="button" class="secondary-btn" onclick="fetchGene()">CANLI GEN VERİSİ</button>
+      <button type="button" class="secondary-btn" onclick="copyOutputs()">ÇIKTILARI KOPYALA</button>
+      <button type="button" class="secondary-btn" onclick="clearWorkspaceFields()">FORMU TEMİZLE</button>
+      <button type="button" class="secondary-btn" onclick="downloadFASTA()">FASTA (.FA)</button>
+      <button type="button" class="secondary-btn" onclick="downloadReport()">RAPOR (.TXT)</button>
+      <button type="button" class="secondary-btn" onclick="downloadCSV()">EXCEL (.CSV)</button>
+      <button type="button" class="secondary-btn" onclick="exportJSON()">YEDEK (.JSON)</button>
+      <button type="button" class="secondary-btn" onclick="triggerImport()">YEDEK YÜKLE</button>
+      <button type="button" class="danger-btn" onclick="clearRecs()">TÜMÜNÜ SİL</button>
+    </div>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importJSON(this)">
+
+    <div class="feedback" id="feedbackBox">Hazır.</div>
+    <div class="card" id="dataBox">Sayısal ölçüm girdiğinde istatistik tablosu ve grafik burada görünür.</div>
+    <div class="card" id="seqBox">DNA/RNA dizisi girdiğinde baz dağılımı, ORF ve peptit özeti burada görünür.</div>
+    <div class="card" id="liveBox">Gen sembolü ile canlı Ensembl konum ve tanım bilgisi çekilebilir.</div>
+    <div class="card" id="resultBox">Simülasyon çalıştırdığında kontrol listesi burada oluşur.</div>
+
+    <div class="card" id="recordsBox">
+      <label for="filterInput">KAYITLARDA ARA</label>
+      <input id="filterInput" type="text" oninput="drawRecs()" placeholder="Ara...">
+      <div id="recordsList" style="margin-top:10px">Henüz kayıt yok — analizden sonra KAYDA EKLE ile saklayabilirsin.</div>
+
+      <div class="cmp-bar">
+        <div>
+          <label for="cmpA">KAYIT A</label>
+          <select id="cmpA"></select>
+        </div>
+        <div>
+          <label for="cmpB">KAYIT B</label>
+          <select id="cmpB"></select>
+        </div>
+        <button type="button" class="secondary-btn" onclick="compareRecords()">KARŞILAŞTIR</button>
+      </div>
+      <div id="compareResult" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" id="reportBox" style="display:none">
+      <strong>RAPOR:</strong>
+      <textarea id="reportArea" style="margin-top:8px;min-height:150px"></textarea>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="selectedStatus">Modül: Yok</span>
+    <span>BIOCASCADE v14.4</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* GERÇEK SMS VE E-POSTA GÖNDERİM YAPILANDIRMASI */
+  var SMS_CONFIG = {
+    endpointUrl: "https://senin-sunucun.com/api/send-sms",
+    authToken: "",
+    enabled: true
+  };
+
+  var EMAIL_CONFIG = {
+    endpointUrl: "https://senin-sunucun.com/api/send-email",
+    authToken: "",
+    enabled: true
+  };
+
+  /* KİŞİSEL KAYIT (TELEFON / E-POSTA + OTP) VE ŞİFRELİ DEPO YÖNETİMİ */
+  var USERS_DB_KEY = "biocascade_v144_users_db";
+  var ACTIVE_SESSION_KEY = "biocascade_v144_active_session";
+  var AUTOLOCK_MIN_KEY = "biocascade_v144_autolock_min";
+  var VAULT_PREFIX = "biocascade_v144_vault_";
+  var DEFAULT_SALT = "BIOCASCADE_PERSONAL_SALT_v144::";
+
+  var regChannel = "phone";
+  var pendingRegistration = null;
+  var otpCountdownTimer = null;
+
+  var activeUser = null;
+  var activeSessionKey = "";
+  var failedAttempts = 0;
+  var lockoutUntil = 0;
+  var lockTimerInterval = null;
+  var idleTimer = null;
+  var autoLockMinutes = 5;
+
+  function el(id) { return document.getElementById(id); }
+
+  function normalizeIdentifier(raw, channelHint) {
+    var val = String(raw || "").trim();
+    if (!val) return "";
+    if (channelHint === "email" || val.indexOf("@") !== -1) {
+      return val.toLowerCase();
+    }
+    var digits = val.replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "0") {
+      digits = "90" + digits.slice(1);
+    } else if (digits.length === 10 && digits.charAt(0) === "5") {
+      digits = "90" + digits;
+    }
+    return digits;
+  }
+
+  function loadUsersDB() {
+    try {
+      var raw = localStorage.getItem(USERS_DB_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveUsersDB(list) {
+    try { localStorage.setItem(USERS_DB_KEY, JSON.stringify(list)); } catch (e) {}
+    updateRegisteredCountUI();
+  }
+
+  function updateRegisteredCountUI() {
+    var list = loadUsersDB();
+    if (el("registeredCountLabel")) {
+      el("registeredCountLabel").textContent = "Kayıtlı hesap: " + list.length;
+    }
+  }
+
+  function findDuplicateUser(phoneRaw, emailRaw) {
+    var users = loadUsersDB();
+    var normPhone = phoneRaw ? normalizeIdentifier(phoneRaw, "phone") : "";
+    var normEmail = emailRaw ? normalizeIdentifier(emailRaw, "email") : "";
+
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      var uNormPhone = u.phone ? normalizeIdentifier(u.phone, "phone") : (u.channel === "phone" ? normalizeIdentifier(u.identifier, "phone") : "");
+      var uNormEmail = u.email ? normalizeIdentifier(u.email, "email") : (u.channel === "email" ? normalizeIdentifier(u.identifier, "email") : "");
+
+      if (normPhone && ((uNormPhone && uNormPhone === normPhone) || u.identifier === normPhone)) {
+        return { matched: true, field: "telefon numarası" };
+      }
+      if (normEmail && ((uNormEmail && uNormEmail === normEmail) || u.identifier === normEmail)) {
+        return { matched: true, field: "e-posta adresi" };
+      }
+    }
+    return { matched: false, field: "" };
+  }
+
+  async function sha256Hex(plain) {
+    var msg = DEFAULT_SALT + String(plain);
+    if (window.crypto && window.crypto.subtle) {
+      var enc = new TextEncoder().encode(msg);
+      var buf = await window.crypto.subtle.digest("SHA-256", enc);
+      var arr = Array.from(new Uint8Array(buf));
+      return arr.map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < msg.length; i++) {
+      var ch = msg.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+  }
+
+  function xorCipherBytes(bytes, keyStr) {
+    var keyBytes = new TextEncoder().encode(keyStr);
+    var out = new Uint8Array(bytes.length);
+    for (var i = 0; i < bytes.length; i++) {
+      out[i] = bytes[i] ^ keyBytes[i % keyBytes.length] ^ ((i * 31) & 0xff);
+    }
+    return out;
+  }
+
+  function encryptPayload(plainStr, keyStr) {
+    var rawBytes = new TextEncoder().encode(String(plainStr));
+    var cipherBytes = xorCipherBytes(rawBytes, keyStr);
+    var bin = "";
+    for (var i = 0; i < cipherBytes.length; i++) {
+      bin += String.fromCharCode(cipherBytes[i]);
+    }
+    return "ENC::" + btoa(bin);
+  }
+
+  function decryptPayload(encStr, keyStr) {
+    if (!encStr) return null;
+    if (encStr.indexOf("ENC::") !== 0) return encStr;
+    var b64 = encStr.slice(5);
+    var bin = atob(b64);
+    var cipherBytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) {
+      cipherBytes[i] = bin.charCodeAt(i);
+    }
+    var plainBytes = xorCipherBytes(cipherBytes, keyStr);
+    return new TextDecoder().decode(plainBytes);
+  }
+
+  function showAuthMsg(type, text) {
+    var err = el("authError");
+    var ok = el("authOk");
+    if (err) err.style.display = "none";
+    if (ok) ok.style.display = "none";
+    if (type === "err" && err) {
+      err.textContent = text;
+      err.style.display = "block";
+    } else if (type === "ok" && ok) {
+      ok.textContent = text;
+      ok.style.display = "block";
+    }
+  }
+
+  function switchAuthTab(tab) {
+    showAuthMsg("", "");
+    if (el("otpInboxBox")) el("otpInboxBox").style.display = "none";
+    if (tab === "login") {
+      el("tabLoginBtn").classList.add("active");
+      el("tabRegisterBtn").classList.remove("active");
+      el("loginFormPanel").style.display = "block";
+      el("registerFormPanel").style.display = "none";
+    } else {
+      el("tabRegisterBtn").classList.add("active");
+      el("tabLoginBtn").classList.remove("active");
+      el("loginFormPanel").style.display = "none";
+      el("registerFormPanel").style.display = "block";
+    }
+  }
+
+  function selectRegChannel(ch) {
+    regChannel = ch;
+    showAuthMsg("", "");
+    if (ch === "phone") {
+      el("chPhoneBtn").classList.add("active");
+      el("chEmailBtn").classList.remove("active");
+      el("regPhoneField").style.display = "block";
+      el("regEmailField").style.display = "none";
+    } else {
+      el("chEmailBtn").classList.add("active");
+      el("chPhoneBtn").classList.remove("active");
+      el("regEmailField").style.display = "block";
+      el("regPhoneField").style.display = "none";
+    }
+  }
+
+  function evalPassStrength(pw) {
+    var bar = el("passStrengthBar");
+    var txt = el("passStrengthText");
+    if (!bar || !txt) return;
+    if (!pw) {
+      bar.style.width = "0%";
+      txt.textContent = "Şifre gücü: -";
+      return;
+    }
+    var score = 0;
+    if (pw.length >= 6) score++;
+    if (pw.length >= 10) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+    var pct = Math.min(100, score * 20);
+    var color = "#f87171";
+    var label = "Zayıf";
+    if (score >= 4) { color = "#34d399"; label = "Güçlü"; }
+    else if (score >= 2) { color = "#fbbf24"; label = "Orta"; }
+    bar.style.width = pct + "%";
+    bar.style.background = color;
+    txt.textContent = "Şifre gücü: " + label + " (" + pw.length + " karakter)";
+  }
+
+  async function sendVerificationCodeToUser(channel, targetDisplay, code) {
+    if (el("otpInboxBox")) el("otpInboxBox").style.display = "block";
+    if (el("otpInboxHeader")) {
+      el("otpInboxHeader").textContent =
+        (channel === "phone" ? "SMS Doğrulama Kodu (" : "E-Posta Doğrulama Kodu (") + targetDisplay + "):";
+    }
+    if (el("otpPreviewCode")) el("otpPreviewCode").textContent = code;
+
+    if (channel === "phone" && SMS_CONFIG.enabled) {
+      var normalizedPhone = normalizeIdentifier(targetDisplay, "phone");
+      var smsHeaders = { "Content-Type": "application/json" };
+      if (SMS_CONFIG.authToken) smsHeaders["Authorization"] = "Bearer " + SMS_CONFIG.authToken;
+
+      try {
+        var smsRes = await fetch(SMS_CONFIG.endpointUrl, {
+          method: "POST",
+          headers: smsHeaders,
+          body: JSON.stringify({
+            phone: normalizedPhone,
+            code: code,
+            message: "BIOCASCADE dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
+          })
+        });
+        if (!smsRes.ok) throw new Error("SMS servisi HTTP " + smsRes.status);
+        showAuthMsg("ok", "Doğrulama SMS'i telefonunuza gönderildi. Kodu girin.");
+        return { sent: true, simulated: false };
+      } catch (err) {
+        showAuthMsg("err", "SMS gönderilemedi (" + err.message + "). Test için ekrandaki kodu kullanabilirsiniz.");
+        return { sent: false, simulated: true, error: err };
+      }
+    }
+
+    if (channel === "email" && EMAIL_CONFIG.enabled) {
+      var normalizedEmail = normalizeIdentifier(targetDisplay, "email");
+      var mailHeaders = { "Content-Type": "application/json" };
+      if (EMAIL_CONFIG.authToken) mailHeaders["Authorization"] = "Bearer " + EMAIL_CONFIG.authToken;
+
+      try {
+        var mailRes = await fetch(EMAIL_CONFIG.endpointUrl, {
+          method: "POST",
+          headers: mailHeaders,
+          body: JSON.stringify({
+            to: normalizedEmail,
+            subject: "BIOCASCADE Dogrulama Kodu",
+            code: code,
+            text: "BIOCASCADE hesap dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
+          })
+        });
+        if (!mailRes.ok) throw new Error("E-posta servisi HTTP " + mailRes.status);
+        showAuthMsg("ok", "Doğrulama kodu e-posta adresinize gönderildi. Kodu girin.");
+        return { sent: true, simulated: false };
+      } catch (err) {
+        showAuthMsg("err", "E-posta gönderilemedi (" + err.message + "). Test için ekrandaki kodu kullanabilirsiniz.");
+        return { sent: false, simulated: true, error: err };
+      }
+    }
+
+    return { sent: false, simulated: true };
+  }
+
+  function startOtpTimer(expiresAt) {
+    if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+    otpCountdownTimer = setInterval(function() {
+      var rem = Math.ceil((expiresAt - Date.now()) / 1000);
+      if (rem <= 0) {
+        clearInterval(otpCountdownTimer);
+        if (el("otpTimerLabel")) el("otpTimerLabel").textContent = "Kodun süresi doldu! Tekrar kod isteyin.";
+      } else if (el("otpTimerLabel")) {
+        el("otpTimerLabel").textContent = "Geçerlilik süresi: " + rem + " sn";
+      }
+    }, 500);
+  }
+
+  async function requestVerificationCode() {
+    var name = (el("regFullNameInput").value || "").trim();
+    var rawPhone = (el("regPhoneInput").value || "").trim();
+    var rawEmail = (el("regEmailInput").value || "").trim();
+    var rawTarget = regChannel === "phone" ? rawPhone : rawEmail;
+    var pw = el("regPasswordInput").value || "";
+    var pw2 = el("regPasswordConfirm").value || "";
+
+    if (!name || name.length < 2) {
+      showAuthMsg("err", "Lütfen adınızı ve soyadınızı girin.");
+      return;
+    }
+
+    var normId = normalizeIdentifier(rawTarget, regChannel);
+    if (regChannel === "phone") {
+      if (!normId || normId.length < 10) {
+        showAuthMsg("err", "Geçerli bir telefon numarası girin (Örn: 05551234567).");
+        return;
+      }
+    } else {
+      if (!normId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
+        showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
+        return;
+      }
+    }
+
+    if (pw.length < 6) {
+      showAuthMsg("err", "Şifre en az 6 karakter olmalıdır.");
+      return;
+    }
+    if (pw !== pw2) {
+      showAuthMsg("err", "Girdiğiniz şifreler birbiriyle eşleşmiyor.");
+      return;
+    }
+
+    var dupCheck = findDuplicateUser(
+      regChannel === "phone" ? rawTarget : rawPhone,
+      regChannel === "email" ? rawTarget : rawEmail
+    );
+    if (dupCheck.matched) {
+      showAuthMsg("err", "Zaten kayıt var! Bu " + dupCheck.field + " ile kayıtlı bir hesap bulunuyor.");
+      return;
+    }
+
+    var code = String(Math.floor(100000 + Math.random() * 900000));
+    var passHash = await sha256Hex(pw);
+    var expiresAt = Date.now() + 120000;
+
+    pendingRegistration = {
+      name: name,
+      channel: regChannel,
+      identifier: normId,
+      phone: regChannel === "phone" ? normId : (rawPhone ? normalizeIdentifier(rawPhone, "phone") : ""),
+      email: regChannel === "email" ? normId : (rawEmail ? normalizeIdentifier(rawEmail, "email") : ""),
+      displayTarget: rawTarget,
+      passHash: passHash,
+      code: code,
+      expiresAt: expiresAt
+    };
+
+    await sendVerificationCodeToUser(regChannel, rawTarget, code);
+    startOtpTimer(expiresAt);
+
+    el("otpVerifyPanel").style.display = "block";
+    el("otpCodeInput").value = "";
+    el("otpCodeInput").focus();
+  }
+
+  function verifyCodeAndCompleteReg() {
+    if (!pendingRegistration) {
+      showAuthMsg("err", "Önce doğrulama kodu gönderin.");
+      return;
+    }
+    if (Date.now() > pendingRegistration.expiresAt) {
+      showAuthMsg("err", "Doğrulama kodunun süresi doldu. Lütfen tekrar gönderin.");
+      return;
+    }
+    var entered = (el("otpCodeInput").value || "").trim();
+    if (entered !== pendingRegistration.code) {
+      showAuthMsg("err", "Girdiğiniz doğrulama kodu hatalı!");
+      return;
+    }
+
+    var dupCheck = findDuplicateUser(pendingRegistration.phone, pendingRegistration.email);
+    if (dupCheck.matched) {
+      if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+      pendingRegistration = null;
+      el("otpVerifyPanel").style.display = "none";
+      showAuthMsg("err", "Zaten kayıt var! Bu " + dupCheck.field + " ile hesap zaten oluşturulmuş.");
+      return;
+    }
+
+    if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+
+    var users = loadUsersDB();
+    var newUser = {
+      id: "USR_" + Date.now(),
+      name: pendingRegistration.name,
+      channel: pendingRegistration.channel,
+      identifier: pendingRegistration.identifier,
+      phone: pendingRegistration.phone,
+      email: pendingRegistration.email,
+      displayTarget: pendingRegistration.displayTarget,
+      passHash: pendingRegistration.passHash,
+      createdAt: new Date().toLocaleString("tr-TR")
+    };
+    users.push(newUser);
+    saveUsersDB(users);
+
+    el("regFullNameInput").value = "";
+    el("regPhoneInput").value = "";
+    el("regEmailInput").value = "";
+    el("regPasswordInput").value = "";
+    el("regPasswordConfirm").value = "";
+    el("otpCodeInput").value = "";
+    el("otpVerifyPanel").style.display = "none";
+    el("otpInboxBox").style.display = "none";
+    evalPassStrength("");
+    pendingRegistration = null;
+
+    openUserSession(newUser);
+  }
+
+  function openUserSession(userObj) {
+    activeUser = userObj;
+    activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
+    try {
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({ id: userObj.id }));
+    } catch (e) {}
+
+    if (el("authOverlay")) el("authOverlay").style.display = "none";
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "block";
+    if (el("activeUserLabel")) {
+      el("activeUserLabel").textContent = "HESAP: " + userObj.name.toUpperCase();
+    }
+
+    records = [];
+    loadStorage();
+    refreshStats();
+    resetIdleTimer();
+    logIt("Hoş geldiniz, " + userObj.name + " (" + userObj.displayTarget + ")");
+  }
+
+  function startLockoutCountdown() {
+    var btn = el("loginSubmitBtn");
+    if (btn) btn.disabled = true;
+    if (lockTimerInterval) clearInterval(lockTimerInterval);
+    lockTimerInterval = setInterval(function() {
+      var rem = Math.ceil((lockoutUntil - Date.now()) / 1000);
+      if (rem <= 0) {
+        clearInterval(lockTimerInterval);
+        failedAttempts = 0;
+        if (btn) btn.disabled = false;
+        showAuthMsg("ok", "Kilit süresi doldu. Tekrar giriş yapabilirsiniz.");
+      } else {
+        showAuthMsg("err", "Çok fazla hatalı deneme! Güvenlik kilidi: " + rem + " sn");
+      }
+    }, 500);
+  }
+
+  async function handleUserLogin(e) {
+    if (e) e.preventDefault();
+    if (Date.now() < lockoutUntil) return;
+
+    var rawId = (el("loginIdentifierInput").value || "").trim();
+    var pw = el("loginPasswordInput").value || "";
+    if (!rawId || !pw) {
+      showAuthMsg("err", "Telefon/e-posta ve şifre alanlarını doldurun.");
+      return;
+    }
+
+    var normId = normalizeIdentifier(rawId);
+    var users = loadUsersDB();
+    var found = null;
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].identifier === normId || users[i].phone === normId || users[i].email === normId) {
+        found = users[i];
+        break;
+      }
+    }
+
+    if (!found) {
+      showAuthMsg("err", "Bu telefon veya e-posta ile kayıtlı hesap bulunamadı. Önce Kayıt Ol sekmesinden hesap oluşturun.");
+      return;
+    }
+
+    var enteredHash = await sha256Hex(pw);
+    if (enteredHash === found.passHash) {
+      failedAttempts = 0;
+      el("loginPasswordInput").value = "";
+      showAuthMsg("", "");
+      openUserSession(found);
+    } else {
+      failedAttempts++;
+      if (failedAttempts >= 5) {
+        lockoutUntil = Date.now() + 30000;
+        startLockoutCountdown();
+      } else {
+        showAuthMsg("err", "Hatalı şifre! Kalan deneme hakkı: " + (5 - failedAttempts));
+      }
+    }
+  }
+
+  function resetIdleTimer() {
+    if (idleTimer) clearTimeout(idleTimer);
+    if (!autoLockMinutes || autoLockMinutes <= 0 || !activeUser) return;
+    idleTimer = setTimeout(function() {
+      lockAppNow(autoLockMinutes + " dk hareketsizlik nedeniyle oturum kilitlendi");
+    }, autoLockMinutes * 60 * 1000);
+  }
+
+  function scrubSensitiveFieldsOnLock() {
+    var sensIds = ["seqInput", "customDataInput", "noteInput", "reportArea", "tagInput"];
+    for (var i = 0; i < sensIds.length; i++) {
+      if (el(sensIds[i])) el(sensIds[i]).value = "";
+    }
+    if (el("reportBox")) el("reportBox").style.display = "none";
+    if (el("compareResult")) el("compareResult").innerHTML = "";
+  }
+
+  function lockAppNow(reasonText) {
+    if (idleTimer) clearTimeout(idleTimer);
+    try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+    scrubSensitiveFieldsOnLock();
+    activeUser = null;
+    activeSessionKey = "";
+    records = [];
+    if (el("loginPasswordInput")) el("loginPasswordInput").value = "";
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+    if (el("authOverlay")) el("authOverlay").style.display = "flex";
+    switchAuthTab("login");
+    showAuthMsg("ok", (reasonText || "Oturum kilitlendi") + ". Devam etmek için tekrar giriş yapın.");
+  }
+
+  function togglePassVisibility(inputId, btn) {
+    var inp = el(inputId);
+    if (!inp) return;
+    if (inp.type === "password") {
+      inp.type = "text";
+      if (btn) btn.textContent = "GİZLE";
+    } else {
+      inp.type = "password";
+      if (btn) btn.textContent = "GÖSTER";
+    }
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && activeUser) {
+      lockAppNow("Sekme arka plana alındığı için güvenlik kilidi devreye girdi");
+    }
+  });
+
+  ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach(function(evName) {
+    document.addEventListener(evName, resetIdleTimer, { passive: true });
+  });
+
+  /* UYGULAMA MANTIĞI */
+  var currentMode = null;
+  var records = [];
+  var editingIndex = null;
+  var uploadedItems = [];
+  var uploadedFileName = "";
+  var uploadedRawText = "";
+  var runCount = 0;
+
+  var moduleParamsConfig = {
+    "Insan / Memeli": [
+      { id: "p_cell", label: "HÜCRE HATTI", type: "select", options: ["HEK293", "HeLa", "A549", "MCF-7", "Primer Hücre"] },
+      { id: "p_passage", label: "PASAJ NO", type: "number", value: "6" },
+      { id: "p_time", label: "İNKÜBASYON (SAAT)", type: "number", value: "24" }
+    ],
+    "Bitki / Eksplant": [
+      { id: "p_media", label: "BESİYERİ", type: "select", options: ["MS (Murashige-Skoog)", "B5 (Gamborg)", "WPM (Odunsu)", "N6"] },
+      { id: "p_hormone", label: "HORMON ORANI", type: "text", value: "1.0 mg/L BAP + 0.1 mg/L NAA" },
+      { id: "p_light", label: "FOTOPERİYOT", type: "select", options: ["16/8 saat Aydınlık/Karanlık", "24 saat Karanlık (Kallus)", "12/12 saat"] }
+    ],
+    "Mantar / Mikrop": [
+      { id: "p_broth", label: "BESİYERİ", type: "select", options: ["LB Broth", "YPD", "PDA / PDB", "M9 Minimal"] },
+      { id: "p_temp", label: "SICAKLIK (°C)", type: "number", value: "37" },
+      { id: "p_rpm", label: "ÇALKALAMA (RPM)", type: "number", value: "180" }
+    ],
+    "Virus / Vektor": [
+      { id: "p_vec", label: "VEKTÖR SİSTEMİ", type: "select", options: ["Lentivirüs", "AAV", "Adenovirüs", "Plazmit Vektör"] },
+      { id: "p_moi", label: "MOI ORANI", type: "text", value: "5" },
+      { id: "p_bsl", label: "BİYOGÜVENLİK", type: "select", options: ["BSL-1", "BSL-2", "BSL-2+"] }
+    ],
+    "Mutasyon & Zincir": [
+      { id: "p_dir", label: "BEKLENEN ETKİ YÖNÜ", type: "select", options: ["İşlev Kaybı (LoF)", "İşlev Kazanımı (GoF)", "Nötr / Sessiz", "Dominant Negatif"] },
+      { id: "p_path", label: "HEDEF YOLAK", type: "text", value: "Apoptoz / Hücre Döngüsü" },
+      { id: "p_cons", label: "KORUNMUŞLUK", type: "select", options: ["Yüksek", "Orta", "Düşük"] }
+    ],
+    "Lab Protokol Kalkani": [
+      { id: "p_dev", label: "SAPMA TÜRÜ", type: "select", options: ["Sıcaklık Sapması", "Süre Sapması", "pH / Tampon Sapması", "Reaktif Lot Değişimi"] },
+      { id: "p_val", label: "ÖLÇÜLEN DEĞER", type: "text", value: "+2.5 °C / 15 dk" },
+      { id: "p_ctrl", label: "KONTROL GRUBU", type: "select", options: ["Pozitif + Negatif Mevcut", "Yalnızca Negatif Kontrol", "Tekrar Gerekli"] }
+    ]
+  };
+
+  var modeStepsMap = {
+    "Insan / Memeli": ["Hücre hattı pasaj ve canlılık oranı doğrulandı.", "CO2 (%5) ve inkübasyon süresi kontrol edildi.", "Kontrol grubu ile yanıt karşılaştırıldı.", "Sonuçlar kişisel kasaya kaydedildi."],
+    "Bitki / Eksplant": ["Eksplant yüzey sterilizasyonu doğrulandı.", "Besiyeri pH (5.7-5.8) ve hormon oranı kontrol edildi.", "Kararma, kallus veya sürgün oluşumu notlandı.", "Gözlemler kişisel kasaya kaydedildi."],
+    "Mantar / Mikrop": ["Aseptik inokülasyon ve stok durumu doğrulandı.", "Sıcaklık, rpm ve OD600 gelişimi kontrol edildi.", "Kontaminasyon ve selektif antibiyotik kontrolü yapıldı.", "Sonuçlar kişisel kasaya kaydedildi."],
+    "Virus / Vektor": ["Biyogüvenlik kabini ve atık dekontaminasyonu doğrulandı.", "Vektör titresi ve MOI hesabı kontrol edildi.", "Transdüksiyon kontrol grubu incelendi.", "Güvenlik raporu kişisel kasaya kaydedildi."],
+    "Mutasyon & Zincir": ["Referans okuma çerçevesi (ORF) ve pozisyon doğrulandı.", "Kodon ve amino asit değişimi incelendi.", "Gen → protein → yolak etki zinciri notlandı.", "Sonuçlar kişisel kasaya kaydedildi."],
+    "Lab Protokol Kalkani": ["Reaktif son kullanma ve stok koşulları kontrol edildi.", "Sapma miktarı ve etki olasılığı kaydedildi.", "Kontrol ve tekrar numuneleri değerlendirildi.", "Rapor öncesi veri doğrulaması yapıldı."]
+  };
+
+  var CODON_TABLE = {
+    UUU:"Phe",UUC:"Phe",UUA:"Leu",UUG:"Leu",CUU:"Leu",CUC:"Leu",CUA:"Leu",CUG:"Leu",
+    AUU:"Ile",AUC:"Ile",AUA:"Ile",AUG:"Met",GUU:"Val",GUC:"Val",GUA:"Val",GUG:"Val",
+    UCU:"Ser",UCC:"Ser",UCA:"Ser",UCG:"Ser",CCU:"Pro",CCC:"Pro",CCA:"Pro",CCG:"Pro",
+    ACU:"Thr",ACC:"Thr",ACA:"Thr",ACG:"Thr",GCU:"Ala",GCC:"Ala",GCA:"Ala",GCG:"Ala",
+    UAU:"Tyr",UAC:"Tyr",UAA:"STOP",UAG:"STOP",CAU:"His",CAC:"His",CAA:"Gln",CAG:"Gln",
+    AAU:"Asn",AAC:"Asn",AAA:"Lys",AAG:"Lys",GAU:"Asp",GAC:"Asp",GAA:"Glu",GAG:"Glu",
+    UGU:"Cys",UGC:"Cys",UGA:"STOP",UGG:"Trp",CGU:"Arg",CGC:"Arg",CGA:"Arg",CGG:"Arg",
+    AGU:"Ser",AGC:"Ser",AGA:"Arg",AGG:"Arg",GGU:"Gly",GGC:"Gly",GGA:"Gly",GGG:"Gly"
+  };
+
+  var HYDROPHOBIC_AA = { Ala:1, Val:1, Ile:1, Leu:1, Met:1, Phe:1, Trp:1, Pro:1 };
+  var POLAR_CHARGED_AA = { Ser:1, Thr:1, Asn:1, Gln:1, Tyr:1, Cys:1, Asp:1, Glu:1, Lys:1, Arg:1, His:1 };
+
+  function getUserVaultKey() {
+    return activeUser ? (VAULT_PREFIX + activeUser.id) : (VAULT_PREFIX + "GUEST");
+  }
+
+  function refreshStats() {
+    if (el("statRuns")) el("statRuns").textContent = String(runCount);
+    if (el("statLoaded")) el("statLoaded").textContent = String(uploadedItems.length);
+    if (el("statRecs")) el("statRecs").textContent = String(records.length);
+  }
+
+  function setFb(msg, spark) {
+    runCount++;
+    refreshStats();
+    var b = el("feedbackBox");
+    if (b) {
+      b.textContent = msg;
+      b.classList.remove("pop");
+      void b.offsetWidth;
+      b.classList.add("pop");
+    }
+    if (spark && el("sparkLine")) {
+      el("sparkLine").textContent = spark;
+    }
+  }
+
+  function logIt(msg) {
+    var box = el("bootLog");
+    if (!box) return;
+    var d = document.createElement("div");
+    d.textContent = "[LOG] " + msg;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function esc(v) {
+    return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function calcDilution() {
+    var c1 = Number((el("c1Input") && el("c1Input").value || "").replace(",", "."));
+    var c2 = Number((el("c2Input") && el("c2Input").value || "").replace(",", "."));
+    var v2 = Number((el("v2Input") && el("v2Input").value || "").replace(",", "."));
+    if (!(c1 > 0) || !(c2 >= 0) || !(v2 > 0)) {
+      setFb("Geçerli C1, C2 ve V2 değerleri gir.");
+      return;
+    }
+    var v1 = (c2 * v2) / c1;
+    var diluent = v2 - v1;
+    var out = "Stok (V1): <b>" + v1.toFixed(3) + "</b> | Çözücü / Tampon: <b>" + (diluent >= 0 ? diluent.toFixed(3) : "0 (Hedef stoktan yüksek)") + "</b> | Toplam (V2): <b>" + v2.toFixed(3) + "</b>";
+    if (el("dilutionResult")) el("dilutionResult").innerHTML = out;
+    setFb("Dilüsyon hesaplandı.", "Gerekli stok V1 = " + v1.toFixed(2));
+  }
+
+  function buildDataChartSVG(nums, mean) {
+    var maxVal = mean;
+    var minVal = 0;
+    for (var i = 0; i < nums.length; i++) {
+      if (nums[i] > maxVal) maxVal = nums[i];
+      if (nums[i] < minVal) minVal = nums[i];
+    }
+    var span = (maxVal - minVal) || 1;
+    var barW = 36;
+    var gap = 14;
+    var padL = 36;
+    var padT = 18;
+    var plotH = 120;
+    var width = Math.max(320, padL + nums.length * (barW + gap) + 20);
+    var height = plotH + padT + 28;
+
+    function yPos(v) {
+      return padT + plotH - ((v - minVal) / span) * plotH;
+    }
+
+    var meanY = yPos(mean).toFixed(1);
+    var bars = "";
+    var pts = [];
+    for (var j = 0; j < nums.length; j++) {
+      var x = padL + j * (barW + gap);
+      var y = yPos(nums[j]);
+      var h = Math.max(2, padT + plotH - y);
+      var cx = x + barW / 2;
+      pts.push(cx.toFixed(1) + "," + y.toFixed(1));
+      bars +=
+        '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + h.toFixed(1) + '" rx="4" fill="#10b981" opacity="0.85"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 15) + '" text-anchor="middle" font-size="10" fill="#a7f3d0">#' + (j + 1) + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + Math.max(10, y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#ecfdf5">' + nums[j] + '</text>';
+    }
+
+    return (
+      '<div class="chart-wrap"><svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
+      '<line x1="' + (padL - 6) + '" y1="' + (padT + plotH) + '" x2="' + (width - 10) + '" y2="' + (padT + plotH) + '" stroke="#475569" stroke-width="1"/>' +
+      '<line x1="' + padL + '" y1="' + meanY + '" x2="' + (width - 10) + '" y2="' + meanY + '" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4"/>' +
+      '<text x="' + (width - 12) + '" y="' + Math.max(11, Number(meanY) - 4).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#fcd34d">Ort: ' + mean.toFixed(2) + '</text>' +
+      bars +
+      '<polyline fill="none" stroke="#6ee7b7" stroke-width="2" points="' + pts.join(" ") + '"/>' +
+      '</svg></div>'
+    );
+  }
+
+  function buildSeqStrip(seq) {
+    var html = '<div class="seq-strip">';
+    for (var i = 0; i < seq.length; i++) {
+      var codon3 = seq.slice(i, i + 3).replace(/T/g, "U");
+      var cls = "base-box";
+      if (codon3 === "AUG") cls += " start-b";
+      else if (codon3 === "UAA" || codon3 === "UAG" || codon3 === "UGA") cls += " stop-b";
+      html += '<span class="' + cls + '" title="#' + (i + 1) + '">' + esc(seq[i]) + '</span>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function summarizePeptide(aas) {
+    var hydro = 0, polar = 0, stopCnt = 0, aaReal = 0;
+    for (var i = 0; i < aas.length; i++) {
+      var aa = aas[i];
+      if (aa === "STOP") { stopCnt++; continue; }
+      if (aa === "?") continue;
+      aaReal++;
+      if (HYDROPHOBIC_AA[aa]) hydro++;
+      else if (POLAR_CHARGED_AA[aa]) polar++;
+    }
+    var approxKda = ((aaReal * 110) / 1000).toFixed(2);
+    var hPct = aaReal ? ((hydro / aaReal) * 100).toFixed(0) : "0";
+    var pPct = aaReal ? ((polar / aaReal) * 100).toFixed(0) : "0";
+    return "Yaklaşık Ağırlık: ~" + approxKda + " kDa (" + aaReal + " aa) | Hidrofobik: %" + hPct + " | Polar/Yüklü: %" + pPct + " | STOP: " + stopCnt;
+  }
+
+  function copyOutputs() {
+    var parts = [];
+    var ids = ["dataBox", "seqBox", "liveBox", "resultBox"];
+    for (var i = 0; i < ids.length; i++) {
+      var node = el(ids[i]);
+      if (node && node.textContent.trim()) parts.push(node.textContent.trim());
+    }
+    var text = parts.join("\n---\n");
+    if (!text) { setFb("Kopyalanacak çıktı yok."); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        setFb("Çıktılar panoya kopyalandı.", "Tüm analiz kartları kopyalandı.");
+      }, function() {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); setFb("Çıktılar panoya kopyalandı."); } catch (e) { setFb("Kopyalama başarısız."); }
+    ta.remove();
+  }
+
+  function clearWorkspaceFields() {
+    if (el("tagInput")) el("tagInput").value = "";
+    if (el("seqInput")) el("seqInput").value = "";
+    if (el("customDataInput")) el("customDataInput").value = "";
+    if (el("noteInput")) el("noteInput").value = "";
+    editingIndex = null;
+    updateEditUI();
+    setFb("Çalışma alanındaki girdiler temizlendi.", "Masa sıfırlandı — yeni veri girebilirsin.");
+  }
+
+  function triggerWorkFile() {
+    if (!currentMode) selectModule("Insan / Memeli", null);
+    el("workFileInput").click();
+  }
+
+  function parseUploadedContent(filename, text) {
+    var items = [];
+    var cleanText = String(text || "").replace(/^\uFEFF/, "").trim();
+    if (!cleanText) return items;
+
+    var lower = filename.toLowerCase();
+    if (lower.slice(-5) === ".json") {
+      try {
+        var parsed = JSON.parse(cleanText);
+        if (Array.isArray(parsed)) {
+          for (var i = 0; i < parsed.length; i++) {
+            var obj = parsed[i];
+            if (typeof obj === "object" && obj !== null) {
+              items.push({
+                label: obj.gene || obj.sample || obj.id || ("Kayıt " + (i + 1)),
+                seq: String(obj.seq || obj.sequence || "").toUpperCase().replace(/[^ATUGC]/g, ""),
+                values: String(obj.values || obj.data || obj.customData || ""),
+                note: String(obj.note || obj.desc || JSON.stringify(obj))
+              });
+            }
+          }
+          return items;
+        }
+      } catch (e) {}
+    }
+
+    var lines = cleanText.split(/\r?\n/);
+    var currentFastaHeader = "";
+    var currentFastaSeq = [];
+
+    for (var j = 0; j < lines.length; j++) {
+      var line = lines[j].trim();
+      if (!line) continue;
+      if (line.charAt(0) === ">") {
+        if (currentFastaSeq.length) {
+          items.push({
+            label: currentFastaHeader || ("FASTA #" + (items.length + 1)),
+            seq: currentFastaSeq.join("").toUpperCase(),
+            values: "",
+            note: "FASTA dizisi"
+          });
+        }
+        currentFastaHeader = line.slice(1).trim();
+        currentFastaSeq = [];
+        continue;
+      }
+      if (/^[ATUGC\s]+$/i.test(line) && line.replace(/\s+/g, "").length >= 6 && !currentFastaHeader && lower.slice(-3) !== ".csv" && lower.slice(-4) !== ".tsv") {
+        items.push({
+          label: "Dizi Satır #" + (j + 1),
+          seq: line.replace(/\s+/g, "").toUpperCase(),
+          values: "",
+          note: "Dizi verisi"
+        });
+        continue;
+      }
+      var cols = line.split(/[;\t,]+/);
+      var extractedSeq = "";
+      var extractedNums = [];
+      for (var c = 0; c < cols.length; c++) {
+        var cell = cols[c].trim().replace(/^"|"$/g, "");
+        if (!cell) continue;
+        var cellUp = cell.toUpperCase();
+        if (/^[ATUGC]{6,}$/.test(cellUp) && !extractedSeq) {
+          extractedSeq = cellUp;
+        } else {
+          var nVal = Number(cell.replace(",", "."));
+          if (!isNaN(nVal) && isFinite(nVal)) extractedNums.push(nVal);
+        }
+      }
+      items.push({
+        label: cols[0] ? cols[0].trim().replace(/^"|"$/g, "") : ("Satır #" + (j + 1)),
+        seq: extractedSeq,
+        values: extractedNums.join(", "),
+        note: line
+      });
+    }
+
+    if (currentFastaSeq.length) {
+      items.push({
+        label: currentFastaHeader || ("FASTA #" + (items.length + 1)),
+        seq: currentFastaSeq.join("").toUpperCase(),
+        values: "",
+        note: "FASTA dizisi"
+      });
+    }
+    return items;
+  }
+
+  function renderUploadedRows() {
+    refreshStats();
+    var box = el("uploadedRowsBox");
+    if (!box) return;
+    if (!uploadedItems.length) {
+      box.innerHTML = "";
+      return;
+    }
+    var html = "<table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri</th><th>İşlem</th></tr>";
+    for (var i = 0; i < uploadedItems.length; i++) {
+      var it = uploadedItems[i];
+      html +=
+        "<tr><td>" + (i + 1) + "</td>" +
+        "<td>" + esc(it.label) + "</td>" +
+        "<td>" + esc(it.seq ? (it.seq.slice(0, 18) + (it.seq.length > 18 ? "..." : "")) : "-") + "</td>" +
+        "<td>" + esc(it.values || "-") + "</td>" +
+        "<td><button type='button' class='secondary-btn del-btn' onclick='useUploadedItem(" + i + ")'>ÇALIŞ</button></td></tr>";
+    }
+    html += "</table>";
+    box.innerHTML = html;
+  }
+
+  function useUploadedItem(idx) {
+    var it = uploadedItems[idx];
+    if (!it) return;
+    if (it.label && el("geneInput")) {
+      el("geneInput").value = it.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "ORNEK";
+    }
+    if (it.seq && el("seqInput")) {
+      el("seqInput").value = ">" + it.label + "\n" + it.seq;
+    }
+    if (it.values && el("customDataInput")) {
+      el("customDataInput").value = it.values;
+    }
+    if (el("noteInput")) {
+      el("noteInput").value = it.note || ("Yüklenen veri: " + it.label);
+    }
+    setFb("Satır #" + (idx + 1) + " (" + it.label + ") masaya çekildi.", "Satır #" + (idx + 1) + " aktif — analiz düğmesine basabilirsin.");
+    logIt("Satır #" + (idx + 1) + " aktarıldı.");
+  }
+
+  function analyzeUploadedPool() {
+    if (!uploadedItems.length && !uploadedRawText) {
+      setFb("Önce dosya yükle.");
+      return;
+    }
+    var allNums = [];
+    var seqCount = 0;
+    for (var i = 0; i < uploadedItems.length; i++) {
+      if (uploadedItems[i].seq) seqCount++;
+      if (uploadedItems[i].values) {
+        var parts = uploadedItems[i].values.split(/[\s,;]+/);
+        for (var j = 0; j < parts.length; j++) {
+          var v = Number(parts[j].replace(",", "."));
+          if (!isNaN(v) && isFinite(v)) allNums.push(v);
+        }
+      }
+    }
+    if (!allNums.length) {
+      allNums = parseNumericSeries(uploadedRawText);
+    }
+
+    var statSummary = "Sayısal veri bulunamadı.";
+    var chartHtml = "";
+    if (allNums.length) {
+      var sum = 0, min = allNums[0], max = allNums[0];
+      for (var k = 0; k < allNums.length; k++) {
+        sum += allNums[k];
+        if (allNums[k] < min) min = allNums[k];
+        if (allNums[k] > max) max = allNums[k];
+      }
+      var mean = sum / allNums.length;
+      statSummary = "N=" + allNums.length + " | Ortalama=" + mean.toFixed(3) + " | Min=" + min + " | Maks=" + max;
+      chartHtml = buildDataChartSVG(allNums, mean);
+    }
+
+    el("dataBox").innerHTML =
+      "<strong>YÜKLÜ VERİ ÖZETİ (" + esc(uploadedFileName || "Dosya") + ")</strong>" +
+      "<br><b>Satır:</b> " + uploadedItems.length + " | <b>Dizi Satırı:</b> " + seqCount +
+      "<br><b>Sayısal Özet:</b> " + esc(statSummary) +
+      chartHtml;
+    setFb("Yüklü veri analiz edildi.", uploadedItems.length + " satır tarandı.");
+    logIt("Yüklü veri analiz edildi (" + uploadedItems.length + " satır).");
+  }
+
+  function saveUploadedToRecords() {
+    if (!uploadedItems.length) {
+      setFb("Kayda alınacak satır bulunamadı.");
+      return;
+    }
+    if (!currentMode) selectModule("Insan / Memeli", null);
+    var added = 0;
+    for (var i = 0; i < uploadedItems.length; i++) {
+      var it = uploadedItems[i];
+      var gn = (it.label || ("ORNEK_" + (i + 1))).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24).toUpperCase();
+      records.push({
+        time: new Date().toLocaleString("tr-TR"),
+        mode: currentMode,
+        tag: uploadedFileName || "Yüklü-Veri",
+        species: el("speciesSelect").value,
+        variant: gn + " [Yüklenen Veri]",
+        params: getDynamicSummary(),
+        customData: it.values || "",
+        seq: it.seq || "",
+        note: it.note || ""
+      });
+      added++;
+    }
+    saveStorage();
+    drawRecs();
+    setFb(added + " satır kişisel kasaya eklendi.", added + " satır kayıt defterine işlendi.");
+    logIt(added + " satır kişisel kasaya alındı.");
+  }
+
+  function handleWorkFile(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    uploadedFileName = file.name;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedRawText = String(e.target.result || "");
+      uploadedItems = parseUploadedContent(file.name, uploadedRawText);
+      if (el("uploadedFileInfo")) {
+        el("uploadedFileInfo").textContent = file.name + " (" + uploadedItems.length + " satır)";
+      }
+      renderUploadedRows();
+      setFb(file.name + " yüklendi.", uploadedItems.length + " satır hazır — istediğin satıra ÇALIŞ de.");
+      logIt("Dosya yüklendi: " + file.name);
+      input.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function parseNumericSeries(rawText) {
+    var tokens = String(rawText || "").trim().split(/[\s,;]+/);
+    var nums = [];
+    for (var i = 0; i < tokens.length; i++) {
+      if (!tokens[i]) continue;
+      var val = Number(tokens[i].replace(",", "."));
+      if (!isNaN(val) && isFinite(val)) nums.push(val);
+    }
+    return nums;
+  }
+
+  function analyzeCustomData() {
+    var raw = (el("customDataInput") && el("customDataInput").value) || "";
+    var nums = parseNumericSeries(raw);
+    if (!nums.length) {
+      setFb("Geçerli sayısal veri gir.");
+      return;
+    }
+    var n = nums.length;
+    var sum = 0, min = nums[0], max = nums[0];
+    for (var i = 0; i < n; i++) {
+      sum += nums[i];
+      if (nums[i] < min) min = nums[i];
+      if (nums[i] > max) max = nums[i];
+    }
+    var mean = sum / n;
+    var sorted = nums.slice().sort(function(a, b) { return a - b; });
+    var median = n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
+    var sqDiffSum = 0;
+    for (var j = 0; j < n; j++) sqDiffSum += Math.pow(nums[j] - mean, 2);
+    var sd = n > 1 ? Math.sqrt(sqDiffSum / (n - 1)) : 0;
+
+    var outliers = [];
+    if (sd > 0) {
+      for (var k = 0; k < n; k++) {
+        var z = Math.abs((nums[k] - mean) / sd);
+        if (z >= 1.5) outliers.push(nums[k] + " (z=" + z.toFixed(1) + ")");
+      }
+    }
+
+    el("dataBox").innerHTML =
+      "<strong>VERİ İSTATİSTİĞİ &amp; GRAFİK (N = " + n + ")</strong>" +
+      "<table><tr><th>Ortalama</th><th>Medyan</th><th>Min / Maks</th><th>Aralık</th><th>Std. Sapma</th><th>Sapma Adayı (|z|≥1.5)</th></tr>" +
+      "<tr><td>" + mean.toFixed(3) + "</td><td>" + median.toFixed(3) + "</td><td>" + min + " / " + max + "</td><td>" + (max - min).toFixed(3) + "</td><td>" + sd.toFixed(3) + "</td><td>" + (outliers.length ? esc(outliers.join(", ")) : "Yok") + "</td></tr></table>" +
+      buildDataChartSVG(nums, mean) +
+      "<div style='margin-top:6px'><b>Veriler:</b> " + esc(nums.join(", ")) + "</div>";
+    setFb("Veri istatistiği ve grafik oluşturuldu.", "Ortalama " + mean.toFixed(2) + " — grafik çizildi.");
+  }
+
+  function parseFastaInput(rawText) {
+    var raw = String(rawText || "").trim();
+    if (!raw) return { header: "", seq: "" };
+    var lines = raw.split(/\r?\n/);
+    var header = "";
+    var seqParts = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (line.charAt(0) === ">") {
+        if (!header) header = line.slice(1).trim();
+      } else {
+        seqParts.push(line.replace(/\s+/g, "").toUpperCase());
+      }
+    }
+    return { header: header, seq: seqParts.join("") };
+  }
+
+  function cleanSeq() {
+    var inp = el("seqInput");
+    return parseFastaInput(inp && inp.value).seq;
+  }
+
+  function getReverseComplement(seq) {
+    var isRNA = seq.indexOf("U") !== -1;
+    var map = isRNA ? {A:"U",U:"A",G:"C",C:"G"} : {A:"T",T:"A",G:"C",C:"G"};
+    var out = "";
+    for (var i = seq.length - 1; i >= 0; i--) {
+      out += map[seq[i]] || seq[i];
+    }
+    return out;
+  }
+
+  function findORFInFrame(dnaOrRna, offset) {
+    var rna = dnaOrRna.slice(offset).replace(/T/g, "U");
+    var startIdx = rna.indexOf("AUG");
+    if (startIdx === -1) return null;
+    var aas = [];
+    var stopPos = -1;
+    for (var i = startIdx; i + 2 < rna.length; i += 3) {
+      var cod = rna.slice(i, i + 3);
+      var aa = CODON_TABLE[cod] || "?";
+      if (aa === "STOP") {
+        stopPos = offset + i + 1;
+        break;
+      }
+      aas.push(aa);
+    }
+    return {
+      startBase: offset + startIdx + 1,
+      stopBase: stopPos,
+      aaCount: aas.length,
+      peptide: aas.join("-") || "(boş)"
+    };
+  }
+
+  function collectORFsInFrame(dnaOrRna, offset, frameLabel) {
+    var rna = dnaOrRna.slice(offset).replace(/T/g, "U");
+    var hits = [];
+    for (var i = 0; i + 2 < rna.length; i += 3) {
+      if (rna.slice(i, i + 3) !== "AUG") continue;
+      var aas = [];
+      var stopPos = -1;
+      for (var j = i; j + 2 < rna.length; j += 3) {
+        var cod = rna.slice(j, j + 3);
+        var aa = CODON_TABLE[cod] || "?";
+        if (aa === "STOP") {
+          stopPos = offset + j + 1;
+          break;
+        }
+        aas.push(aa);
+      }
+      hits.push({
+        frame: frameLabel,
+        startBase: offset + i + 1,
+        stopBase: stopPos,
+        aaCount: aas.length,
+        peptide: aas.join("-") || "(boş)"
+      });
+    }
+    return hits;
+  }
+
+  function findAllORFs() {
+    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
+    var seq = parsed.seq;
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçerli DNA veya RNA dizisi gir.");
+      return;
+    }
+    var revComp = getReverseComplement(seq);
+    var frameDefs = [
+      { label: "+1", s: seq, o: 0 },
+      { label: "+2", s: seq, o: 1 },
+      { label: "+3", s: seq, o: 2 },
+      { label: "-1", s: revComp, o: 0 },
+      { label: "-2", s: revComp, o: 1 },
+      { label: "-3", s: revComp, o: 2 }
+    ];
+    var all = [];
+    for (var i = 0; i < frameDefs.length; i++) {
+      var found = collectORFsInFrame(frameDefs[i].s, frameDefs[i].o, frameDefs[i].label);
+      for (var k = 0; k < found.length; k++) all.push(found[k]);
+    }
+    if (!all.length) {
+      el("seqBox").innerHTML = "<strong>TÜM ORF TARAMASI:</strong> AUG bulunamadı.";
+      setFb("ORF bulunamadı.");
+      return;
+    }
+    all.sort(function(a, b) { return b.aaCount - a.aaCount; });
+    var best = all[0];
+
+    var rowsHtml = "";
+    for (var m = 0; m < all.length; m++) {
+      var item = all[m];
+      var isBest = m === 0;
+      var stopTxt = item.stopBase !== -1 ? ("#" + item.stopBase) : "STOP yok";
+      rowsHtml +=
+        "<tr" + (isBest ? ' class="best-row"' : "") + ">" +
+        "<td>" + esc(item.frame) + (isBest ? ' <span class="badge">EN UZUN</span>' : "") + "</td>" +
+        "<td>#" + item.startBase + "</td>" +
+        "<td>" + esc(stopTxt) + "</td>" +
+        "<td>" + item.aaCount + " aa</td>" +
+        "<td>" + esc(item.peptide) + "</td></tr>";
+    }
+
+    el("seqBox").innerHTML =
+      "<strong>TÜM ORF ADAYLARI (" + all.length + " — En Uzun: " + esc(best.frame) + " / " + best.aaCount + " aa)</strong>" +
+      buildSeqStrip(seq) +
+      "<table><tr><th>Çerçeve</th><th>AUG</th><th>İlk STOP</th><th>Uzunluk</th><th>Polipeptit</th></tr>" +
+      rowsHtml + "</table>";
+    setFb(all.length + " ORF adayı listelendi.", "En uzun aday " + best.frame + " (" + best.aaCount + " aa).");
+  }
+
+  function scanSixFrames() {
+    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
+    var seq = parsed.seq;
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçerli DNA veya RNA dizisi gir.");
+      return;
+    }
+    var revComp = getReverseComplement(seq);
+    var frames = [
+      { label: "+1 (İleri)", strandSeq: seq, offset: 0 },
+      { label: "+2 (İleri)", strandSeq: seq, offset: 1 },
+      { label: "+3 (İleri)", strandSeq: seq, offset: 2 },
+      { label: "-1 (Ters Komp.)", strandSeq: revComp, offset: 0 },
+      { label: "-2 (Ters Komp.)", strandSeq: revComp, offset: 1 },
+      { label: "-3 (Ters Komp.)", strandSeq: revComp, offset: 2 }
+    ];
+
+    var rowsHtml = "";
+    for (var i = 0; i < frames.length; i++) {
+      var f = frames[i];
+      var orf = findORFInFrame(f.strandSeq, f.offset);
+      if (!orf) {
+        rowsHtml += "<tr><td><b>" + esc(f.label) + "</b></td><td>AUG yok</td><td>-</td><td>0 aa</td><td>-</td></tr>";
+      } else {
+        var stopText = orf.stopBase !== -1 ? ("#" + orf.stopBase) : "STOP yok";
+        rowsHtml += "<tr><td><b>" + esc(f.label) + "</b></td><td>#" + orf.startBase + "</td><td>" + esc(stopText) + "</td><td>" + orf.aaCount + " aa</td><td>" + esc(orf.peptide) + "</td></tr>";
+      }
+    }
+
+    el("seqBox").innerHTML =
+      "<strong>6-ÇERÇEVE ORF TARAMASI</strong>" +
+      buildSeqStrip(seq) +
+      "<table><tr><th>Çerçeve</th><th>Başlangıç</th><th>İlk STOP</th><th>Uzunluk</th><th>Polipeptit</th></tr>" +
+      rowsHtml + "</table>";
+    setFb("6 çerçeve tarandı.", "İleri ve ters komplementer çerçeveler çıkarıldı.");
+  }
+
+  function renderDynamicParams(mode) {
+    var row = el("dynamicParamsRow");
+    var title = el("dynTitle");
+    if (!row || !title) return;
+    var fields = moduleParamsConfig[mode] || [];
+    title.textContent = mode.toUpperCase() + " PARAMETRELERİ";
+    var html = "";
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      html += '<div><label for="' + f.id + '">' + esc(f.label) + '</label>';
+      if (f.type === "select") {
+        html += '<select id="' + f.id + '">';
+        for (var j = 0; j < f.options.length; j++) {
+          html += '<option value="' + esc(f.options[j]) + '">' + esc(f.options[j]) + '</option>';
+        }
+        html += '</select>';
+      } else {
+        html += '<input id="' + f.id + '" type="' + f.type + '" value="' + esc(f.value || "") + '">';
+      }
+      html += '</div>';
+    }
+    row.innerHTML = html;
+  }
+
+  function applyParamsSummary(mode, summaryStr) {
+    if (!summaryStr || !moduleParamsConfig[mode]) return;
+    var fields = moduleParamsConfig[mode];
+    var parts = summaryStr.split(" | ");
+    for (var i = 0; i < parts.length; i++) {
+      var idx = parts[i].indexOf(": ");
+      if (idx === -1) continue;
+      var lbl = parts[i].slice(0, idx).trim();
+      var val = parts[i].slice(idx + 2).trim();
+      for (var j = 0; j < fields.length; j++) {
+        if (fields[j].label === lbl && el(fields[j].id)) {
+          el(fields[j].id).value = val;
+        }
+      }
+    }
+  }
+
+  function getDynamicSummary() {
+    if (!currentMode || !moduleParamsConfig[currentMode]) return "";
+    var fields = moduleParamsConfig[currentMode];
+    var parts = [];
+    for (var i = 0; i < fields.length; i++) {
+      var input = el(fields[i].id);
+      if (input && input.value.trim()) {
+        parts.push(fields[i].label + ": " + input.value.trim());
+      }
+    }
+    return parts.join(" | ");
+  }
+
+  function selectModule(mode, btn) {
+    var btns = document.querySelectorAll(".option-btn");
+    var ws = el("workspace");
+    if (!ws) return;
+    if (currentMode === mode) {
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      ws.style.display = "none";
+      currentMode = null;
+      if (el("selectedStatus")) el("selectedStatus").textContent = "Modül: Yok";
+      logIt("Kapatıldı: " + mode);
+      return;
+    }
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.remove("active");
+      if (!btn && btns[j].textContent.toLowerCase().indexOf(mode.split("/")[0].trim().toLowerCase()) !== -1) {
+        btn = btns[j];
+      }
+    }
+    if (btn) btn.classList.add("active");
+    currentMode = mode;
+    ws.style.display = "block";
+    if (el("wsTitle")) el("wsTitle").textContent = mode.toUpperCase();
+    if (el("selectedStatus")) el("selectedStatus").textContent = "Modül: " + mode;
+    renderDynamicParams(mode);
+    setFb("Modül seçildi: " + mode, "Adım 2: Dizi veya ölçüm verisi gir ya da yukarıdan hazır örnek seç.");
+    logIt("Açıldı: " + mode);
+  }
+
+  function applyPreset(key) {
+    if (key === "missense") {
+      selectModule("Insan / Memeli", null);
+      el("speciesSelect").value = "homo_sapiens";
+      el("geneInput").value = "TP53";
+      el("tagInput").value = "Missense";
+      el("changeType").value = "Nokta Mutasyon";
+      el("posInput").value = "7";
+      el("newVal").value = "A";
+      el("seqInput").value = ">TP53_exon5_demo\nATGGAGGAGCCGCAGTCAGATCCTAGC";
+      el("customDataInput").value = "1.12, 1.18, 1.15, 1.64";
+      el("noteInput").value = "Pozisyon 7 (G->A) kodon değişimi";
+      if (el("p_cell")) el("p_cell").value = "A549";
+      if (el("p_passage")) el("p_passage").value = "8";
+      if (el("p_time")) el("p_time").value = "48";
+    } else if (key === "nonsense") {
+      selectModule("Mutasyon & Zincir", null);
+      el("speciesSelect").value = "homo_sapiens";
+      el("geneInput").value = "TP53";
+      el("tagInput").value = "STOP";
+      el("changeType").value = "Nokta Mutasyon";
+      el("posInput").value = "10";
+      el("newVal").value = "A";
+      el("seqInput").value = "ATGGAGGAGCCGCAGTCAGATCCTAGC";
+      el("customDataInput").value = "";
+      el("noteInput").value = "Erken STOP kodonu incelemesi";
+    } else if (key === "plant") {
+      selectModule("Bitki / Eksplant", null);
+      el("speciesSelect").value = "arabidopsis_thaliana";
+      el("geneInput").value = "WUS";
+      el("tagInput").value = "Surgun-MS";
+      el("changeType").value = "Asiri Ifade";
+      el("posInput").value = "1";
+      el("newVal").value = "G";
+      el("seqInput").value = "ATGGCTAGTCTACGTAGCTAGCTAG";
+      el("customDataInput").value = "14, 16, 15, 17";
+      el("noteInput").value = "Hipokotil sürgün rejenerasyonu";
+      if (el("p_hormone")) el("p_hormone").value = "2.0 mg/L BAP + 0.2 mg/L NAA";
+    } else if (key === "protocol") {
+      selectModule("Lab Protokol Kalkani", null);
+      el("geneInput").value = "GAPDH";
+      el("tagInput").value = "Sapma-01";
+      el("changeType").value = "Knockout";
+      el("posInput").value = "1";
+      el("newVal").value = "T";
+      el("seqInput").value = "ATGACGGTCAACGGATTTGGTCGTATT";
+      el("customDataInput").value = "37.0, 37.1, 39.6, 37.0";
+      el("noteInput").value = "Sıcaklık sapması kontrolü";
+    }
+    setFb("Senaryo yüklendi.", "Adım 3: DİZİ, ORF & PEPTİT veya VERİ & GRAFİK düğmesine bas.");
+  }
+
+  function translateToAA(dnaOrRna) {
+    var rna = dnaOrRna.replace(/T/g, "U");
+    var aas = [];
+    var codons = [];
+    for (var i = 0; i + 2 < rna.length; i += 3) {
+      var cod = rna.slice(i, i + 3);
+      codons.push(cod);
+      aas.push(CODON_TABLE[cod] || "?");
+    }
+    return { codons: codons, aas: aas, remainder: rna.length % 3 };
+  }
+
+  function findFirstORF(dnaOrRna) {
+    return findORFInFrame(dnaOrRna, 0);
+  }
+
+  function analyzeSeq() {
+    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
+    var seq = parsed.seq;
+    if (!seq) { setFb("Dizi gir."); return; }
+    if (!/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçerli DNA veya RNA dizisi gir."); return;
+    }
+    var c = { A:0, T:0, U:0, G:0, C:0 };
+    for (var i = 0; i < seq.length; i++) c[seq[i]]++;
+    var gc = ((c.G + c.C) / seq.length * 100).toFixed(2);
+    var type = seq.indexOf("U") !== -1 ? "RNA" : "DNA";
+    var tm = seq.length < 14
+      ? (2 * (c.A + c.T + c.U) + 4 * (c.G + c.C)).toFixed(1)
+      : (64.9 + 41 * ((c.G + c.C - 16.4) / seq.length)).toFixed(1);
+
+    var tr = translateToAA(seq);
+    var chips = "";
+    for (var k = 0; k < tr.codons.length; k++) {
+      var isStop = tr.aas[k] === "STOP";
+      chips += '<span class="codon-chip' + (isStop ? ' stop-c' : '') + '">' + (k+1) + ':' + tr.codons[k] + '→<b>' + tr.aas[k] + '</b></span>';
+    }
+
+    var orf = findFirstORF(seq);
+    var orfInfo = orf
+      ? ("AUG: #" + orf.startBase + " | " +
+         (orf.stopBase !== -1 ? ("STOP: #" + orf.stopBase) : "STOP yok") +
+         " | Polipeptit (" + orf.aaCount + " aa): " + orf.peptide)
+      : "AUG bulunamadı.";
+
+    var fastaLine = parsed.header ? "<div style='margin-bottom:6px'><b>FASTA:</b> &gt;" + esc(parsed.header) + "</div>" : "";
+
+    el("seqBox").innerHTML =
+      "<strong>DİZİ, KODON &amp; PEPTİT (" + type + ")</strong>" +
+      fastaLine +
+      buildSeqStrip(seq) +
+      "<table><tr><th>Uzunluk</th><th>GC</th><th>Tm</th><th>Bazlar</th></tr>" +
+      "<tr><td>" + seq.length + " nt</td><td>%" + gc + "</td><td>" + tm + " °C</td><td>A:" + c.A + " T:" + c.T + " U:" + c.U + " G:" + c.G + " C:" + c.C + "</td></tr></table>" +
+      "<div style='margin-top:8px'><b>Çerçeve-1 (" + tr.aas.length + " aa):</b> " + (tr.aas.join("-") || "-") +
+      (tr.remainder ? " <span class='small-note'>(+" + tr.remainder + " nt)</span>" : "") + "</div>" +
+      "<div style='margin-top:4px'><b>Peptit Özeti:</b> " + esc(summarizePeptide(tr.aas)) + "</div>" +
+      "<div style='margin-top:6px'><b>ORF:</b> " + esc(orfInfo) + "</div>" +
+      "<div style='margin-top:6px'>" + (chips || "") + "</div>";
+    setFb("Dizi ve peptit analizi tamamlandı.", seq.length + " nt | GC %" + gc + " | " + tr.aas.length + " aa.");
+  }
+
+  function downloadFASTA() {
+    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
+    if (!parsed.seq || !/^[ATUGC]+$/.test(parsed.seq)) {
+      setFb("Geçerli dizi gir.");
+      return;
+    }
+    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
+    var header = parsed.header || (gn + "_" + parsed.seq.length + "nt");
+    triggerDownload(">" + header + "\n" + parsed.seq + "\n", gn.toLowerCase() + ".fa", "text/plain;charset=utf-8");
+    setFb("FASTA dosyası indirildi.", gn + ".fa dışa aktarıldı.");
+  }
+
+  function complementSeq() {
+    var seq = cleanSeq();
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçerli DNA veya RNA dizisi gir."); return;
+    }
+    var isRNA = seq.indexOf("U") !== -1;
+    var map = isRNA ? {A:"U",U:"A",G:"C",C:"G"} : {A:"T",T:"A",G:"C",C:"G"};
+    var comp = "";
+    for (var i = 0; i < seq.length; i++) comp += map[seq[i]];
+    var revComp = getReverseComplement(seq);
+    el("seqBox").innerHTML =
+      "<b>5' → 3' Giriş:</b> " + seq +
+      "<br><b>3' → 5' Komplementer:</b> " + comp +
+      "<br><b>5' → 3' Ters Komplementer:</b> " + revComp +
+      "<br><b>mRNA:</b> " + seq.replace(/T/g, "U");
+    setFb("Komplementer diziler üretildi.", "Komplementer ve ters zincir hazır.");
+  }
+
+  function showMutant() {
+    var seq = cleanSeq();
+    var typ = el("changeType").value;
+    if (typ !== "Nokta Mutasyon") {
+      el("seqBox").innerHTML = "<strong>" + esc(typ) + ":</strong> İfade / transkripsiyon düzeyinde etki.";
+      setFb(typ + " gösterildi."); return;
+    }
+    if (!seq || !/^[ATUGC]+$/.test(seq)) { setFb("Geçerli dizi gir."); return; }
+    var pos = parseInt(el("posInput").value, 10);
+    var nb = el("newVal").value.trim().toUpperCase();
+    if (isNaN(pos) || pos < 1 || pos > seq.length) { setFb("Pozisyon 1-" + seq.length + " arası olmalı."); return; }
+    if (!/^[ATUGC]$/.test(nb)) { setFb("Yeni baz A, T, U, G veya C olmalı."); return; }
+
+    var mutSeq = seq.slice(0, pos - 1) + nb + seq.slice(pos);
+    var mutVisual = seq.slice(0, pos - 1) + '<span class="mut-mark">' + nb + '</span>' + seq.slice(pos);
+
+    var refTr = translateToAA(seq);
+    var mutTr = translateToAA(mutSeq);
+    var codonIdx = Math.floor((pos - 1) / 3);
+    var effectHtml = "";
+
+    if (codonIdx < refTr.aas.length) {
+      var oldAA = refTr.aas[codonIdx];
+      var newAA = mutTr.aas[codonIdx];
+      var badgeClass = "badge";
+      var mutClass = "Sessiz (Silent)";
+      if (newAA === "STOP" && oldAA !== "STOP") {
+        badgeClass = "badge stop";
+        mutClass = "Anlamsız (Nonsense / Erken STOP)";
+      } else if (oldAA !== newAA) {
+        badgeClass = "badge warn";
+        mutClass = "Yanlış Anlamlı (Missense)";
+      }
+      effectHtml =
+        "<br><b>Kodon #" + (codonIdx + 1) + ":</b> " + refTr.codons[codonIdx] + " (" + oldAA + ") → " +
+        mutTr.codons[codonIdx] + " (" + newAA + ") <span class='" + badgeClass + "'>" + mutClass + "</span>";
+    }
+
+    el("seqBox").innerHTML =
+      "<b>Referans:</b> " + seq +
+      "<br><b>Mutant (" + seq[pos-1] + pos + nb + "):</b> " + mutVisual +
+      effectHtml;
+    setFb("Mutant etkisi hesaplandı.", seq[pos-1] + pos + nb + " değişimi incelendi.");
+  }
+
+  function fetchGene() {
+    var sp = el("speciesSelect").value;
+    var gn = el("geneInput").value.trim().toUpperCase();
+    if (!gn) { setFb("Gen sembolü gir."); return; }
+    el("liveBox").textContent = "Sorgulanıyor: " + gn + "...";
+    fetch("https://rest.ensembl.org/lookup/symbol/" + encodeURIComponent(sp) + "/" + encodeURIComponent(gn) + "?content-type=application/json")
+      .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(d) {
+        el("liveBox").innerHTML = "<b>GEN:</b> " + esc(d.display_name || gn) + " (" + esc(d.id || "-") + ") | <b>Konum:</b> Chr " + esc(d.seq_region_name || "-") + ":" + esc(d.start || "-") + "-" + esc(d.end || "-") + "<br><b>Tanım:</b> " + esc(d.description || "-");
+        setFb("Gen verisi alındı.", gn + " Ensembl kaydı çekildi.");
+      })
+      .catch(function(e) {
+        el("liveBox").textContent = "Veri alınamadı: " + e.message;
+        setFb("Veri alınamadı.");
+      });
+  }
+
+  function runSim() {
+    if (!currentMode) { setFb("Önce modül seç."); return; }
+    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
+    var tag = el("tagInput") ? el("tagInput").value.trim() : "";
+    var pos = el("posInput").value || "1";
+    var typ = el("changeType").value;
+    var nb = (el("newVal").value || "-").trim().toUpperCase();
+    var dyn = getDynamicSummary();
+    var cData = el("customDataInput") ? el("customDataInput").value.trim() : "";
+    var note = el("noteInput").value.trim();
+    var steps = modeStepsMap[currentMode] || [];
+
+    var html = "<strong>MODÜL:</strong> " + esc(currentMode) + " | <strong>HEDEF:</strong> " + esc(gn + " [" + typ + " @" + pos + " -> " + nb + "]");
+    if (tag) html += " <span class='badge'>" + esc(tag) + "</span>";
+    if (dyn) html += "<br><b>Parametreler:</b> " + esc(dyn);
+    if (cData) html += "<br><b>Veri:</b> " + esc(cData);
+    if (note) html += "<br><b>Not:</b> " + esc(note);
+    html += "<div style='margin-top:8px'><b>Kontrol adımları:</b>";
+    for (var i = 0; i < steps.length; i++) {
+      html += '<label class="chk-row"><input type="checkbox"><span>' + esc(steps[i]) + '</span></label>';
+    }
+    html += "</div>";
+    el("resultBox").innerHTML = html;
+    setFb("Simülasyon çalıştırıldı.", gn + " için kontrol listesi hazır.");
+  }
+
+  function saveStorage() {
+    if (!activeUser) return;
+    try {
+      var jsonStr = JSON.stringify(records);
+      var encStr = encryptPayload(jsonStr, activeSessionKey);
+      localStorage.setItem(getUserVaultKey(), encStr);
+    } catch (e) {}
+  }
+
+  function loadStorage() {
+    records = [];
+    if (!activeUser) { drawRecs(); return; }
+    try {
+      var raw = localStorage.getItem(getUserVaultKey());
+      if (raw) {
+        var decStr = decryptPayload(raw, activeSessionKey);
+        var p = JSON.parse(decStr);
+        if (Array.isArray(p)) records = p;
+      }
+    } catch (e) {
+      records = [];
+    }
+    drawRecs();
+  }
+
+  function syncCompareSelects() {
+    var selA = el("cmpA");
+    var selB = el("cmpB");
+    if (!selA || !selB) return;
+    var prevA = selA.value;
+    var prevB = selB.value;
+    var opts = "";
+    for (var i = 0; i < records.length; i++) {
+      var label = "#" + (i+1) + " — " + records[i].mode + " / " + records[i].variant + (records[i].tag ? " [" + records[i].tag + "]" : "");
+      opts += '<option value="' + i + '">' + esc(label) + '</option>';
+    }
+    selA.innerHTML = opts || '<option value="">Kayıt yok</option>';
+    selB.innerHTML = opts || '<option value="">Kayıt yok</option>';
+    if (prevA !== "" && Number(prevA) < records.length) selA.value = prevA;
+    if (prevB !== "" && Number(prevB) < records.length) selB.value = prevB;
+    else if (records.length > 1) selB.value = "1";
+  }
+
+  function compareRecords() {
+    if (records.length < 2) { setFb("En az 2 kayıt gerekli."); return; }
+    var idxA = parseInt(el("cmpA").value, 10);
+    var idxB = parseInt(el("cmpB").value, 10);
+    if (isNaN(idxA) || isNaN(idxB) || idxA === idxB || !records[idxA] || !records[idxB]) {
+      setFb("İki farklı kayıt seç.");
+      return;
+    }
+    var a = records[idxA];
+    var b = records[idxB];
+    var rows = [
+      ["Alan", "Kayıt #" + (idxA+1), "Kayıt #" + (idxB+1)],
+      ["Modül", a.mode, b.mode],
+      ["Etiket", a.tag || "-", b.tag || "-"],
+      ["Tür", a.species || "-", b.species || "-"],
+      ["Varyant", a.variant, b.variant],
+      ["Parametreler", a.params || "-", b.params || "-"],
+      ["Veri", a.customData || "-", b.customData || "-"],
+      ["Dizi", a.seq || "-", b.seq || "-"],
+      ["Not", a.note || "-", b.note || "-"]
+    ];
+    var html = "<table>";
+    for (var i = 0; i < rows.length; i++) {
+      var diff = i > 0 && rows[i][1] !== rows[i][2];
+      var cls = diff ? ' class="diff-cell"' : '';
+      html += "<tr><th>" + esc(rows[i][0]) + "</th><td" + cls + ">" + esc(rows[i][1]) + "</td><td" + cls + ">" + esc(rows[i][2]) + "</td></tr>";
+    }
+    html += "</table>";
+    el("compareResult").innerHTML = html;
+    setFb("Kayıtlar karşılaştırıldı.", "Kayıt #" + (idxA+1) + " ve #" + (idxB+1) + " farkları gösteriliyor.");
+  }
+
+  function updateEditUI() {
+    var sb = el("saveBtn");
+    var cb = el("cancelEditBtn");
+    if (!sb || !cb) return;
+    if (editingIndex !== null) {
+      sb.textContent = "GÜNCELLE (#" + (editingIndex + 1) + ")";
+      cb.style.display = "inline-block";
+    } else {
+      sb.textContent = "KAYDA EKLE";
+      cb.style.display = "none";
+    }
+  }
+
+  function loadRecToForm(i) {
+    var r = records[i];
+    if (!r) return;
+    if (currentMode !== r.mode) selectModule(r.mode, null);
+    if (r.species && el("speciesSelect")) el("speciesSelect").value = r.species;
+    if (el("tagInput")) el("tagInput").value = r.tag || "";
+
+    var m = r.variant && r.variant.match(/^([^\s]+)\s+\[([^\s@]+)\s+@(\d+)\s+->\s+([^\]]+)\]/);
+    if (m) {
+      el("geneInput").value = m[1];
+      el("changeType").value = m[2];
+      el("posInput").value = m[3];
+      el("newVal").value = m[4] === "-" ? "" : m[4];
+    }
+    applyParamsSummary(r.mode, r.params);
+    el("seqInput").value = r.seq || "";
+    if (el("customDataInput")) el("customDataInput").value = r.customData || "";
+    el("noteInput").value = r.note || "";
+    editingIndex = i;
+    updateEditUI();
+
+    if (r.customData && el("dataBox")) {
+      el("dataBox").innerHTML = "<strong>KAYIT VERİSİ (#" + (i + 1) + "):</strong> " + esc(r.customData);
+    }
+    if (r.seq && el("seqBox")) {
+      el("seqBox").innerHTML = "<strong>KAYIT DİZİSİ (#" + (i + 1) + "):</strong> " + esc(r.seq) + buildSeqStrip(r.seq);
+    }
+    if (el("resultBox")) {
+      el("resultBox").innerHTML = "<strong>YÜKLENEN KAYIT #" + (i + 1) + ":</strong> " + esc(r.variant) + (r.note ? "<br><b>Not:</b> " + esc(r.note) : "");
+    }
+
+    setFb("Kayıt #" + (i + 1) + " ve çıktıları geri yüklendi.", "Kayıt #" + (i + 1) + " masada hazır.");
+  }
+
+  function cancelEdit() {
+    editingIndex = null;
+    updateEditUI();
+    setFb("Düzenleme iptal edildi.");
+  }
+
+  function drawRecs() {
+    refreshStats();
+    var list = el("recordsList");
+    var q = ((el("filterInput") && el("filterInput").value) || "").trim().toLowerCase();
+    syncCompareSelects();
+    if (!records.length) {
+      list.innerHTML = "Henüz kayıt yok — analizden sonra KAYDA EKLE ile kişisel kasana saklayabilirsin.";
+      if (el("compareResult")) el("compareResult").innerHTML = "";
+      return;
+    }
+    var html = "<strong>KİŞİSEL ŞİFRELİ KAYITLAR (" + records.length + "):</strong>";
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var hay = (r.mode + " " + r.variant + " " + (r.tag || "") + " " + (r.params || "") + " " + (r.customData || "") + " " + (r.note || "")).toLowerCase();
+      if (q && hay.indexOf(q) === -1) continue;
+      html +=
+        '<div class="saved-item"><div class="saved-text">#' + (i+1) + ' [' + esc(r.time) + '] <b>' + esc(r.mode) + '</b> — ' + esc(r.variant) +
+        (r.tag ? ' <span class="badge">' + esc(r.tag) + '</span>' : '') +
+        (r.params ? '<br><span class="small-note">' + esc(r.params) + '</span>' : '') +
+        (r.customData ? '<br>Veri: ' + esc(r.customData) : '') +
+        (r.note ? '<br>Not: ' + esc(r.note) : '') +
+        '</div><div class="item-actions"><button type="button" class="secondary-btn del-btn" onclick="loadRecToForm(' + i + ')">YÜKLE</button><button type="button" class="del-btn" onclick="deleteRec(' + i + ')">SİL</button></div></div>';
+    }
+    list.innerHTML = html;
+  }
+
+  function saveRec() {
+    if (!currentMode) { setFb("Önce modül seç."); return; }
+    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
+    var variant = gn + " [" + el("changeType").value + " @" + (el("posInput").value || "1") + " -> " + (el("newVal").value || "-").toUpperCase() + "]";
+    var entry = {
+      time: new Date().toLocaleString("tr-TR"),
+      mode: currentMode,
+      tag: el("tagInput") ? el("tagInput").value.trim() : "",
+      species: el("speciesSelect").value,
+      variant: variant,
+      params: getDynamicSummary(),
+      customData: el("customDataInput") ? el("customDataInput").value.trim() : "",
+      seq: cleanSeq(),
+      note: el("noteInput").value.trim()
+    };
+    if (editingIndex !== null && records[editingIndex]) {
+      records[editingIndex] = entry;
+      var updatedIdx = editingIndex;
+      editingIndex = null;
+      updateEditUI();
+      saveStorage();
+      drawRecs();
+      setFb("Kayıt #" + (updatedIdx + 1) + " güncellendi ve şifrelendi.", "Kayıt #" + (updatedIdx + 1) + " tazelendi.");
+      return;
+    }
+    records.push(entry);
+    saveStorage();
+    drawRecs();
+    setFb("Kayıt #" + records.length + " kişisel kasaya eklendi.", "Toplam " + records.length + " kayıt birikti.");
+  }
+
+  function deleteRec(i) {
+    if (editingIndex === i) { editingIndex = null; updateEditUI(); }
+    else if (editingIndex !== null && i < editingIndex) { editingIndex--; updateEditUI(); }
+    records.splice(i, 1);
+    saveStorage();
+    drawRecs();
+    setFb("Kayıt silindi.");
+  }
+
+  function clearRecs() {
+    if (records.length && !confirm("Kişisel kasanızdaki tüm kayıtlar silinsin mi?")) return;
+    records = [];
+    editingIndex = null;
+    updateEditUI();
+    saveStorage();
+    drawRecs();
+    el("reportBox").style.display = "none";
+    setFb("Tüm kayıtlar silindi.");
+  }
+
+  function triggerDownload(content, filename, mime) {
+    try {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {}
+  }
+
+  function downloadReport() {
+    if (!records.length) { setFb("Kayıt yok."); return; }
+    var owner = activeUser ? activeUser.name : "Kullanici";
+    var lines = ["BIOCASCADE v14.4 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      lines.push("#" + (i+1) + " | " + r.time + " | " + r.mode + (r.tag ? " [" + r.tag + "]" : "") + " | " + r.variant);
+      if (r.params) lines.push("Parametreler: " + r.params);
+      if (r.customData) lines.push("Veri: " + r.customData);
+      if (r.seq) lines.push("Dizi: " + r.seq);
+      if (r.note) lines.push("Not: " + r.note);
+      lines.push("");
+    }
+    var txt = lines.join("\n");
+    el("reportArea").value = txt;
+    el("reportBox").style.display = "block";
+    triggerDownload(txt, "biocascade_rapor.txt", "text/plain;charset=utf-8");
+    setFb("TXT raporu indirildi.");
+  }
+
+  function downloadCSV() {
+    if (!records.length) { setFb("Kayıt yok."); return; }
+    var rows = ["No;Tarih;Modul;Etiket;Tur;Varyant;Parametreler;Veri;Dizi;Not"];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var cols = [i+1, r.time, r.mode, r.tag || "", r.species || "", r.variant, r.params || "", r.customData || "", r.seq || "", r.note || ""];
+      rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
+    }
+    triggerDownload("\uFEFF" + rows.join("\n"), "biocascade_kayitlar.csv", "text/csv;charset=utf-8");
+    setFb("CSV dosyası indirildi.");
+  }
+
+  function exportJSON() {
+    if (!records.length) { setFb("Kayıt yok."); return; }
+    triggerDownload(JSON.stringify(records, null, 2), "biocascade_yedek.json", "application/json");
+    setFb("JSON yedeği indirildi.");
+  }
+
+  function triggerImport() { el("jsonFileInput").click(); }
+
+  function importJSON(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var parsed = JSON.parse(e.target.result);
+        if (!Array.isArray(parsed)) throw new Error("Geçersiz format");
+        records = parsed;
+        editingIndex = null;
+        updateEditUI();
+        saveStorage();
+        drawRecs();
+        setFb(records.length + " kayıt kişisel kasaya yüklendi.");
+      } catch (err) {
+        setFb("Dosya okunamadı: " + err.message);
+      }
+      input.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  window.switchAuthTab = switchAuthTab;
+  window.selectRegChannel = selectRegChannel;
+  window.requestVerificationCode = requestVerificationCode;
+  window.verifyCodeAndCompleteReg = verifyCodeAndCompleteReg;
+  window.handleUserLogin = handleUserLogin;
+  window.lockAppNow = lockAppNow;
+  window.togglePassVisibility = togglePassVisibility;
+  window.evalPassStrength = evalPassStrength;
+
+  window.selectModule = selectModule;
+  window.applyPreset = applyPreset;
+  window.calcDilution = calcDilution;
+  window.copyOutputs = copyOutputs;
+  window.clearWorkspaceFields = clearWorkspaceFields;
+  window.triggerWorkFile = triggerWorkFile;
+  window.handleWorkFile = handleWorkFile;
+  window.useUploadedItem = useUploadedItem;
+  window.analyzeUploadedPool = analyzeUploadedPool;
+  window.saveUploadedToRecords = saveUploadedToRecords;
+  window.fetchGene = fetchGene;
+  window.analyzeSeq = analyzeSeq;
+  window.scanSixFrames = scanSixFrames;
+  window.findAllORFs = findAllORFs;
+  window.analyzeCustomData = analyzeCustomData;
+  window.downloadFASTA = downloadFASTA;
+  window.showMutant = showMutant;
+  window.complementSeq = complementSeq;
+  window.runSim = runSim;
+  window.saveRec = saveRec;
+  window.loadRecToForm = loadRecToForm;
+  window.cancelEdit = cancelEdit;
+  window.deleteRec = deleteRec;
+  window.clearRecs = clearRecs;
+  window.downloadReport = downloadReport;
+  window.downloadCSV = downloadCSV;
+  window.exportJSON = exportJSON;
+  window.triggerImport = triggerImport;
+  window.importJSON = importJSON;
+  window.drawRecs = drawRecs;
+  window.compareRecords = compareRecords;
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+      navigator.serviceWorker.register("./sw.js").catch(function() {});
+    });
+  }
+
+  (function boot() {
+    try {
+      var savedMin = localStorage.getItem(AUTOLOCK_MIN_KEY);
+      if (savedMin !== null) {
+        autoLockMinutes = parseInt(savedMin, 10) || 0;
+      }
+      updateRegisteredCountUI();
+
+      var users = loadUsersDB();
+      if (!users.length) {
+        switchAuthTab("register");
+      }
+
+      var rawSess = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+      if (rawSess) {
+        var sessObj = JSON.parse(rawSess);
+        for (var i = 0; i < users.length; i++) {
+          if (users[i].id === sessObj.id) {
+            openUserSession(users[i]);
+            break;
+          }
+        }
+      }
+      refreshStats();
+      logIt("Hazır (v14.4).");
+    } catch (e) {
+      logIt("Uyarı: " + e.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
