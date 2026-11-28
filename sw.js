@@ -1,5 +1,5 @@
-/* BIOCASCADE service worker: uygulamayı çevrimdışı da açılabilir kılar. */
-const CACHE = "biocascade-v14.3-2";
+/* BIOCASCAD service worker: uygulamayı çevrimdışı da açılabilir kılar. */
+const CACHE = "biocascad-v14.3-2";
 const CORE = [
   "/",
   "/manifest.webmanifest",
