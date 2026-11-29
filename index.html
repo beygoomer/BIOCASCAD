@@ -834,7 +834,7 @@ td { color: var(--ink); }
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
     <h1 class="auth-title">BIOCASCAD v14.4</h1>
-    <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı bilgilerinizle giriş yapın veya telefon / e-posta kodu ile hesap oluşturun.</p>
+    <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın veya e-posta doğrulama kodu ile hesap oluşturun.</p>
 
     <div class="auth-tabs">
       <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">GİRİŞ YAP</button>
@@ -851,11 +851,11 @@ td { color: var(--ink); }
       <div class="small-note" id="otpTimerLabel" style="margin-top:4px;color:#fde68a">Geçerlilik süresi: 120 sn</div>
     </div>
 
-    <!-- SADE GİRİŞ FORMU (YALNIZCA KAYIT BİLGİSİ + ŞİFRE) -->
+    <!-- SADE GİRİŞ FORMU (YALNIZCA E-POSTA + ŞİFRE) -->
     <form id="loginFormPanel" onsubmit="handleUserLogin(event)">
       <div class="auth-field">
-        <label for="loginIdentifierInput">TELEFON NUMARASI VEYA E-POSTA</label>
-        <input id="loginIdentifierInput" type="text" placeholder="Kayıtlı telefon veya e-postanız" autocomplete="username" required>
+        <label for="loginIdentifierInput">E-POSTA ADRESİ</label>
+        <input id="loginIdentifierInput" type="email" placeholder="Kayıtlı e-posta adresiniz" autocomplete="email" required>
       </div>
       <div class="auth-field">
         <label for="loginPasswordInput">ŞİFRE</label>
@@ -872,24 +872,14 @@ td { color: var(--ink); }
       </div>
     </form>
 
-    <!-- KAYIT OL FORMU -->
+    <!-- KAYIT OL FORMU (YALNIZCA E-POSTA İLE KAYIT) -->
     <div id="registerFormPanel" style="display:none">
-      <div class="channel-tabs">
-        <button type="button" class="channel-btn active" id="chPhoneBtn" onclick="selectRegChannel('phone')">TELEFON İLE KAYIT</button>
-        <button type="button" class="channel-btn" id="chEmailBtn" onclick="selectRegChannel('email')">E-POSTA İLE KAYIT</button>
-      </div>
-
       <div class="auth-field">
         <label for="regFullNameInput">AD SOYAD / KULLANICI ADI</label>
         <input id="regFullNameInput" type="text" placeholder="Örn: Ahmet Yılmaz">
       </div>
 
-      <div class="auth-field" id="regPhoneField">
-        <label for="regPhoneInput">TELEFON NUMARASI</label>
-        <input id="regPhoneInput" type="tel" placeholder="Örn: 0555 123 45 67">
-      </div>
-
-      <div class="auth-field" id="regEmailField" style="display:none">
+      <div class="auth-field" id="regEmailField">
         <label for="regEmailInput">E-POSTA ADRESİ</label>
         <input id="regEmailInput" type="email" placeholder="Örn: kullanici@ornek.com">
       </div>
@@ -1160,27 +1150,20 @@ td { color: var(--ink); }
     SUPABASE_URL,
     SUPABASE_ANON_KEY
   );
-  /* GERÇEK SMS VE E-POSTA GÖNDERİM YAPILANDIRMASI */
-  var SMS_CONFIG = {
-    endpointUrl: "https://senin-sunucun.com/api/send-sms",
-    authToken: "",
-    enabled: true
-  };
-
+  /* GERÇEK E-POSTA GÖNDERİM YAPILANDIRMASI */
   var EMAIL_CONFIG = {
     endpointUrl: "https://senin-sunucun.com/api/send-email",
     authToken: "",
     enabled: true
   };
 
-  /* KİŞİSEL KAYIT (TELEFON / E-POSTA + OTP) VE ŞİFRELİ DEPO YÖNETİMİ */
+  /* KİŞİSEL KAYIT (E-POSTA + OTP) VE ŞİFRELİ DEPO YÖNETİMİ */
   var USERS_DB_KEY = "biocascade_v144_users_db";
   var ACTIVE_SESSION_KEY = "biocascade_v144_active_session";
   var AUTOLOCK_MIN_KEY = "biocascade_v144_autolock_min";
   var VAULT_PREFIX = "biocascade_v144_vault_";
   var DEFAULT_SALT = "BIOCASCADE_PERSONAL_SALT_v144::";
 
-  var regChannel = "phone";
   var pendingRegistration = null;
   var otpCountdownTimer = null;
 
@@ -1194,19 +1177,10 @@ td { color: var(--ink); }
 
   function el(id) { return document.getElementById(id); }
 
-  function normalizeIdentifier(raw, channelHint) {
+  function normalizeIdentifier(raw) {
     var val = String(raw || "").trim();
     if (!val) return "";
-    if (channelHint === "email" || val.indexOf("@") !== -1) {
-      return val.toLowerCase();
-    }
-    var digits = val.replace(/\D/g, "");
-    if (digits.length === 11 && digits.charAt(0) === "0") {
-      digits = "90" + digits.slice(1);
-    } else if (digits.length === 10 && digits.charAt(0) === "5") {
-      digits = "90" + digits;
-    }
-    return digits;
+    return val.toLowerCase();
   }
 
   function loadUsersDB() {
@@ -1232,19 +1206,14 @@ td { color: var(--ink); }
     }
   }
 
-  function findDuplicateUser(phoneRaw, emailRaw) {
+  function findDuplicateUser(emailRaw) {
     var users = loadUsersDB();
-    var normPhone = phoneRaw ? normalizeIdentifier(phoneRaw, "phone") : "";
-    var normEmail = emailRaw ? normalizeIdentifier(emailRaw, "email") : "";
+    var normEmail = emailRaw ? normalizeIdentifier(emailRaw) : "";
 
     for (var i = 0; i < users.length; i++) {
       var u = users[i];
-      var uNormPhone = u.phone ? normalizeIdentifier(u.phone, "phone") : (u.channel === "phone" ? normalizeIdentifier(u.identifier, "phone") : "");
-      var uNormEmail = u.email ? normalizeIdentifier(u.email, "email") : (u.channel === "email" ? normalizeIdentifier(u.identifier, "email") : "");
+      var uNormEmail = u.email ? normalizeIdentifier(u.email) : (u.channel === "email" ? normalizeIdentifier(u.identifier) : "");
 
-      if (normPhone && ((uNormPhone && uNormPhone === normPhone) || u.identifier === normPhone)) {
-        return { matched: true, field: "telefon numarası" };
-      }
       if (normEmail && ((uNormEmail && uNormEmail === normEmail) || u.identifier === normEmail)) {
         return { matched: true, field: "e-posta adresi" };
       }
@@ -1331,22 +1300,6 @@ td { color: var(--ink); }
     }
   }
 
-  function selectRegChannel(ch) {
-    regChannel = ch;
-    showAuthMsg("", "");
-    if (ch === "phone") {
-      el("chPhoneBtn").classList.add("active");
-      el("chEmailBtn").classList.remove("active");
-      el("regPhoneField").style.display = "block";
-      el("regEmailField").style.display = "none";
-    } else {
-      el("chEmailBtn").classList.add("active");
-      el("chPhoneBtn").classList.remove("active");
-      el("regEmailField").style.display = "block";
-      el("regPhoneField").style.display = "none";
-    }
-  }
-
   function evalPassStrength(pw) {
     var bar = el("passStrengthBar");
     var txt = el("passStrengthText");
@@ -1373,40 +1326,15 @@ td { color: var(--ink); }
     txt.textContent = "Şifre gücü: " + label + " (" + pw.length + " karakter)";
   }
 
-  async function sendVerificationCodeToUser(channel, targetDisplay, code) {
+  async function sendVerificationCodeToUser(targetDisplay, code) {
     if (el("otpInboxBox")) el("otpInboxBox").style.display = "block";
     if (el("otpInboxHeader")) {
-      el("otpInboxHeader").textContent =
-        (channel === "phone" ? "SMS Doğrulama Kodu (" : "E-Posta Doğrulama Kodu (") + targetDisplay + "):";
+      el("otpInboxHeader").textContent = "E-Posta Doğrulama Kodu (" + targetDisplay + "):";
     }
     if (el("otpPreviewCode")) el("otpPreviewCode").textContent = code;
 
-    if (channel === "phone" && SMS_CONFIG.enabled) {
-      var normalizedPhone = normalizeIdentifier(targetDisplay, "phone");
-      var smsHeaders = { "Content-Type": "application/json" };
-      if (SMS_CONFIG.authToken) smsHeaders["Authorization"] = "Bearer " + SMS_CONFIG.authToken;
-
-      try {
-        var smsRes = await fetch(SMS_CONFIG.endpointUrl, {
-          method: "POST",
-          headers: smsHeaders,
-          body: JSON.stringify({
-            phone: normalizedPhone,
-            code: code,
-            message: "BIOCASCAD dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
-          })
-        });
-        if (!smsRes.ok) throw new Error("SMS servisi HTTP " + smsRes.status);
-        showAuthMsg("ok", "Doğrulama SMS'i telefonunuza gönderildi. Kodu girin.");
-        return { sent: true, simulated: false };
-      } catch (err) {
-        showAuthMsg("err", "SMS gönderilemedi (" + err.message + "). Test için ekrandaki kodu kullanabilirsiniz.");
-        return { sent: false, simulated: true, error: err };
-      }
-    }
-
-    if (channel === "email" && EMAIL_CONFIG.enabled) {
-      var normalizedEmail = normalizeIdentifier(targetDisplay, "email");
+    if (EMAIL_CONFIG.enabled) {
+      var normalizedEmail = normalizeIdentifier(targetDisplay);
       var mailHeaders = { "Content-Type": "application/json" };
       if (EMAIL_CONFIG.authToken) mailHeaders["Authorization"] = "Bearer " + EMAIL_CONFIG.authToken;
 
@@ -1448,9 +1376,7 @@ td { color: var(--ink); }
 
   async function requestVerificationCode() {
     var name = (el("regFullNameInput").value || "").trim();
-    var rawPhone = (el("regPhoneInput").value || "").trim();
     var rawEmail = (el("regEmailInput").value || "").trim();
-    var rawTarget = regChannel === "phone" ? rawPhone : rawEmail;
     var pw = el("regPasswordInput").value || "";
     var pw2 = el("regPasswordConfirm").value || "";
 
@@ -1459,17 +1385,10 @@ td { color: var(--ink); }
       return;
     }
 
-    var normId = normalizeIdentifier(rawTarget, regChannel);
-    if (regChannel === "phone") {
-      if (!normId || normId.length < 10) {
-        showAuthMsg("err", "Geçerli bir telefon numarası girin (Örn: 05551234567).");
-        return;
-      }
-    } else {
-      if (!normId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
-        showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
-        return;
-      }
+    var normId = normalizeIdentifier(rawEmail);
+    if (!normId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
+      showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
+      return;
     }
 
     if (pw.length < 6) {
@@ -1481,10 +1400,7 @@ td { color: var(--ink); }
       return;
     }
 
-    var dupCheck = findDuplicateUser(
-      regChannel === "phone" ? rawTarget : rawPhone,
-      regChannel === "email" ? rawTarget : rawEmail
-    );
+    var dupCheck = findDuplicateUser(rawEmail);
     if (dupCheck.matched) {
       showAuthMsg("err", "Zaten kayıt var! Bu " + dupCheck.field + " ile kayıtlı bir hesap bulunuyor.");
       return;
@@ -1496,17 +1412,16 @@ td { color: var(--ink); }
 
     pendingRegistration = {
       name: name,
-      channel: regChannel,
+      channel: "email",
       identifier: normId,
-      phone: regChannel === "phone" ? normId : (rawPhone ? normalizeIdentifier(rawPhone, "phone") : ""),
-      email: regChannel === "email" ? normId : (rawEmail ? normalizeIdentifier(rawEmail, "email") : ""),
-      displayTarget: rawTarget,
+      email: normId,
+      displayTarget: rawEmail,
       passHash: passHash,
       code: code,
       expiresAt: expiresAt
     };
 
-    await sendVerificationCodeToUser(regChannel, rawTarget, code);
+    await sendVerificationCodeToUser(rawEmail, code);
     startOtpTimer(expiresAt);
 
     el("otpVerifyPanel").style.display = "block";
@@ -1529,7 +1444,7 @@ td { color: var(--ink); }
       return;
     }
 
-    var dupCheck = findDuplicateUser(pendingRegistration.phone, pendingRegistration.email);
+    var dupCheck = findDuplicateUser(pendingRegistration.email);
     if (dupCheck.matched) {
       if (otpCountdownTimer) clearInterval(otpCountdownTimer);
       pendingRegistration = null;
@@ -1544,9 +1459,8 @@ td { color: var(--ink); }
     var newUser = {
       id: "USR_" + Date.now(),
       name: pendingRegistration.name,
-      channel: pendingRegistration.channel,
+      channel: "email",
       identifier: pendingRegistration.identifier,
-      phone: pendingRegistration.phone,
       email: pendingRegistration.email,
       displayTarget: pendingRegistration.displayTarget,
       passHash: pendingRegistration.passHash,
@@ -1556,7 +1470,6 @@ td { color: var(--ink); }
     saveUsersDB(users);
 
     el("regFullNameInput").value = "";
-    el("regPhoneInput").value = "";
     el("regEmailInput").value = "";
     el("regPasswordInput").value = "";
     el("regPasswordConfirm").value = "";
@@ -1613,22 +1526,27 @@ td { color: var(--ink); }
     var rawId = (el("loginIdentifierInput").value || "").trim();
     var pw = el("loginPasswordInput").value || "";
     if (!rawId || !pw) {
-      showAuthMsg("err", "Telefon/e-posta ve şifre alanlarını doldurun.");
+      showAuthMsg("err", "E-posta ve şifre alanlarını doldurun.");
       return;
     }
 
     var normId = normalizeIdentifier(rawId);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
+      showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
+      return;
+    }
+
     var users = loadUsersDB();
     var found = null;
     for (var i = 0; i < users.length; i++) {
-      if (users[i].identifier === normId || users[i].phone === normId || users[i].email === normId) {
+      if (users[i].identifier === normId || users[i].email === normId) {
         found = users[i];
         break;
       }
     }
 
     if (!found) {
-      showAuthMsg("err", "Bu telefon veya e-posta ile kayıtlı hesap bulunamadı. Önce Kayıt Ol sekmesinden hesap oluşturun.");
+      showAuthMsg("err", "Bu e-posta ile kayıtlı hesap bulunamadı. Önce Kayıt Ol sekmesinden hesap oluşturun.");
       return;
     }
 
@@ -2972,7 +2890,6 @@ td { color: var(--ink); }
   }
 
   window.switchAuthTab = switchAuthTab;
-  window.selectRegChannel = selectRegChannel;
   window.requestVerificationCode = requestVerificationCode;
   window.verifyCodeAndCompleteReg = verifyCodeAndCompleteReg;
   window.handleUserLogin = handleUserLogin;
