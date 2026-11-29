@@ -865,6 +865,14 @@ td { color: var(--ink); }
           <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('loginPasswordInput', this)">GÖSTER</button>
         </div>
       </div>
+      <div style="text-align:right;margin:8px 0;">
+  <button
+    type="button"
+    class="link-btn"
+    onclick="requestPasswordReset()">
+    Şifremi Unuttum?
+  </button>
+</div>
       <button type="submit" class="run-btn" id="loginSubmitBtn" style="width:100%;font-size:12px;">GİRİŞ YAP</button>
 
       <div class="auth-links">
@@ -1544,6 +1552,36 @@ td { color: var(--ink); }
       showAuthMsg("err", "Giriş sırasında hata oluştu: " + err.message);
     }
   }
+ async function requestPasswordReset() {
+  var email = (el("loginIdentifierInput").value || "").trim();
+  var normEmail = normalizeIdentifier(email);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail)) {
+    showAuthMsg("err", "Lütfen kayıtlı e-posta adresinizi girin.");
+    return;
+  }
+
+  try {
+    var { error } = await supabaseClient.auth.resetPasswordForEmail(
+      normEmail,
+      {
+        redirectTo: "https://beygoomer.github.io/BIOCASCAD/"
+      }
+    );
+
+    if (error) {
+      showAuthMsg("err", error.message);
+      return;
+    }
+
+    showAuthMsg(
+      "ok",
+      "Şifre yenileme bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin."
+    );
+  } catch (err) {
+    showAuthMsg("err", "İşlem başarısız: " + err.message);
+  }
+} 
 
   function resetIdleTimer() {
     if (idleTimer) clearTimeout(idleTimer);
