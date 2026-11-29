@@ -902,21 +902,19 @@ td { color: var(--ink); }
       <button type="button" class="run-btn" id="sendCodeBtn" style="width:100%;font-size:12px;" onclick="requestVerificationCode()">DOĞRULAMA KODU GÖNDER</button>
 
       <!-- KOD DOĞRULAMA ADIMI -->
-      <div class="otp-verify-panel" id="otpVerifyPanel" style="margin-top:12px">
-        <label for="otpCodeInput">GELEN 6 HANELİ DOĞRULAMA KODU</label>
-        <input id="otpCodeInput" class="otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="••••••">
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button type="button" class="run-btn" style="flex:1" onclick="verifyCodeAndCompleteReg()">KODU DOĞRULA VE GİRİŞ YAP</button>
-          <button type="button" class="secondary-btn" onclick="requestVerificationCode()">TEKRAR GÖNDER</button>
-        </div>
-      </div>
+    
+<div id="emailConfirmationNotice" style="display:none;margin-top:12px">
+  Kayıt bağlantısı e-posta adresinize gönderildi.
+  Gelen kutunuzu ve spam klasörünü kontrol edin.
+  Bağlantıya tıkladıktan sonra giriş yapabilirsiniz.
+</div>
 
-      <div class="auth-links">
-        <span class="small-note">Doğrulama sonrası otomatik giriş yapılır</span>
-        <button type="button" class="link-btn" onclick="switchAuthTab('login')">Zaten hesabım var</button>
-      </div>
-    </div>
-  </div>
+<div class="auth-links">
+  <span class="small-note">E-posta doğrulaması sonrası giriş yapabilirsiniz.</span>
+  <button type="button" class="link-btn" onclick="switchAuthTab('login')">Zaten hesabım var</button>
+</div>
+</div>
+</div>
 </div>
 
 <!-- ANA UYGULAMA -->
@@ -1150,12 +1148,6 @@ td { color: var(--ink); }
     SUPABASE_URL,
     SUPABASE_ANON_KEY
   );
-  /* GERÇEK E-POSTA GÖNDERİM YAPILANDIRMASI */
-  var EMAIL_CONFIG = {
-    endpointUrl: "https://senin-sunucun.com/api/send-email",
-    authToken: "",
-    enabled: true
-  };
 
   /* KİŞİSEL KAYIT (E-POSTA + OTP) VE ŞİFRELİ DEPO YÖNETİMİ */
   var USERS_DB_KEY = "biocascade_v144_users_db";
@@ -1326,40 +1318,15 @@ td { color: var(--ink); }
     txt.textContent = "Şifre gücü: " + label + " (" + pw.length + " karakter)";
   }
 
-  async function sendVerificationCodeToUser(targetDisplay, code) {
-    if (el("otpInboxBox")) el("otpInboxBox").style.display = "block";
-    if (el("otpInboxHeader")) {
-      el("otpInboxHeader").textContent = "E-Posta Doğrulama Kodu (" + targetDisplay + "):";
-    }
-    if (el("otpPreviewCode")) el("otpPreviewCode").textContent = code;
+  
+async function sendVerificationCodeToUser() {
+  return {
+    sent: false,
+    simulated: false,
+    message: "E-posta doğrulaması Supabase üzerinden yapılmaktadır."
+  };
+}
 
-    if (EMAIL_CONFIG.enabled) {
-      var normalizedEmail = normalizeIdentifier(targetDisplay);
-      var mailHeaders = { "Content-Type": "application/json" };
-      if (EMAIL_CONFIG.authToken) mailHeaders["Authorization"] = "Bearer " + EMAIL_CONFIG.authToken;
-
-      try {
-        var mailRes = await fetch(EMAIL_CONFIG.endpointUrl, {
-          method: "POST",
-          headers: mailHeaders,
-          body: JSON.stringify({
-            to: normalizedEmail,
-            subject: "BIOCASCAD Dogrulama Kodu",
-            code: code,
-            text: "BIOCASCAD hesap dogrulama kodunuz: " + code + " (2 dakika gecerlidir.)"
-          })
-        });
-        if (!mailRes.ok) throw new Error("E-posta servisi HTTP " + mailRes.status);
-        showAuthMsg("ok", "Doğrulama kodu e-posta adresinize gönderildi. Kodu girin.");
-        return { sent: true, simulated: false };
-      } catch (err) {
-        showAuthMsg("err", "E-posta gönderilemedi (" + err.message + "). Test için ekrandaki kodu kullanabilirsiniz.");
-        return { sent: false, simulated: true, error: err };
-      }
-    }
-
-    return { sent: false, simulated: true };
-  }
 
   function startOtpTimer(expiresAt) {
     if (otpCountdownTimer) clearInterval(otpCountdownTimer);
@@ -1373,114 +1340,102 @@ td { color: var(--ink); }
       }
     }, 500);
   }
-
+ 
   async function requestVerificationCode() {
-    var name = (el("regFullNameInput").value || "").trim();
-    var rawEmail = (el("regEmailInput").value || "").trim();
-    var pw = el("regPasswordInput").value || "";
-    var pw2 = el("regPasswordConfirm").value || "";
+  var name = (el("regFullNameInput").value || "").trim();
+  var rawEmail = (el("regEmailInput").value || "").trim();
+  var pw = el("regPasswordInput").value || "";
+  var pw2 = el("regPasswordConfirm").value || "";
 
-    if (!name || name.length < 2) {
-      showAuthMsg("err", "Lütfen adınızı ve soyadınızı girin.");
-      return;
-    }
-
-    var normId = normalizeIdentifier(rawEmail);
-    if (!normId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
-      showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
-      return;
-    }
-
-    if (pw.length < 6) {
-      showAuthMsg("err", "Şifre en az 6 karakter olmalıdır.");
-      return;
-    }
-    if (pw !== pw2) {
-      showAuthMsg("err", "Girdiğiniz şifreler birbiriyle eşleşmiyor.");
-      return;
-    }
-
-    var dupCheck = findDuplicateUser(rawEmail);
-    if (dupCheck.matched) {
-      showAuthMsg("err", "Zaten kayıt var! Bu " + dupCheck.field + " ile kayıtlı bir hesap bulunuyor.");
-      return;
-    }
-
-    var code = String(Math.floor(100000 + Math.random() * 900000));
-    var passHash = await sha256Hex(pw);
-    var expiresAt = Date.now() + 120000;
-
-    pendingRegistration = {
-      name: name,
-      channel: "email",
-      identifier: normId,
-      email: normId,
-      displayTarget: rawEmail,
-      passHash: passHash,
-      code: code,
-      expiresAt: expiresAt
-    };
-
-    await sendVerificationCodeToUser(rawEmail, code);
-    startOtpTimer(expiresAt);
-
-    el("otpVerifyPanel").style.display = "block";
-    el("otpCodeInput").value = "";
-    el("otpCodeInput").focus();
+  if (!name || name.length < 2) {
+    showAuthMsg("err", "Lütfen adınızı ve soyadınızı girin.");
+    return;
   }
 
-  function verifyCodeAndCompleteReg() {
-    if (!pendingRegistration) {
-      showAuthMsg("err", "Önce doğrulama kodu gönderin.");
-      return;
-    }
-    if (Date.now() > pendingRegistration.expiresAt) {
-      showAuthMsg("err", "Doğrulama kodunun süresi doldu. Lütfen tekrar gönderin.");
-      return;
-    }
-    var entered = (el("otpCodeInput").value || "").trim();
-    if (entered !== pendingRegistration.code) {
-      showAuthMsg("err", "Girdiğiniz doğrulama kodu hatalı!");
+  var normId = normalizeIdentifier(rawEmail);
+
+  if (!normId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
+    showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
+    return;
+  }
+
+  if (pw.length < 6) {
+    showAuthMsg("err", "Şifre en az 6 karakter olmalıdır.");
+    return;
+  }
+
+  if (pw !== pw2) {
+    showAuthMsg("err", "Girdiğiniz şifreler birbiriyle eşleşmiyor.");
+    return;
+  }
+
+  try {
+    var passHash = await sha256Hex(pw);
+
+    var { data, error } = await supabaseClient.auth.signUp({
+      email: normId,
+      password: pw,
+      options: {
+        data: {
+          full_name: name
+        },
+        emailRedirectTo: "https://beygoomer.github.io/BIOCASCAD/"
+      }
+    });
+
+    if (error) {
+      showAuthMsg("err", error.message);
       return;
     }
 
-    var dupCheck = findDuplicateUser(pendingRegistration.email);
-    if (dupCheck.matched) {
-      if (otpCountdownTimer) clearInterval(otpCountdownTimer);
-      pendingRegistration = null;
+    if (data.user) {
+      var users = loadUsersDB();
+
+      users = users.filter(function(u) {
+        return u.id !== data.user.id;
+      });
+
+      users.push({
+        id: data.user.id,
+        name: name,
+        channel: "email",
+        identifier: normId,
+        email: normId,
+        displayTarget: normId,
+        passHash: passHash,
+        createdAt: Date.now()
+      });
+
+      saveUsersDB(users);
+    }
+
+    if (el("otpVerifyPanel")) {
       el("otpVerifyPanel").style.display = "none";
-      showAuthMsg("err", "Zaten kayıt var! Bu " + dupCheck.field + " ile hesap zaten oluşturulmuş.");
-      return;
     }
+   if (el("emailConfirmationNotice")) {
+  el("emailConfirmationNotice").style.display = "block";
+} 
+    showAuthMsg(
+      "ok",
+      "Doğrulama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin."
+    );
 
-    if (otpCountdownTimer) clearInterval(otpCountdownTimer);
-
-    var users = loadUsersDB();
-    var newUser = {
-      id: "USR_" + Date.now(),
-      name: pendingRegistration.name,
-      channel: "email",
-      identifier: pendingRegistration.identifier,
-      email: pendingRegistration.email,
-      displayTarget: pendingRegistration.displayTarget,
-      passHash: pendingRegistration.passHash,
-      createdAt: new Date().toLocaleString("tr-TR")
-    };
-    users.push(newUser);
-    saveUsersDB(users);
-
-    el("regFullNameInput").value = "";
-    el("regEmailInput").value = "";
     el("regPasswordInput").value = "";
     el("regPasswordConfirm").value = "";
-    el("otpCodeInput").value = "";
-    el("otpVerifyPanel").style.display = "none";
-    el("otpInboxBox").style.display = "none";
-    evalPassStrength("");
-    pendingRegistration = null;
 
-    openUserSession(newUser);
+  } catch (err) {
+    showAuthMsg("err", "Kayıt sırasında hata oluştu: " + err.message);
   }
+}
+
+  
+function verifyCodeAndCompleteReg() {
+  showAuthMsg(
+    "err",
+    "Eski doğrulama kodu sistemi kapatıldı. E-posta adresinize gönderilen doğrulama bağlantısını kullanın."
+  );
+}
+
 
   function openUserSession(userObj) {
     activeUser = userObj;
@@ -1519,53 +1474,98 @@ td { color: var(--ink); }
     }, 500);
   }
 
-  async function handleUserLogin(e) {
-    if (e) e.preventDefault();
-    if (Date.now() < lockoutUntil) return;
+  
+async function handleUserLogin(e) {
+  if (e) e.preventDefault();
+  if (Date.now() < lockoutUntil) return;
 
-    var rawId = (el("loginIdentifierInput").value || "").trim();
-    var pw = el("loginPasswordInput").value || "";
-    if (!rawId || !pw) {
-      showAuthMsg("err", "E-posta ve şifre alanlarını doldurun.");
+  var rawId = (el("loginIdentifierInput").value || "").trim();
+  var pw = el("loginPasswordInput").value || "";
+
+  if (!rawId || !pw) {
+    showAuthMsg("err", "E-posta ve şifre alanlarını doldurun.");
+    return;
+  }
+
+  var normId = normalizeIdentifier(rawId);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
+    showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
+    return;
+  }
+
+  try {
+    var { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: normId,
+      password: pw
+    });
+
+    if (error) {
+      failedAttempts++;
+
+      if (failedAttempts >= 5) {
+        lockoutUntil = Date.now() + 30000;
+        startLockoutCountdown();
+      } else {
+        showAuthMsg(
+          "err",
+          "E-posta veya şifre hatalı. Kalan deneme hakkı: " +
+          (5 - failedAttempts)
+        );
+      }
       return;
     }
 
-    var normId = normalizeIdentifier(rawId);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
-      showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
+    var supaUser = data.user;
+
+    if (!supaUser) {
+      showAuthMsg("err", "Kullanıcı bilgisi alınamadı.");
       return;
     }
 
+    var enteredHash = await sha256Hex(pw);
     var users = loadUsersDB();
     var found = null;
+
     for (var i = 0; i < users.length; i++) {
-      if (users[i].identifier === normId || users[i].email === normId) {
+      if (users[i].id === supaUser.id) {
         found = users[i];
         break;
       }
     }
 
+    var userObj = {
+      id: supaUser.id,
+      name: found ? found.name :
+        (supaUser.user_metadata?.full_name || normId.split("@")[0]),
+      channel: "email",
+      identifier: normId,
+      email: normId,
+      displayTarget: normId,
+      passHash: enteredHash,
+      createdAt: found ? found.createdAt : Date.now()
+    };
+
     if (!found) {
-      showAuthMsg("err", "Bu e-posta ile kayıtlı hesap bulunamadı. Önce Kayıt Ol sekmesinden hesap oluşturun.");
-      return;
+      users.push(userObj);
+    } else {
+      users = users.map(function(u) {
+        return u.id === supaUser.id ? userObj : u;
+      });
     }
 
-    var enteredHash = await sha256Hex(pw);
-    if (enteredHash === found.passHash) {
-      failedAttempts = 0;
-      el("loginPasswordInput").value = "";
-      showAuthMsg("", "");
-      openUserSession(found);
-    } else {
-      failedAttempts++;
-      if (failedAttempts >= 5) {
-        lockoutUntil = Date.now() + 30000;
-        startLockoutCountdown();
-      } else {
-        showAuthMsg("err", "Hatalı şifre! Kalan deneme hakkı: " + (5 - failedAttempts));
-      }
-    }
+    saveUsersDB(users);
+
+    failedAttempts = 0;
+    el("loginPasswordInput").value = "";
+    showAuthMsg("", "");
+    openUserSession(userObj);
+
+  } catch (err) {
+    showAuthMsg("err", "Giriş sırasında hata oluştu: " + err.message);
   }
+}
+
 
   function resetIdleTimer() {
     if (idleTimer) clearTimeout(idleTimer);
@@ -1584,19 +1584,41 @@ td { color: var(--ink); }
     if (el("compareResult")) el("compareResult").innerHTML = "";
   }
 
-  function lockAppNow(reasonText) {
-    if (idleTimer) clearTimeout(idleTimer);
-    try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-    scrubSensitiveFieldsOnLock();
-    activeUser = null;
-    activeSessionKey = "";
-    records = [];
-    if (el("loginPasswordInput")) el("loginPasswordInput").value = "";
-    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
-    if (el("authOverlay")) el("authOverlay").style.display = "flex";
-    switchAuthTab("login");
-    showAuthMsg("ok", (reasonText || "Oturum kilitlendi") + ". Devam etmek için tekrar giriş yapın.");
+  
+async function lockAppNow(reasonText) {
+  if (idleTimer) clearTimeout(idleTimer);
+
+  try {
+    sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+  } catch (e) {}
+
+  scrubSensitiveFieldsOnLock();
+
+  activeUser = null;
+  activeSessionKey = "";
+  records = [];
+
+  if (el("loginPasswordInput")) {
+    el("loginPasswordInput").value = "";
   }
+
+  if (el("mainAppContainer")) {
+    el("mainAppContainer").style.display = "none";
+  }
+
+  if (el("authOverlay")) {
+    el("authOverlay").style.display = "flex";
+  }
+
+  switchAuthTab("login");
+
+  showAuthMsg(
+    "ok",
+    (reasonText || "Oturum kilitlendi") +
+    ". Devam etmek için tekrar giriş yapın."
+  );
+}
+
 
   function togglePassVisibility(inputId, btn) {
     var inp = el(inputId);
@@ -3038,34 +3060,56 @@ td { color: var(--ink); }
     introAnimId = requestAnimationFrame(renderFrame);
   })();
 
-  (function boot() {
-    try {
-      var savedMin = localStorage.getItem(AUTOLOCK_MIN_KEY);
-      if (savedMin !== null) {
-        autoLockMinutes = parseInt(savedMin, 10) || 0;
-      }
-      updateRegisteredCountUI();
+  
 
-      var users = loadUsersDB();
-      if (!users.length) {
-        switchAuthTab("register");
-      }
+async function boot() {
+  try {
+    var savedMin = localStorage.getItem(AUTOLOCK_MIN_KEY);
 
-      var rawSess = sessionStorage.getItem(ACTIVE_SESSION_KEY);
-      if (rawSess) {
-        var sessObj = JSON.parse(rawSess);
-        for (var i = 0; i < users.length; i++) {
-          if (users[i].id === sessObj.id) {
-            openUserSession(users[i]);
-            break;
-          }
-        }
-      }
-      refreshStats();
-      logIt("Hazır (v14.4).");
-    } catch (e) {
-      logIt("Uyarı: " + e.message);
+    if (savedMin !== null) {
+      autoLockMinutes = parseInt(savedMin, 10) || 0;
     }
+
+    updateRegisteredCountUI();
+
+    // Her açılışta eski yerel oturumu temizle
+    try {
+      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+    } catch (e) {}
+
+    activeUser = null;
+    activeSessionKey = "";
+    records = [];
+
+    // Supabase oturumunu da kapat
+    var { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      throw error;
+    }
+
+    // Her açılışta giriş ekranını göster
+    if (el("mainAppContainer")) {
+      el("mainAppContainer").style.display = "none";
+    }
+
+    if (el("authOverlay")) {
+      el("authOverlay").style.display = "flex";
+    }
+
+    switchAuthTab("login");
+
+    refreshStats();
+    logIt("Hazır (v14.4).");
+
+  } catch (e) {
+    logIt("Uyarı: " + e.message);
+    showAuthMsg("err", "Oturum kontrolünde hata: " + e.message);
+  }
+}
+
+boot();
+
   })();
 })();
 </script>
