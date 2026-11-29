@@ -843,13 +843,7 @@ td { color: var(--ink); }
 
     <div class="auth-error" id="authError"></div>
     <div class="auth-ok" id="authOk"></div>
-
-    <!-- DOĞRULAMA KODU BİLDİRİM KUTUSU -->
-    <div class="otp-inbox-box" id="otpInboxBox">
-      <div id="otpInboxHeader">Doğrulama Kodu Gönderildi:</div>
-      <div class="otp-code-pill" id="otpPreviewCode">000000</div>
-      <div class="small-note" id="otpTimerLabel" style="margin-top:4px;color:#fde68a">Geçerlilik süresi: 120 sn</div>
-    </div>
+    
 
     <!-- SADE GİRİŞ FORMU (YALNIZCA E-POSTA + ŞİFRE) -->
     <form id="loginFormPanel" onsubmit="handleUserLogin(event)">
@@ -1318,28 +1312,6 @@ td { color: var(--ink); }
     txt.textContent = "Şifre gücü: " + label + " (" + pw.length + " karakter)";
   }
 
-  
-async function sendVerificationCodeToUser() {
-  return {
-    sent: false,
-    simulated: false,
-    message: "E-posta doğrulaması Supabase üzerinden yapılmaktadır."
-  };
-}
-
-
-  function startOtpTimer(expiresAt) {
-    if (otpCountdownTimer) clearInterval(otpCountdownTimer);
-    otpCountdownTimer = setInterval(function() {
-      var rem = Math.ceil((expiresAt - Date.now()) / 1000);
-      if (rem <= 0) {
-        clearInterval(otpCountdownTimer);
-        if (el("otpTimerLabel")) el("otpTimerLabel").textContent = "Kodun süresi doldu! Tekrar kod isteyin.";
-      } else if (el("otpTimerLabel")) {
-        el("otpTimerLabel").textContent = "Geçerlilik süresi: " + rem + " sn";
-      }
-    }, 500);
-  }
  
   async function requestVerificationCode() {
   var name = (el("regFullNameInput").value || "").trim();
