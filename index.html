@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#307a3e">
 <link rel="manifest" href="manifest.webmanifest">
 <title>BIOCASCAD v14.4 — Kişisel Hesap &amp; Lab Suite</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #071510;
@@ -1152,6 +1153,13 @@ td { color: var(--ink); }
 
 <script>
 (function() {
+    var SUPABASE_URL = "https://vczgbtstinmgfpmdrwzl.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_cZ2Y8xmgwWgi927B72zFpA_sXM3pNnY";
+
+  var supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
   /* GERÇEK SMS VE E-POSTA GÖNDERİM YAPILANDIRMASI */
   var SMS_CONFIG = {
     endpointUrl: "https://senin-sunucun.com/api/send-sms",
