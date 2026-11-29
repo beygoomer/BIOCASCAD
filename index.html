@@ -860,7 +860,7 @@ td { color: var(--ink); }
       <button type="submit" class="run-btn" id="loginSubmitBtn" style="width:100%;font-size:12px;">GİRİŞ YAP</button>
 
       <div class="auth-links">
-        <span class="small-note" id="registeredCountLabel">Kayıtlı hesap: 0</span>
+        <span class="small-note">Kişisel şifreli erişim</span>
         <button type="button" class="link-btn" onclick="switchAuthTab('register')">Hesabın yok mu? Kayıt Ol</button>
       </div>
     </form>
@@ -1182,10 +1182,7 @@ td { color: var(--ink); }
   }
 
   function updateRegisteredCountUI() {
-    var list = loadUsersDB();
-    if (el("registeredCountLabel")) {
-      el("registeredCountLabel").textContent = "Kayıtlı hesap: " + list.length;
-    }
+    // Kayıtlı kullanıcı sayısı gizli tutulur; dışarıya bilgi verilmez.
   }
 
   function findDuplicateUser(emailRaw) {
