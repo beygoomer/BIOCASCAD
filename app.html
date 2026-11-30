@@ -206,6 +206,24 @@ body {
   border-color: var(--primary-bright);
   color: #ffffff;
 }
+.guest-entry-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(9, 24, 18, 0.85);
+  color: #a7f3d0;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.guest-entry-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--primary-bright);
+  color: #ffffff;
+}
 .channel-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -844,7 +862,7 @@ td { color: var(--ink); }
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
     <h1 class="auth-title">BIOCASCAD v14.4</h1>
-    <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın veya e-posta doğrulama bağlantısı ile hesap oluşturun.</p>
+    <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
       <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">GİRİŞ YAP</button>
@@ -876,6 +894,7 @@ td { color: var(--ink); }
         </button>
       </div>
       <button type="submit" class="run-btn" id="loginSubmitBtn" style="width:100%;font-size:12px;">GİRİŞ YAP</button>
+      <button type="button" class="guest-entry-btn" id="guestContinueBtn" onclick="enterGuestMode()">Misafir Olarak Devam Et</button>
 
       <div class="auth-links">
         <span class="small-note">Kişisel şifreli erişim</span>
@@ -948,6 +967,7 @@ td { color: var(--ink); }
       </div>
 
       <button type="button" class="run-btn" id="sendCodeBtn" style="width:100%;font-size:12px;" onclick="requestVerificationCode()">DOĞRULAMA BAĞLANTISI GÖNDER</button>
+      <button type="button" class="guest-entry-btn" onclick="enterGuestMode()">Misafir Olarak Devam Et</button>
 
       <div id="emailConfirmationNotice" style="display:none;margin-top:12px">
         Kayıt bağlantısı e-posta adresinize gönderildi.
@@ -1200,9 +1220,11 @@ td { color: var(--ink); }
   var AUTOLOCK_MIN_KEY = "biocascade_v144_autolock_min";
   var VAULT_PREFIX = "biocascade_v144_vault_";
   var DEFAULT_SALT = "BIOCASCADE_PERSONAL_SALT_v144::";
+  var GUEST_RESTRICTION_MSG = "Bu özelliği kullanmak için kayıt olmanız gerekiyor.";
 
   var activeUser = null;
   var activeSessionKey = "";
+  var isGuestSession = false;
   var failedAttempts = 0;
   var lockoutUntil = 0;
   var lockTimerInterval = null;
@@ -1215,6 +1237,44 @@ td { color: var(--ink); }
     var val = String(raw || "").trim();
     if (!val) return "";
     return val.toLowerCase();
+  }
+
+  function hasVerifiedAccountSession() {
+    return Boolean(activeUser && !isGuestSession);
+  }
+
+  function requireRegisteredUser(actionLabel) {
+    if (hasVerifiedAccountSession()) {
+      return true;
+    }
+    var detail = actionLabel ? (GUEST_RESTRICTION_MSG + " (" + actionLabel + ")") : GUEST_RESTRICTION_MSG;
+    setFb(GUEST_RESTRICTION_MSG, detail);
+    logIt("Misafir kısıtlaması uygulandı: " + (actionLabel || "Kısıtlı işlem"));
+    return false;
+  }
+
+  function enterGuestMode() {
+    isGuestSession = true;
+    activeUser = null;
+    activeSessionKey = "";
+    records = [];
+
+    try {
+      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+    } catch (e) {}
+
+    showAuthMsg("", "");
+    if (el("authOverlay")) el("authOverlay").style.display = "none";
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "block";
+    if (el("activeUserLabel")) {
+      el("activeUserLabel").textContent = "HESAP: MİSAFİR (İNCELEME MODU)";
+    }
+
+    drawRecs();
+    refreshStats();
+    resetIdleTimer();
+    setFb(GUEST_RESTRICTION_MSG, "Misafir modundasınız: tüm modüller ve araçlar incelenebilir; analiz, hesaplama, kayıt ve rapor işlemleri kayıtlı hesap gerektirir.");
+    logIt("Misafir inceleme modu açıldı (Supabase hesabı oluşturulmadı).");
   }
 
   function loadUsersDB() {
@@ -1468,6 +1528,7 @@ td { color: var(--ink); }
   }
 
   function openUserSession(userObj) {
+    isGuestSession = false;
     activeUser = userObj;
     activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
     try {
@@ -1697,7 +1758,7 @@ td { color: var(--ink); }
 
   function resetIdleTimer() {
     if (idleTimer) clearTimeout(idleTimer);
-    if (!autoLockMinutes || autoLockMinutes <= 0 || !activeUser) return;
+    if (!autoLockMinutes || autoLockMinutes <= 0 || (!activeUser && !isGuestSession)) return;
     idleTimer = setTimeout(function() {
       lockAppNow(autoLockMinutes + " dk hareketsizlik nedeniyle oturum kilitlendi");
     }, autoLockMinutes * 60 * 1000);
@@ -1723,6 +1784,7 @@ td { color: var(--ink); }
 
     activeUser = null;
     activeSessionKey = "";
+    isGuestSession = false;
     records = [];
 
     if (el("loginPasswordInput")) {
@@ -1742,7 +1804,7 @@ td { color: var(--ink); }
     showAuthMsg(
       "ok",
       (reasonText || "Oturum kilitlendi") +
-      ". Devam etmek için tekrar giriş yapın."
+      ". Devam etmek için tekrar giriş yapın veya misafir olarak devam edin."
     );
   }
 
@@ -1759,7 +1821,7 @@ td { color: var(--ink); }
   }
 
   document.addEventListener("visibilitychange", function() {
-    if (document.hidden && activeUser) {
+    if (document.hidden && (activeUser || isGuestSession)) {
       lockAppNow("Sekme arka plana alındığı için güvenlik kilidi devreye girdi");
     }
   });
@@ -1872,6 +1934,7 @@ td { color: var(--ink); }
   }
 
   function calcDilution() {
+    if (!requireRegisteredUser("Dilüsyon Hesabı")) return;
     var c1 = Number((el("c1Input") && el("c1Input").value || "").replace(",", "."));
     var c2 = Number((el("c2Input") && el("c2Input").value || "").replace(",", "."));
     var v2 = Number((el("v2Input") && el("v2Input").value || "").replace(",", "."));
@@ -1962,6 +2025,7 @@ td { color: var(--ink); }
   }
 
   function copyOutputs() {
+    if (!requireRegisteredUser("Çıktıları Kopyala")) return;
     var parts = [];
     var ids = ["dataBox", "seqBox", "liveBox", "resultBox"];
     for (var i = 0; i < ids.length; i++) {
@@ -2001,6 +2065,7 @@ td { color: var(--ink); }
   }
 
   function triggerWorkFile() {
+    if (!requireRegisteredUser("Veri Dosyası Yükle")) return;
     if (!currentMode) selectModule("Insan / Memeli", null);
     el("workFileInput").click();
   }
@@ -2116,6 +2181,7 @@ td { color: var(--ink); }
   }
 
   function useUploadedItem(idx) {
+    if (!requireRegisteredUser("Yüklü Satır Çalıştırma")) return;
     var it = uploadedItems[idx];
     if (!it) return;
     if (it.label && el("geneInput")) {
@@ -2135,6 +2201,7 @@ td { color: var(--ink); }
   }
 
   function analyzeUploadedPool() {
+    if (!requireRegisteredUser("Yüklü Veriyi Analiz Et")) return;
     if (!uploadedItems.length && !uploadedRawText) {
       setFb("Önce dosya yükle.");
       return;
@@ -2179,6 +2246,7 @@ td { color: var(--ink); }
   }
 
   function saveUploadedToRecords() {
+    if (!requireRegisteredUser("Yüklü Veriyi Kayda Al")) return;
     if (!uploadedItems.length) {
       setFb("Kayda alınacak satır bulunamadı.");
       return;
@@ -2208,6 +2276,10 @@ td { color: var(--ink); }
   }
 
   function handleWorkFile(input) {
+    if (!requireRegisteredUser("Veri Dosyası Yükle")) {
+      input.value = "";
+      return;
+    }
     var file = input.files && input.files[0];
     if (!file) return;
     uploadedFileName = file.name;
@@ -2238,6 +2310,7 @@ td { color: var(--ink); }
   }
 
   function analyzeCustomData() {
+    if (!requireRegisteredUser("Veri & Grafik Analizi")) return;
     var raw = (el("customDataInput") && el("customDataInput").value) || "";
     var nums = parseNumericSeries(raw);
     if (!nums.length) {
@@ -2359,6 +2432,7 @@ td { color: var(--ink); }
   }
 
   function findAllORFs() {
+    if (!requireRegisteredUser("Tüm ORF Taraması")) return;
     var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
     var seq = parsed.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
@@ -2410,6 +2484,7 @@ td { color: var(--ink); }
   }
 
   function scanSixFrames() {
+    if (!requireRegisteredUser("6-Çerçeve ORF Taraması")) return;
     var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
     var seq = parsed.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
@@ -2597,6 +2672,7 @@ td { color: var(--ink); }
   }
 
   function analyzeSeq() {
+    if (!requireRegisteredUser("Dizi, ORF & Peptit Analizi")) return;
     var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
     var seq = parsed.seq;
     if (!seq) { setFb("Dizi gir."); return; }
@@ -2642,6 +2718,7 @@ td { color: var(--ink); }
   }
 
   function downloadFASTA() {
+    if (!requireRegisteredUser("FASTA (.FA) İndirme")) return;
     var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
     if (!parsed.seq || !/^[ATUGC]+$/.test(parsed.seq)) {
       setFb("Geçerli dizi gir.");
@@ -2654,6 +2731,7 @@ td { color: var(--ink); }
   }
 
   function complementSeq() {
+    if (!requireRegisteredUser("Komplementer & mRNA")) return;
     var seq = cleanSeq();
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
       setFb("Geçerli DNA veya RNA dizisi gir."); return;
@@ -2672,6 +2750,7 @@ td { color: var(--ink); }
   }
 
   function showMutant() {
+    if (!requireRegisteredUser("Mutant & AA Analizi")) return;
     var seq = cleanSeq();
     var typ = el("changeType").value;
     if (typ !== "Nokta Mutasyon") {
@@ -2717,6 +2796,7 @@ td { color: var(--ink); }
   }
 
   function fetchGene() {
+    if (!requireRegisteredUser("Canlı Gen Verisi")) return;
     var sp = el("speciesSelect").value;
     var gn = el("geneInput").value.trim().toUpperCase();
     if (!gn) { setFb("Gen sembolü gir."); return; }
@@ -2734,6 +2814,7 @@ td { color: var(--ink); }
   }
 
   function runSim() {
+    if (!requireRegisteredUser("Simülasyon")) return;
     if (!currentMode) { setFb("Önce modül seç."); return; }
     var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
     var tag = el("tagInput") ? el("tagInput").value.trim() : "";
@@ -2760,7 +2841,7 @@ td { color: var(--ink); }
   }
 
   function saveStorage() {
-    if (!activeUser) return;
+    if (!hasVerifiedAccountSession()) return;
     try {
       var jsonStr = JSON.stringify(records);
       var encStr = encryptPayload(jsonStr, activeSessionKey);
@@ -2770,7 +2851,7 @@ td { color: var(--ink); }
 
   function loadStorage() {
     records = [];
-    if (!activeUser) { drawRecs(); return; }
+    if (!hasVerifiedAccountSession()) { drawRecs(); return; }
     try {
       var raw = localStorage.getItem(getUserVaultKey());
       if (raw) {
@@ -2803,6 +2884,7 @@ td { color: var(--ink); }
   }
 
   function compareRecords() {
+    if (!requireRegisteredUser("Kayıt Karşılaştırma")) return;
     if (records.length < 2) { setFb("En az 2 kayıt gerekli."); return; }
     var idxA = parseInt(el("cmpA").value, 10);
     var idxB = parseInt(el("cmpB").value, 10);
@@ -2848,6 +2930,7 @@ td { color: var(--ink); }
   }
 
   function loadRecToForm(i) {
+    if (!requireRegisteredUser("Kayıt Yükleme")) return;
     var r = records[i];
     if (!r) return;
     if (currentMode !== r.mode) selectModule(r.mode, null);
@@ -2893,7 +2976,9 @@ td { color: var(--ink); }
     var q = ((el("filterInput") && el("filterInput").value) || "").trim().toLowerCase();
     syncCompareSelects();
     if (!records.length) {
-      list.innerHTML = "Henüz kayıt yok — analizden sonra KAYDA EKLE ile kişisel kasana saklayabilirsin.";
+      list.innerHTML = isGuestSession
+        ? GUEST_RESTRICTION_MSG
+        : "Henüz kayıt yok — analizden sonra KAYDA EKLE ile kişisel kasana saklayabilirsin.";
       if (el("compareResult")) el("compareResult").innerHTML = "";
       return;
     }
@@ -2914,6 +2999,7 @@ td { color: var(--ink); }
   }
 
   function saveRec() {
+    if (!requireRegisteredUser("Kayda Ekle")) return;
     if (!currentMode) { setFb("Önce modül seç."); return; }
     var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
     var variant = gn + " [" + el("changeType").value + " @" + (el("posInput").value || "1") + " -> " + (el("newVal").value || "-").toUpperCase() + "]";
@@ -2945,6 +3031,7 @@ td { color: var(--ink); }
   }
 
   function deleteRec(i) {
+    if (!requireRegisteredUser("Kayıt Silme")) return;
     if (editingIndex === i) { editingIndex = null; updateEditUI(); }
     else if (editingIndex !== null && i < editingIndex) { editingIndex--; updateEditUI(); }
     records.splice(i, 1);
@@ -2954,6 +3041,7 @@ td { color: var(--ink); }
   }
 
   function clearRecs() {
+    if (!requireRegisteredUser("Tüm Kayıtları Sil")) return;
     if (records.length && !confirm("Kişisel kasanızdaki tüm kayıtlar silinsin mi?")) return;
     records = [];
     editingIndex = null;
@@ -2965,6 +3053,7 @@ td { color: var(--ink); }
   }
 
   function triggerDownload(content, filename, mime) {
+    if (!hasVerifiedAccountSession()) return;
     try {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -2976,6 +3065,7 @@ td { color: var(--ink); }
   }
 
   function downloadReport() {
+    if (!requireRegisteredUser("Rapor (.TXT) İndirme")) return;
     if (!records.length) { setFb("Kayıt yok."); return; }
     var owner = activeUser ? activeUser.name : "Kullanici";
     var lines = ["BIOCASCAD v14.4 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
@@ -2996,6 +3086,7 @@ td { color: var(--ink); }
   }
 
   function downloadCSV() {
+    if (!requireRegisteredUser("Excel (.CSV) İndirme")) return;
     if (!records.length) { setFb("Kayıt yok."); return; }
     var rows = ["No;Tarih;Modul;Etiket;Tur;Varyant;Parametreler;Veri;Dizi;Not"];
     for (var i = 0; i < records.length; i++) {
@@ -3008,14 +3099,22 @@ td { color: var(--ink); }
   }
 
   function exportJSON() {
+    if (!requireRegisteredUser("Yedek (.JSON) İndirme")) return;
     if (!records.length) { setFb("Kayıt yok."); return; }
     triggerDownload(JSON.stringify(records, null, 2), "biocascad_yedek.json", "application/json");
     setFb("JSON yedeği indirildi.");
   }
 
-  function triggerImport() { el("jsonFileInput").click(); }
+  function triggerImport() {
+    if (!requireRegisteredUser("Yedek Yükle")) return;
+    el("jsonFileInput").click();
+  }
 
   function importJSON(input) {
+    if (!requireRegisteredUser("Yedek Yükle")) {
+      input.value = "";
+      return;
+    }
     var file = input.files && input.files[0];
     if (!file) return;
     var reader = new FileReader();
@@ -3042,6 +3141,7 @@ td { color: var(--ink); }
   window.requestVerificationCode = requestVerificationCode;
   window.verifyCodeAndCompleteReg = verifyCodeAndCompleteReg;
   window.handleUserLogin = handleUserLogin;
+  window.enterGuestMode = enterGuestMode;
   window.requestPasswordReset = requestPasswordReset;
   window.completePasswordUpdate = completePasswordUpdate;
   window.lockAppNow = lockAppNow;
@@ -3227,6 +3327,7 @@ td { color: var(--ink); }
 
       activeUser = null;
       activeSessionKey = "";
+      isGuestSession = false;
       records = [];
 
       var isRecoveryHash = (window.location.hash || "").indexOf("type=recovery") !== -1 ||
