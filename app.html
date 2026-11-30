@@ -637,15 +637,22 @@ body.guest-mode .guest-lock-tag {
   letter-spacing: 0.5px;
 }
 
-/* YÜKLENEN DOSYA BUTONU & AÇILIR SATIR KUTUSU */
+/* YÜKLENEN DOSYA KARTLARI, SİLME BUTONU & AÇILIR SATIR KUTUSU */
+.uploaded-file-item {
+  margin-top: 8px;
+}
+.uploaded-file-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  max-width: 640px;
+}
 .uploaded-file-btn {
+  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  width: 100%;
-  max-width: 540px;
-  margin-top: 8px;
   padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
@@ -654,6 +661,7 @@ body.guest-mode .guest-lock-tag {
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
+  text-align: left;
   transition: all 0.15s ease;
 }
 .uploaded-file-btn:hover {
@@ -664,9 +672,28 @@ body.guest-mode .guest-lock-tag {
   background: linear-gradient(135deg, #065f46, #059669);
   border-color: var(--primary-bright);
 }
+.uploaded-file-del-btn {
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.uploaded-file-del-btn:hover {
+  background: rgba(239, 68, 68, 0.28);
+  color: #ffffff;
+}
+.uploaded-file-del-btn:active {
+  transform: scale(0.96);
+}
 .uploaded-rows-collapse {
   display: none;
-  margin-top: 10px;
+  margin-top: 8px;
   max-height: 320px;
   overflow-y: auto;
   border: 1px solid var(--border);
@@ -1160,16 +1187,16 @@ td { color: var(--ink); }
     </div>
 
     <div class="dyn-box">
-      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME (.CSV / .TSV / .TXT / .FA / .JSON)</div>
+      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME (.CSV / .TSV / .TXT / .FA / .JSON — ÇOKLU DOSYA DESTEKLİ)</div>
       <div class="btn-group" style="margin:0 0 8px 0;padding:8px">
         <button type="button" class="run-btn" onclick="triggerWorkFile()">VERİ DOSYASI YÜKLE<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="secondary-btn" onclick="analyzeUploadedPool()">YÜKLÜ VERİYİ ANALİZ ET<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="secondary-btn" onclick="saveUploadedToRecords()">YÜKLÜ VERİYİ KAYDA AL<span class="guest-lock-tag">KAYIT</span></button>
+        <button type="button" class="danger-btn" id="clearUploadedFilesBtn" onclick="clearAllUploadedFiles()" style="display:none">YÜKLÜ DOSYALARI TEMİZLE<span class="guest-lock-tag">KAYIT</span></button>
       </div>
-      <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" style="display:none" onchange="handleWorkFile(this)">
-      <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — CSV, TSV, FASTA veya JSON seçebilirsin.</div>
-      <div id="uploadedFileButtonSlot"></div>
-      <div id="uploadedRowsBox" class="uploaded-rows-collapse"></div>
+      <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" multiple style="display:none" onchange="handleWorkFile(this)">
+      <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — tek seferde bir veya birden fazla CSV, TSV, FASTA veya JSON dosyası seçebilirsin.</div>
+      <div id="uploadedFilesContainer"></div>
     </div>
 
     <div class="dyn-box">
@@ -1956,10 +1983,7 @@ td { color: var(--ink); }
   var currentMode = null;
   var records = [];
   var editingIndex = null;
-  var uploadedItems = [];
-  var uploadedFileName = "";
-  var uploadedRawText = "";
-  var uploadedRowsExpanded = false;
+  var uploadedFiles = [];
   var runCount = 0;
 
   var moduleParamsConfig = {
@@ -2022,9 +2046,17 @@ td { color: var(--ink); }
     return activeUser ? (VAULT_PREFIX + activeUser.id) : (VAULT_PREFIX + "GUEST");
   }
 
+  function getTotalUploadedRowCount() {
+    var total = 0;
+    for (var i = 0; i < uploadedFiles.length; i++) {
+      total += uploadedFiles[i].items.length;
+    }
+    return total;
+  }
+
   function refreshStats() {
     if (el("statRuns")) el("statRuns").textContent = String(runCount);
-    if (el("statLoaded")) el("statLoaded").textContent = String(uploadedItems.length);
+    if (el("statLoaded")) el("statLoaded").textContent = String(getTotalUploadedRowCount());
     if (el("statRecs")) el("statRecs").textContent = String(records.length);
   }
 
@@ -2283,72 +2315,93 @@ td { color: var(--ink); }
     return items;
   }
 
-  function toggleUploadedRowsBox() {
-    var box = el("uploadedRowsBox");
-    var btn = el("uploadedFileToggleBtn");
-    if (!box) return;
-    uploadedRowsExpanded = !uploadedRowsExpanded;
-    if (uploadedRowsExpanded) {
-      box.classList.add("open");
-      if (btn) btn.classList.add("open");
-      if (btn) {
-        var arrowEl = btn.querySelector(".file-btn-arrow");
-        if (arrowEl) arrowEl.textContent = "▲ Gizle";
-      }
-    } else {
-      box.classList.remove("open");
-      if (btn) btn.classList.remove("open");
-      if (btn) {
-        var arrowEl2 = btn.querySelector(".file-btn-arrow");
-        if (arrowEl2) arrowEl2.textContent = "▼ Verileri Gör";
-      }
-    }
+  function toggleUploadedFileBox(fileIdx) {
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    fObj.expanded = !fObj.expanded;
+    renderUploadedRows();
+  }
+
+  function removeUploadedFile(fileIdx) {
+    if (!requireRegisteredUser("Yüklü Dosyayı Sil")) return;
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    var removedName = fObj.name;
+    uploadedFiles.splice(fileIdx, 1);
+    renderUploadedRows();
+    setFb(removedName + " listeden kaldırıldı.", uploadedFiles.length ? (uploadedFiles.length + " dosya kaldı.") : "Yüklü dosya kalmadı.");
+    logIt("Yüklü dosya kaldırıldı: " + removedName);
+  }
+
+  function clearAllUploadedFiles() {
+    if (!requireRegisteredUser("Yüklü Dosyaları Temizle")) return;
+    if (!uploadedFiles.length) return;
+    uploadedFiles = [];
+    renderUploadedRows();
+    setFb("Yüklü tüm dosyalar kaldırıldı.", "Dosya listesi temizlendi.");
+    logIt("Tüm yüklü dosyalar temizlendi.");
   }
 
   function renderUploadedRows() {
     refreshStats();
-    var slot = el("uploadedFileButtonSlot");
-    var box = el("uploadedRowsBox");
-    if (!slot || !box) return;
+    var container = el("uploadedFilesContainer");
+    var infoEl = el("uploadedFileInfo");
+    var clearBtn = el("clearUploadedFilesBtn");
+    if (!container) return;
 
-    if (!uploadedItems.length) {
-      slot.innerHTML = "";
-      box.innerHTML = "";
-      box.classList.remove("open");
-      uploadedRowsExpanded = false;
+    if (!uploadedFiles.length) {
+      container.innerHTML = "";
+      if (clearBtn) clearBtn.style.display = "none";
+      if (infoEl) {
+        infoEl.textContent = "Henüz dosya yüklenmedi — tek seferde bir veya birden fazla CSV, TSV, FASTA veya JSON dosyası seçebilirsin.";
+      }
       return;
     }
 
-    var arrowLabel = uploadedRowsExpanded ? "▲ Gizle" : "▼ Verileri Gör";
-    var openClass = uploadedRowsExpanded ? " open" : "";
-    slot.innerHTML =
-      '<button type="button" class="uploaded-file-btn' + openClass + '" id="uploadedFileToggleBtn" onclick="toggleUploadedRowsBox()">' +
-      '<span>📄 ' + esc(uploadedFileName || "Yüklü Dosya") + ' (' + uploadedItems.length + ' satır)</span>' +
-      '<span class="file-btn-arrow">' + arrowLabel + '</span>' +
-      '</button>';
+    var totalRows = getTotalUploadedRowCount();
+    if (clearBtn) clearBtn.style.display = "inline-block";
+    if (infoEl) {
+      infoEl.textContent = uploadedFiles.length + " dosya yüklü (toplam " + totalRows + " satır) — verileri görmek için dosya butonuna bas, yanlış dosyayı ✕ ile kaldır.";
+    }
 
-    var html = "<table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri</th><th>İşlem</th></tr>";
-    for (var i = 0; i < uploadedItems.length; i++) {
-      var it = uploadedItems[i];
-      html +=
-        "<tr><td>" + (i + 1) + "</td>" +
-        "<td>" + esc(it.label) + "</td>" +
-        "<td>" + esc(it.seq ? (it.seq.slice(0, 18) + (it.seq.length > 18 ? "..." : "")) : "-") + "</td>" +
-        "<td>" + esc(it.values || "-") + "</td>" +
-        "<td><button type='button' class='secondary-btn del-btn' onclick='useUploadedItem(" + i + ")'>ÇALIŞ</button></td></tr>";
+    var allHtml = "";
+    for (var f = 0; f < uploadedFiles.length; f++) {
+      var fileObj = uploadedFiles[f];
+      var arrowLabel = fileObj.expanded ? "▲ Gizle" : "▼ Verileri Gör";
+      var openClass = fileObj.expanded ? " open" : "";
+
+      var tableHtml = "<table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri</th><th>İşlem</th></tr>";
+      for (var i = 0; i < fileObj.items.length; i++) {
+        var it = fileObj.items[i];
+        tableHtml +=
+          "<tr><td>" + (i + 1) + "</td>" +
+          "<td>" + esc(it.label) + "</td>" +
+          "<td>" + esc(it.seq ? (it.seq.slice(0, 18) + (it.seq.length > 18 ? "..." : "")) : "-") + "</td>" +
+          "<td>" + esc(it.values || "-") + "</td>" +
+          "<td><button type='button' class='secondary-btn del-btn' onclick='useUploadedItem(" + f + "," + i + ")'>ÇALIŞ</button></td></tr>";
+      }
+      tableHtml += "</table>";
+
+      allHtml +=
+        '<div class="uploaded-file-item">' +
+          '<div class="uploaded-file-row">' +
+            '<button type="button" class="uploaded-file-btn' + openClass + '" onclick="toggleUploadedFileBox(' + f + ')">' +
+              '<span>📄 ' + esc(fileObj.name) + ' (' + fileObj.items.length + ' satır)</span>' +
+              '<span class="file-btn-arrow">' + arrowLabel + '</span>' +
+            '</button>' +
+            '<button type="button" class="uploaded-file-del-btn" title="Bu dosyayı kaldır" onclick="removeUploadedFile(' + f + ')">✕ SİL</button>' +
+          '</div>' +
+          '<div class="uploaded-rows-collapse' + openClass + '">' + tableHtml + '</div>' +
+        '</div>';
     }
-    html += "</table>";
-    box.innerHTML = html;
-    if (uploadedRowsExpanded) {
-      box.classList.add("open");
-    } else {
-      box.classList.remove("open");
-    }
+
+    container.innerHTML = allHtml;
   }
 
-  function useUploadedItem(idx) {
+  function useUploadedItem(fileIdx, rowIdx) {
     if (!requireRegisteredUser("Yüklü Satır Çalıştırma")) return;
-    var it = uploadedItems[idx];
+    var fObj = uploadedFiles[fileIdx];
+    var it = fObj && fObj.items[rowIdx];
     if (!it) return;
     if (it.label && el("geneInput")) {
       el("geneInput").value = it.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "ORNEK";
@@ -2360,32 +2413,41 @@ td { color: var(--ink); }
       el("customDataInput").value = it.values;
     }
     if (el("noteInput")) {
-      el("noteInput").value = it.note || ("Yüklenen veri: " + it.label);
+      el("noteInput").value = it.note || ("Yüklenen veri (" + fObj.name + "): " + it.label);
     }
-    setFb("Satır #" + (idx + 1) + " (" + it.label + ") masaya çekildi.", "Satır #" + (idx + 1) + " aktif — analiz düğmesine basabilirsin.");
-    logIt("Satır #" + (idx + 1) + " aktarıldı.");
+    setFb(fObj.name + " → Satır #" + (rowIdx + 1) + " (" + it.label + ") masaya çekildi.", "Satır #" + (rowIdx + 1) + " aktif — analiz düğmesine basabilirsin.");
+    logIt(fObj.name + " satır #" + (rowIdx + 1) + " aktarıldı.");
   }
 
   function analyzeUploadedPool() {
     if (!requireRegisteredUser("Yüklü Veriyi Analiz Et")) return;
-    if (!uploadedItems.length && !uploadedRawText) {
-      setFb("Önce dosya yükle.");
+    if (!uploadedFiles.length) {
+      setFb("Önce en az bir dosya yükle.");
       return;
     }
     var allNums = [];
     var seqCount = 0;
-    for (var i = 0; i < uploadedItems.length; i++) {
-      if (uploadedItems[i].seq) seqCount++;
-      if (uploadedItems[i].values) {
-        var parts = uploadedItems[i].values.split(/[\s,;]+/);
-        for (var j = 0; j < parts.length; j++) {
-          var v = Number(parts[j].replace(",", "."));
-          if (!isNaN(v) && isFinite(v)) allNums.push(v);
+    var totalRows = 0;
+    var fileNames = [];
+
+    for (var f = 0; f < uploadedFiles.length; f++) {
+      var fObj = uploadedFiles[f];
+      fileNames.push(fObj.name);
+      totalRows += fObj.items.length;
+      for (var i = 0; i < fObj.items.length; i++) {
+        if (fObj.items[i].seq) seqCount++;
+        if (fObj.items[i].values) {
+          var parts = fObj.items[i].values.split(/[\s,;]+/);
+          for (var j = 0; j < parts.length; j++) {
+            var v = Number(parts[j].replace(",", "."));
+            if (!isNaN(v) && isFinite(v)) allNums.push(v);
+          }
         }
       }
-    }
-    if (!allNums.length) {
-      allNums = parseNumericSeries(uploadedRawText);
+      if (!allNums.length && fObj.rawText) {
+        var fallbackNums = parseNumericSeries(fObj.rawText);
+        for (var m = 0; m < fallbackNums.length; m++) allNums.push(fallbackNums[m]);
+      }
     }
 
     var statSummary = "Sayısal veri bulunamadı.";
@@ -2403,42 +2465,45 @@ td { color: var(--ink); }
     }
 
     el("dataBox").innerHTML =
-      "<strong>YÜKLÜ VERİ ÖZETİ (" + esc(uploadedFileName || "Dosya") + ")</strong>" +
-      "<br><b>Satır:</b> " + uploadedItems.length + " | <b>Dizi Satırı:</b> " + seqCount +
+      "<strong>YÜKLÜ VERİ ÖZETİ (" + uploadedFiles.length + " Dosya: " + esc(fileNames.join(", ")) + ")</strong>" +
+      "<br><b>Toplam Satır:</b> " + totalRows + " | <b>Dizi Satırı:</b> " + seqCount +
       "<br><b>Sayısal Özet:</b> " + esc(statSummary) +
       chartHtml;
     markResultBox("dataBox");
-    setFb("Yüklü veri analiz edildi.", uploadedItems.length + " satır tarandı.");
-    logIt("Yüklü veri analiz edildi (" + uploadedItems.length + " satır).");
+    setFb("Yüklü veriler analiz edildi.", uploadedFiles.length + " dosya (" + totalRows + " satır) tarandı.");
+    logIt("Yüklü veriler analiz edildi (" + uploadedFiles.length + " dosya, " + totalRows + " satır).");
   }
 
   function saveUploadedToRecords() {
     if (!requireRegisteredUser("Yüklü Veriyi Kayda Al")) return;
-    if (!uploadedItems.length) {
-      setFb("Kayda alınacak satır bulunamadı.");
+    if (!uploadedFiles.length) {
+      setFb("Kayda alınacak dosya bulunamadı.");
       return;
     }
     if (!currentMode) selectModule("Insan / Memeli", null);
     var added = 0;
-    for (var i = 0; i < uploadedItems.length; i++) {
-      var it = uploadedItems[i];
-      var gn = (it.label || ("ORNEK_" + (i + 1))).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24).toUpperCase();
-      records.push({
-        time: new Date().toLocaleString("tr-TR"),
-        mode: currentMode,
-        tag: uploadedFileName || "Yüklü-Veri",
-        species: el("speciesSelect").value,
-        variant: gn + " [Yüklenen Veri]",
-        params: getDynamicSummary(),
-        customData: it.values || "",
-        seq: it.seq || "",
-        note: it.note || ""
-      });
-      added++;
+    for (var f = 0; f < uploadedFiles.length; f++) {
+      var fObj = uploadedFiles[f];
+      for (var i = 0; i < fObj.items.length; i++) {
+        var it = fObj.items[i];
+        var gn = (it.label || ("ORNEK_" + (i + 1))).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24).toUpperCase();
+        records.push({
+          time: new Date().toLocaleString("tr-TR"),
+          mode: currentMode,
+          tag: fObj.name || "Yüklü-Veri",
+          species: el("speciesSelect").value,
+          variant: gn + " [Yüklenen Veri]",
+          params: getDynamicSummary(),
+          customData: it.values || "",
+          seq: it.seq || "",
+          note: it.note || ""
+        });
+        added++;
+      }
     }
     saveStorage();
     drawRecs();
-    setFb(added + " satır kişisel kasaya eklendi.", added + " satır kayıt defterine işlendi.");
+    setFb(added + " satır kişisel kasaya eklendi.", uploadedFiles.length + " dosyadan " + added + " satır kayıt defterine işlendi.");
     logIt(added + " satır kişisel kasaya alındı.");
   }
 
@@ -2447,23 +2512,36 @@ td { color: var(--ink); }
       input.value = "";
       return;
     }
-    var file = input.files && input.files[0];
-    if (!file) return;
-    uploadedFileName = file.name;
-    uploadedRowsExpanded = false;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      uploadedRawText = String(e.target.result || "");
-      uploadedItems = parseUploadedContent(file.name, uploadedRawText);
-      if (el("uploadedFileInfo")) {
-        el("uploadedFileInfo").textContent = file.name + " (" + uploadedItems.length + " satır) — verileri görmek için aşağıdaki dosya butonuna bas.";
-      }
-      renderUploadedRows();
-      setFb(file.name + " yüklendi.", uploadedItems.length + " satır dosya butonunda hazır.");
-      logIt("Dosya yüklendi: " + file.name);
-      input.value = "";
-    };
-    reader.readAsText(file);
+    var fileList = input.files;
+    if (!fileList || !fileList.length) return;
+
+    var filesToRead = Array.prototype.slice.call(fileList);
+    var loadedCount = 0;
+
+    filesToRead.forEach(function(file) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var rawText = String(e.target.result || "");
+        var parsedItems = parseUploadedContent(file.name, rawText);
+        uploadedFiles.push({
+          name: file.name,
+          rawText: rawText,
+          items: parsedItems,
+          expanded: false
+        });
+        loadedCount++;
+        if (loadedCount === filesToRead.length) {
+          renderUploadedRows();
+          var msg = filesToRead.length === 1
+            ? (filesToRead[0].name + " yüklendi.")
+            : (filesToRead.length + " dosya yüklendi.");
+          setFb(msg, "Toplam " + uploadedFiles.length + " dosya (" + getTotalUploadedRowCount() + " satır) hazır.");
+          logIt("Dosya yüklendi: " + filesToRead.map(function(x) { return x.name; }).join(", "));
+          input.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
   }
 
   function parseNumericSeries(rawText) {
@@ -3344,7 +3422,9 @@ td { color: var(--ink); }
   window.clearWorkspaceFields = clearWorkspaceFields;
   window.triggerWorkFile = triggerWorkFile;
   window.handleWorkFile = handleWorkFile;
-  window.toggleUploadedRowsBox = toggleUploadedRowsBox;
+  window.toggleUploadedFileBox = toggleUploadedFileBox;
+  window.removeUploadedFile = removeUploadedFile;
+  window.clearAllUploadedFiles = clearAllUploadedFiles;
   window.useUploadedItem = useUploadedItem;
   window.analyzeUploadedPool = analyzeUploadedPool;
   window.saveUploadedToRecords = saveUploadedToRecords;
