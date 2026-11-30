@@ -1242,7 +1242,13 @@ td { color: var(--ink); }
   var SUPABASE_ANON_KEY = "sb_publishable_cZ2Y8xmgwWgi927B72zFpA_sXM3pNnY";
 
   var supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      })
     : null;
 
   var USERS_DB_KEY = "biocascade_v144_users_db";
@@ -1254,6 +1260,7 @@ td { color: var(--ink); }
   var activeUser = null;
   var activeSessionKey = "";
   var isGuestSession = false;
+  var manualLogoutInProgress = false;
   var guestAlertTimer = null;
   var failedAttempts = 0;
   var lockoutUntil = 0;
@@ -1303,6 +1310,7 @@ td { color: var(--ink); }
   function openRegisterFromGuest() {
     hideGuestRedAlert();
     setGuestModeBodyClass(false);
+    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
     activeUser = null;
     activeSessionKey = "";
     isGuestSession = false;
@@ -1333,7 +1341,7 @@ td { color: var(--ink); }
     setGuestModeBodyClass(true);
 
     try {
-      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+      localStorage.removeItem(ACTIVE_SESSION_KEY);
     } catch (e) {}
 
     showAuthMsg("", "");
@@ -1588,7 +1596,7 @@ td { color: var(--ink); }
     activeUser = userObj;
     activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
     try {
-      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({ id: userObj.id, passHash: userObj.passHash }));
+      localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({ id: userObj.id, passHash: userObj.passHash }));
     } catch (e) {}
 
     if (el("authOverlay")) el("authOverlay").style.display = "none";
@@ -1792,7 +1800,10 @@ td { color: var(--ink); }
 
       if (el("newRecoveryPassInput")) el("newRecoveryPassInput").value = "";
       if (el("newRecoveryPassConfirm")) el("newRecoveryPassConfirm").value = "";
+      manualLogoutInProgress = true;
       try { await supabaseClient.auth.signOut(); } catch (e) {}
+      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+      manualLogoutInProgress = false;
 
       switchAuthTab("login");
       showAuthMsg("ok", "Şifreniz başarıyla güncellendi. Yeni şifrenizle giriş yapabilirsiniz.");
@@ -1813,10 +1824,11 @@ td { color: var(--ink); }
   }
 
   async function lockAppNow(reasonText) {
+    manualLogoutInProgress = true;
     hideGuestRedAlert();
     setGuestModeBodyClass(false);
 
-    try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
     if (supabaseClient && supabaseClient.auth) {
       try { await supabaseClient.auth.signOut(); } catch (e) {}
     }
@@ -1826,6 +1838,7 @@ td { color: var(--ink); }
     activeSessionKey = "";
     isGuestSession = false;
     records = [];
+    manualLogoutInProgress = false;
 
     if (el("loginPasswordInput")) el("loginPasswordInput").value = "";
     if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
@@ -3320,10 +3333,52 @@ td { color: var(--ink); }
   })();
 
   if (supabaseClient && supabaseClient.auth) {
-    supabaseClient.auth.onAuthStateChange(function(event) {
+    supabaseClient.auth.onAuthStateChange(async function(event, session) {
       if (event === "PASSWORD_RECOVERY") {
         finishBioIntro();
         openNewPasswordPanel();
+      } else if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session && session.user && !isGuestSession) {
+        if (!hasVerifiedAccountSession()) {
+          var supaUser = session.user;
+          var usersDb = loadUsersDB();
+          var matched = null;
+          for (var j = 0; j < usersDb.length; j++) {
+            if (usersDb[j].id === supaUser.id) {
+              matched = usersDb[j];
+              break;
+            }
+          }
+          var emailNorm = normalizeIdentifier(supaUser.email || (matched && matched.email) || "");
+          var fallbackHash = matched && matched.passHash ? matched.passHash : await sha256Hex(supaUser.id);
+          openUserSession({
+            id: supaUser.id,
+            name: matched ? matched.name :
+              ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (emailNorm ? emailNorm.split("@")[0] : "Kullanıcı")),
+            channel: "email",
+            identifier: emailNorm,
+            email: emailNorm,
+            displayTarget: emailNorm || supaUser.id,
+            passHash: fallbackHash,
+            createdAt: matched ? matched.createdAt : Date.now()
+          });
+        }
+      } else if (event === "SIGNED_OUT" && !manualLogoutInProgress) {
+        var savedRaw = null;
+        try { savedRaw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
+        if (savedRaw && !isGuestSession) {
+          try {
+            var savedObj = JSON.parse(savedRaw);
+            var list = loadUsersDB();
+            for (var k = 0; k < list.length; k++) {
+              if (list[k].id === savedObj.id) {
+                var restored = Object.assign({}, list[k]);
+                if (savedObj.passHash) restored.passHash = savedObj.passHash;
+                openUserSession(restored);
+                return;
+              }
+            }
+          } catch (errRestore) {}
+        }
       }
     });
   }
@@ -3343,7 +3398,7 @@ td { color: var(--ink); }
       }
 
       var savedSessionRaw = null;
-      try { savedSessionRaw = sessionStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
+      try { savedSessionRaw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
 
       if (savedSessionRaw) {
         var savedSess = JSON.parse(savedSessionRaw);
