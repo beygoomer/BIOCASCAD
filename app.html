@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v14.4 — Kişisel Hesap &amp; Lab Suite</title>
+<title>BIOCASCAD v14.5 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -72,9 +72,7 @@ body {
   justify-content: space-between;
   gap: 10px;
 }
-.guest-red-alert.visible {
-  display: flex;
-}
+.guest-red-alert.visible { display: flex; }
 .guest-red-alert-left {
   display: flex;
   align-items: center;
@@ -100,9 +98,7 @@ body {
   cursor: pointer;
   flex-shrink: 0;
 }
-.guest-red-reg-btn:hover {
-  background: #dc2626;
-}
+.guest-red-reg-btn:hover { background: #dc2626; }
 
 /* BUTON ÜSTÜNDE KÜÇÜK KIRMIZI KAYIT ROZETİ */
 .guest-lock-tag {
@@ -118,9 +114,7 @@ body {
   letter-spacing: 0.4px;
   vertical-align: middle;
 }
-body.guest-mode .guest-lock-tag {
-  display: inline-block;
-}
+body.guest-mode .guest-lock-tag { display: inline-block; }
 
 /* SİNEMATİK DNA SİMÜLASYON AÇILIŞI */
 .bio-intro-overlay {
@@ -202,6 +196,7 @@ body.guest-mode .guest-lock-tag {
   font-weight: 700;
   cursor: pointer;
 }
+
 /* GİRİŞ & KAYIT EKRANI STİLLERİ */
 .auth-overlay {
   position: fixed;
@@ -488,9 +483,7 @@ body.guest-mode .guest-lock-tag {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
 }
-.logout-btn:active {
-  transform: scale(0.97);
-}
+.logout-btn:active { transform: scale(0.97); }
 .header-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .mini-stat {
   padding: 10px 8px;
@@ -637,18 +630,35 @@ body.guest-mode .guest-lock-tag {
   letter-spacing: 0.5px;
 }
 
-/* YÜKLENEN DOSYA KARTLARI, SİLME BUTONU & AÇILIR SATIR KUTUSU */
-.uploaded-file-item {
+/* AKTİF DOSYA BANNERI & DOSYA ÇALIŞMA ARAÇLARI */
+.active-file-banner {
+  display: none;
   margin-top: 8px;
+  margin-bottom: 8px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 95, 70, 0.35));
+  border: 1px solid var(--primary-bright);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 }
+.active-file-banner.visible { display: flex; }
+
+.uploaded-file-item { margin-top: 10px; }
 .uploaded-file-row {
   display: flex;
   align-items: stretch;
+  flex-wrap: wrap;
   gap: 8px;
-  max-width: 640px;
 }
 .uploaded-file-btn {
   flex: 1;
+  min-width: 220px;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -672,8 +682,30 @@ body.guest-mode .guest-lock-tag {
   background: linear-gradient(135deg, #065f46, #059669);
   border-color: var(--primary-bright);
 }
+.uploaded-file-btn.is-active-src {
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
+}
+.uploaded-file-act-btn {
+  padding: 0 12px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(6, 19, 14, 0.85);
+  color: #a7f3d0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+.uploaded-file-act-btn.active {
+  background: #10b981;
+  color: #041b12;
+  border-color: #6ee7b7;
+}
 .uploaded-file-del-btn {
   padding: 0 13px;
+  min-height: 38px;
   border-radius: 10px;
   border: 1px solid var(--danger-border);
   background: var(--danger-bg);
@@ -688,21 +720,44 @@ body.guest-mode .guest-lock-tag {
   background: rgba(239, 68, 68, 0.28);
   color: #ffffff;
 }
-.uploaded-file-del-btn:active {
-  transform: scale(0.96);
-}
 .uploaded-rows-collapse {
   display: none;
   margin-top: 8px;
-  max-height: 320px;
-  overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: rgba(6, 19, 14, 0.72);
-  padding: 6px;
+  background: rgba(6, 19, 14, 0.82);
+  padding: 10px;
 }
-.uploaded-rows-collapse.open {
-  display: block;
+.uploaded-rows-collapse.open { display: block; }
+
+.file-toolbar {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+@media (max-width: 720px) {
+  .file-toolbar { grid-template-columns: 1fr; }
+}
+.file-sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
+.file-table-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+tr.selected-file-row {
+  background: rgba(16, 185, 129, 0.22);
+}
+tr.outlier-file-row td {
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
 label {
@@ -826,19 +881,10 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.2), 0 10px 26px rgba(0, 0, 0, 0.36);
 }
 .card.has-result strong,
-.card.has-result b {
-  color: #6ee7b7;
-}
-.card.has-result td {
-  color: #ffffff;
-}
-#dilutionResult.has-result {
-  color: #ffffff;
-  font-weight: 700;
-}
-#dilutionResult.has-result b {
-  color: #6ee7b7;
-}
+.card.has-result b { color: #6ee7b7; }
+.card.has-result td { color: #ffffff; }
+#dilutionResult.has-result { color: #ffffff; font-weight: 700; }
+#dilutionResult.has-result b { color: #6ee7b7; }
 
 .seq-strip {
   display: flex;
@@ -997,7 +1043,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v14.4</h1>
+    <h1 class="auth-title">BIOCASCAD v14.5</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1120,10 +1166,10 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v14.4</span>
+        <span class="brand-tag">LAB SUITE v14.5</span>
       </div>
-      <div class="header-sub">Veri &amp; Grafik, Renkli Dizi / ORF / Peptit, Dilüsyon Hesabı &amp; Kişisel Lab Konsolu</div>
-      <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya hazır senaryoya tıkla.</div>
+      <div class="header-sub">Dosya Tabanlı Analiz Motoru, Renkli Dizi / ORF / Peptit, Dilüsyon &amp; Kişisel Lab Konsolu</div>
+      <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
     </div>
     <div class="telemetry-panel">
       <div class="telemetry-top">
@@ -1139,13 +1185,13 @@ td { color: var(--ink); }
   </div>
 
   <div class="guide-strip">
-    <div class="guide-step"><strong>1. Modül veya Senaryo Seç</strong>Çalışma alanını aç; istersen hazır senaryo ile saniyede dene.</div>
-    <div class="guide-step"><strong>2. Dizi veya Ölçüm Gir</strong>FASTA/baz dizisi veya sayısal ölçüm yapıştır ya da dosya yükle.</div>
-    <div class="guide-step"><strong>3. Analiz Et &amp; Kaydet</strong>Grafik, ORF ve peptit çıktısını incele; kişisel kasana kaydet.</div>
+    <div class="guide-step"><strong>1. Modül Seç &amp; Dosya Yükle</strong>Tek veya çoklu CSV, TSV, FASTA, JSON dosyanı içeri al.</div>
+    <div class="guide-step"><strong>2. Filtrele &amp; Satır Seç</strong>Dosya butonuna bas; arama, sıralama, sapma filtresi veya toplu ORF kullan.</div>
+    <div class="guide-step"><strong>3. Tüm Butonları Çalıştır</strong>Dizi, ORF, Mutant, Grafik ve Simülasyon doğrudan yüklü dosya üzerinden çalışır.</div>
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap ve şifreli kayıt motoru hazır (v14.4).</div>
+    <div>[OK] Kişisel hesap, dosya tabanlı analiz motoru ve şifreli kayıt kasası hazır (v14.5).</div>
   </div>
 
   <div class="grid" id="moduleGrid">
@@ -1187,14 +1233,20 @@ td { color: var(--ink); }
     </div>
 
     <div class="dyn-box">
-      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME (.CSV / .TSV / .TXT / .FA / .JSON — ÇOKLU DOSYA DESTEKLİ)</div>
+      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME &amp; AKTİF DOSYA MOTORU (.CSV / .TSV / .TXT / .FA / .JSON)</div>
       <div class="btn-group" style="margin:0 0 8px 0;padding:8px">
         <button type="button" class="run-btn" onclick="triggerWorkFile()">VERİ DOSYASI YÜKLE<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="secondary-btn" onclick="analyzeUploadedPool()">YÜKLÜ VERİYİ ANALİZ ET<span class="guest-lock-tag">KAYIT</span></button>
+        <button type="button" class="secondary-btn" onclick="analyzeUploadedBatchSeqs()">TOPLU DİZİ &amp; ORF ÖZETİ<span class="guest-lock-tag">KAYIT</span></button>
+        <button type="button" class="secondary-btn" onclick="compareUploadedRowsChart()">SERİ KIYASLAMA GRAFİĞİ<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="secondary-btn" onclick="saveUploadedToRecords()">YÜKLÜ VERİYİ KAYDA AL<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="danger-btn" id="clearUploadedFilesBtn" onclick="clearAllUploadedFiles()" style="display:none">YÜKLÜ DOSYALARI TEMİZLE<span class="guest-lock-tag">KAYIT</span></button>
       </div>
       <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" multiple style="display:none" onchange="handleWorkFile(this)">
+      <div id="activeFileBanner" class="active-file-banner">
+        <span id="activeFileBannerText">Aktif Dosya: -</span>
+        <span class="small-note" style="color:#d1fae5">Tüm analiz butonları otomatik olarak aktif dosya / seçili satır üzerinden çalışır.</span>
+      </div>
       <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — tek seferde bir veya birden fazla CSV, TSV, FASTA veya JSON dosyası seçebilirsin.</div>
       <div id="uploadedFilesContainer"></div>
     </div>
@@ -1262,11 +1314,11 @@ td { color: var(--ink); }
       <div class="form-row" id="dynamicParamsRow" style="margin-bottom:0"></div>
     </div>
 
-    <label for="seqInput">DİZİ / FASTA</label>
+    <label for="seqInput">DİZİ / FASTA (Boş bırakılırsa aktif yüklü dosyadan otomatik alınır)</label>
     <textarea id="seqInput" placeholder="&gt;TP53_fragman&#10;ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea>
 
     <div style="margin-top:12px">
-      <label for="customDataInput">SAYISAL / ÖLÇÜM VERİSİ</label>
+      <label for="customDataInput">SAYISAL / ÖLÇÜM VERİSİ (Boş bırakılırsa aktif yüklü dosyadan otomatik alınır)</label>
       <textarea id="customDataInput" placeholder="12.4, 13.1, 12.8, 19.5"></textarea>
     </div>
 
@@ -1276,7 +1328,7 @@ td { color: var(--ink); }
     </div>
 
     <div class="btn-group">
-      <div class="btn-section-label">TEMEL İŞLEMLER</div>
+      <div class="btn-section-label">TEMEL İŞLEMLER (MANUEL GİRİŞ VEYA AKTİF YÜKLÜ DOSYA)</div>
       <button type="button" class="secondary-btn" onclick="analyzeSeq()">DİZİ, ORF &amp; PEPTİT<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="analyzeCustomData()">VERİ &amp; GRAFİK<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="showMutant()">MUTANT &amp; AA<span class="guest-lock-tag">KAYIT</span></button>
@@ -1301,8 +1353,8 @@ td { color: var(--ink); }
     <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importJSON(this)">
 
     <div class="feedback" id="feedbackBox">Hazır.</div>
-    <div class="card" id="dataBox">Sayısal ölçüm girdiğinde istatistik tablosu ve grafik burada görünür.</div>
-    <div class="card" id="seqBox">DNA/RNA dizisi girdiğinde baz dağılımı, ORF ve peptit özeti burada görünür.</div>
+    <div class="card" id="dataBox">Sayısal ölçüm girdiğinde veya dosya yüklediğinde istatistik tablosu ve grafik burada görünür.</div>
+    <div class="card" id="seqBox">DNA/RNA dizisi girdiğinde veya dosya yüklediğinde baz dağılımı, ORF ve peptit özeti burada görünür.</div>
     <div class="card" id="liveBox">Gen sembolü ile canlı Ensembl konum ve tanım bilgisi çekilebilir.</div>
     <div class="card" id="resultBox">Simülasyon çalıştırdığında kontrol listesi burada oluşur.</div>
 
@@ -1333,7 +1385,7 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v14.4</span>
+    <span>BIOCASCAD v14.5</span>
   </div>
 </div>
 
@@ -1984,6 +2036,7 @@ td { color: var(--ink); }
   var records = [];
   var editingIndex = null;
   var uploadedFiles = [];
+  var activeUploadedFileIdx = 0;
   var runCount = 0;
 
   var moduleParamsConfig = {
@@ -2088,6 +2141,139 @@ td { color: var(--ink); }
     return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
 
+  /* AKTİF DOSYA & SATIR ÇÖZÜMLEYİCİ (TÜM BUTONLAR İÇİN) */
+  function getActiveUploadedFile() {
+    if (!uploadedFiles.length) return null;
+    if (activeUploadedFileIdx < 0 || activeUploadedFileIdx >= uploadedFiles.length) {
+      activeUploadedFileIdx = 0;
+    }
+    return uploadedFiles[activeUploadedFileIdx];
+  }
+
+  function getActiveUploadedContext() {
+    var fObj = getActiveUploadedFile();
+    if (!fObj || !fObj.items.length) return null;
+
+    var chosenItem = null;
+    var chosenIdx = -1;
+    if (fObj.selectedRowIdx >= 0 && fObj.selectedRowIdx < fObj.items.length) {
+      chosenItem = fObj.items[fObj.selectedRowIdx];
+      chosenIdx = fObj.selectedRowIdx;
+    } else {
+      for (var i = 0; i < fObj.items.length; i++) {
+        if (fObj.items[i].seq || fObj.items[i].values) {
+          chosenItem = fObj.items[i];
+          chosenIdx = i;
+          break;
+        }
+      }
+      if (!chosenItem) {
+        chosenItem = fObj.items[0];
+        chosenIdx = 0;
+      }
+    }
+    return {
+      file: fObj,
+      fileIdx: activeUploadedFileIdx,
+      item: chosenItem,
+      rowIdx: chosenIdx
+    };
+  }
+
+  function resolveEffectiveSeqInput() {
+    var manualRaw = (el("seqInput") && el("seqInput").value || "").trim();
+    if (manualRaw) {
+      var parsedManual = parseFastaInput(manualRaw);
+      return {
+        header: parsedManual.header,
+        seq: parsedManual.seq,
+        sourceLabel: ""
+      };
+    }
+    var ctx = getActiveUploadedContext();
+    if (!ctx) return { header: "", seq: "", sourceLabel: "" };
+
+    var targetItem = ctx.item;
+    var targetRowIdx = ctx.rowIdx;
+    if (!targetItem.seq) {
+      for (var i = 0; i < ctx.file.items.length; i++) {
+        if (ctx.file.items[i].seq) {
+          targetItem = ctx.file.items[i];
+          targetRowIdx = i;
+          break;
+        }
+      }
+    }
+    if (targetItem && targetItem.seq) {
+      return {
+        header: targetItem.label,
+        seq: targetItem.seq,
+        sourceLabel: ctx.file.name + " → Satır #" + (targetRowIdx + 1) + " (" + targetItem.label + ")"
+      };
+    }
+    return { header: "", seq: "", sourceLabel: "" };
+  }
+
+  function resolveEffectiveNumericData() {
+    var manualRaw = (el("customDataInput") && el("customDataInput").value || "").trim();
+    if (manualRaw) {
+      return {
+        nums: parseNumericSeries(manualRaw),
+        rawText: manualRaw,
+        sourceLabel: ""
+      };
+    }
+    var ctx = getActiveUploadedContext();
+    if (!ctx) return { nums: [], rawText: "", sourceLabel: "" };
+
+    if (ctx.file.selectedRowIdx >= 0 && ctx.item && ctx.item.values) {
+      var rowNums = parseNumericSeries(ctx.item.values);
+      if (rowNums.length) {
+        return {
+          nums: rowNums,
+          rawText: ctx.item.values,
+          sourceLabel: ctx.file.name + " → Seçili Satır #" + (ctx.rowIdx + 1) + " (" + ctx.item.label + ")"
+        };
+      }
+    }
+
+    var poolNums = [];
+    for (var i = 0; i < ctx.file.items.length; i++) {
+      if (ctx.file.items[i].values) {
+        var arr = parseNumericSeries(ctx.file.items[i].values);
+        for (var j = 0; j < arr.length; j++) poolNums.push(arr[j]);
+      }
+    }
+    if (!poolNums.length && ctx.file.rawText) {
+      poolNums = parseNumericSeries(ctx.file.rawText);
+    }
+    if (poolNums.length) {
+      return {
+        nums: poolNums,
+        rawText: poolNums.join(", "),
+        sourceLabel: ctx.file.name + " (Tüm dosya havuzu — " + ctx.file.items.length + " satır)"
+      };
+    }
+    return { nums: [], rawText: "", sourceLabel: "" };
+  }
+
+  function updateActiveFileBanner() {
+    var banner = el("activeFileBanner");
+    var txt = el("activeFileBannerText");
+    if (!banner || !txt) return;
+
+    var ctx = getActiveUploadedContext();
+    if (!ctx) {
+      banner.classList.remove("visible");
+      return;
+    }
+    var rowPart = (ctx.file.selectedRowIdx >= 0)
+      ? (" | Seçili Satır: #" + (ctx.rowIdx + 1) + " (" + ctx.item.label + ")")
+      : (" | Varsayılan İlk Veri Satırı: #" + (ctx.rowIdx + 1) + " (" + ctx.item.label + ")");
+    txt.textContent = "🎯 Aktif Çalışma Dosyası: " + ctx.file.name + " (" + ctx.file.items.length + " satır)" + rowPart;
+    banner.classList.add("visible");
+  }
+
   function calcDilution() {
     if (!requireRegisteredUser("Dilüsyon Hesabı")) return;
     var c1 = Number((el("c1Input") && el("c1Input").value || "").replace(",", "."));
@@ -2115,8 +2301,8 @@ td { color: var(--ink); }
       if (nums[i] < minVal) minVal = nums[i];
     }
     var span = (maxVal - minVal) || 1;
-    var barW = 36;
-    var gap = 14;
+    var barW = nums.length > 40 ? 14 : 36;
+    var gap = nums.length > 40 ? 4 : 14;
     var padL = 36;
     var padT = 18;
     var plotH = 120;
@@ -2130,16 +2316,19 @@ td { color: var(--ink); }
     var meanY = yPos(mean).toFixed(1);
     var bars = "";
     var pts = [];
+    var showLabels = nums.length <= 45;
     for (var j = 0; j < nums.length; j++) {
       var x = padL + j * (barW + gap);
       var y = yPos(nums[j]);
       var h = Math.max(2, padT + plotH - y);
       var cx = x + barW / 2;
       pts.push(cx.toFixed(1) + "," + y.toFixed(1));
-      bars +=
-        '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + h.toFixed(1) + '" rx="4" fill="#10b981" opacity="0.85"/>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 15) + '" text-anchor="middle" font-size="10" fill="#a7f3d0">#' + (j + 1) + '</text>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + Math.max(10, y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#ffffff">' + nums[j] + '</text>';
+      bars += '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + h.toFixed(1) + '" rx="3" fill="#10b981" opacity="0.85"/>';
+      if (showLabels) {
+        bars +=
+          '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 15) + '" text-anchor="middle" font-size="10" fill="#a7f3d0">#' + (j + 1) + '</text>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + Math.max(10, y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#ffffff">' + nums[j] + '</text>';
+      }
     }
 
     return (
@@ -2154,13 +2343,17 @@ td { color: var(--ink); }
   }
 
   function buildSeqStrip(seq) {
+    var limit = Math.min(seq.length, 300);
     var html = '<div class="seq-strip">';
-    for (var i = 0; i < seq.length; i++) {
+    for (var i = 0; i < limit; i++) {
       var codon3 = seq.slice(i, i + 3).replace(/T/g, "U");
       var cls = "base-box";
       if (codon3 === "AUG") cls += " start-b";
       else if (codon3 === "UAA" || codon3 === "UAG" || codon3 === "UGA") cls += " stop-b";
       html += '<span class="' + cls + '" title="#' + (i + 1) + '">' + esc(seq[i]) + '</span>';
+    }
+    if (seq.length > limit) {
+      html += '<span class="small-note" style="padding:4px 6px">... (+' + (seq.length - limit) + ' baz)</span>';
     }
     html += '</div>';
     return html;
@@ -2218,13 +2411,50 @@ td { color: var(--ink); }
     editingIndex = null;
     updateEditUI();
     clearAllResultHighlights();
-    setFb("Çalışma alanındaki girdiler temizlendi.", "Masa sıfırlandı — yeni veri girebilirsin.");
+    setFb("Çalışma alanındaki girdiler temizlendi.", "Manuel kutular temizlendi — aktif yüklü dosya varsa butonlar doğrudan dosyadan okumaya devam eder.");
   }
 
   function triggerWorkFile() {
     if (!requireRegisteredUser("Veri Dosyası Yükle")) return;
     if (!currentMode) selectModule("Insan / Memeli", null);
     el("workFileInput").click();
+  }
+
+  function enrichItemMetrics(item) {
+    var nums = parseNumericSeries(item.values);
+    item.numList = nums;
+    item.numCount = nums.length;
+    if (nums.length) {
+      var sum = 0, min = nums[0], max = nums[0];
+      for (var i = 0; i < nums.length; i++) {
+        sum += nums[i];
+        if (nums[i] < min) min = nums[i];
+        if (nums[i] > max) max = nums[i];
+      }
+      var mean = sum / nums.length;
+      var sq = 0;
+      for (var j = 0; j < nums.length; j++) sq += Math.pow(nums[j] - mean, 2);
+      var sd = nums.length > 1 ? Math.sqrt(sq / (nums.length - 1)) : 0;
+      var hasOut = false;
+      if (sd > 0) {
+        for (var k = 0; k < nums.length; k++) {
+          if (Math.abs((nums[k] - mean) / sd) >= 1.5) { hasOut = true; break; }
+        }
+      }
+      item.mean = mean;
+      item.min = min;
+      item.max = max;
+      item.sd = sd;
+      item.hasOutlier = hasOut;
+    } else {
+      item.mean = null;
+      item.min = null;
+      item.max = null;
+      item.sd = null;
+      item.hasOutlier = false;
+    }
+    item.seqLen = item.seq ? item.seq.length : 0;
+    return item;
   }
 
   function parseUploadedContent(filename, text) {
@@ -2240,12 +2470,12 @@ td { color: var(--ink); }
           for (var i = 0; i < parsed.length; i++) {
             var obj = parsed[i];
             if (typeof obj === "object" && obj !== null) {
-              items.push({
+              items.push(enrichItemMetrics({
                 label: obj.gene || obj.sample || obj.id || ("Kayıt " + (i + 1)),
                 seq: String(obj.seq || obj.sequence || "").toUpperCase().replace(/[^ATUGC]/g, ""),
                 values: String(obj.values || obj.data || obj.customData || ""),
                 note: String(obj.note || obj.desc || JSON.stringify(obj))
-              });
+              }));
             }
           }
           return items;
@@ -2262,24 +2492,28 @@ td { color: var(--ink); }
       if (!line) continue;
       if (line.charAt(0) === ">") {
         if (currentFastaSeq.length) {
-          items.push({
+          items.push(enrichItemMetrics({
             label: currentFastaHeader || ("FASTA #" + (items.length + 1)),
             seq: currentFastaSeq.join("").toUpperCase(),
             values: "",
             note: "FASTA dizisi"
-          });
+          }));
         }
         currentFastaHeader = line.slice(1).trim();
         currentFastaSeq = [];
         continue;
       }
+      if (currentFastaHeader && /^[ATUGC\s]+$/i.test(line)) {
+        currentFastaSeq.push(line.replace(/\s+/g, "").toUpperCase());
+        continue;
+      }
       if (/^[ATUGC\s]+$/i.test(line) && line.replace(/\s+/g, "").length >= 6 && !currentFastaHeader && lower.slice(-3) !== ".csv" && lower.slice(-4) !== ".tsv") {
-        items.push({
+        items.push(enrichItemMetrics({
           label: "Dizi Satır #" + (j + 1),
           seq: line.replace(/\s+/g, "").toUpperCase(),
           values: "",
           note: "Dizi verisi"
-        });
+        }));
         continue;
       }
       var cols = line.split(/[;\t,]+/);
@@ -2296,30 +2530,177 @@ td { color: var(--ink); }
           if (!isNaN(nVal) && isFinite(nVal)) extractedNums.push(nVal);
         }
       }
-      items.push({
+      if (j === 0 && !extractedSeq && !extractedNums.length) {
+        continue;
+      }
+      items.push(enrichItemMetrics({
         label: cols[0] ? cols[0].trim().replace(/^"|"$/g, "") : ("Satır #" + (j + 1)),
         seq: extractedSeq,
         values: extractedNums.join(", "),
         note: line
-      });
+      }));
     }
 
     if (currentFastaSeq.length) {
-      items.push({
+      items.push(enrichItemMetrics({
         label: currentFastaHeader || ("FASTA #" + (items.length + 1)),
         seq: currentFastaSeq.join("").toUpperCase(),
         values: "",
         note: "FASTA dizisi"
-      });
+      }));
     }
     return items;
+  }
+
+  function setActiveUploadedFile(fileIdx) {
+    if (fileIdx < 0 || fileIdx >= uploadedFiles.length) return;
+    activeUploadedFileIdx = fileIdx;
+    renderUploadedRows();
+    var fObj = uploadedFiles[fileIdx];
+    setFb("Aktif çalışma dosyası: " + fObj.name, "Tüm analiz butonları artık " + fObj.name + " dosyasını kullanacak.");
   }
 
   function toggleUploadedFileBox(fileIdx) {
     var fObj = uploadedFiles[fileIdx];
     if (!fObj) return;
+    activeUploadedFileIdx = fileIdx;
     fObj.expanded = !fObj.expanded;
     renderUploadedRows();
+  }
+
+  function updateFileFilter(fileIdx, val) {
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    fObj.filterText = val;
+    renderUploadedRows();
+  }
+
+  function updateFileSort(fileIdx, val) {
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    fObj.sortBy = val;
+    renderUploadedRows();
+  }
+
+  function toggleFileOutlierFilter(fileIdx) {
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    fObj.onlyOutliers = !fObj.onlyOutliers;
+    renderUploadedRows();
+  }
+
+  function getFilteredSortedEntries(fileObj) {
+    var q = (fileObj.filterText || "").trim().toLowerCase();
+    var entries = [];
+    for (var i = 0; i < fileObj.items.length; i++) {
+      var it = fileObj.items[i];
+      if (fileObj.onlyOutliers && !it.hasOutlier) continue;
+      if (q) {
+        var hay = (it.label + " " + it.seq + " " + it.values + " " + it.note).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      entries.push({ item: it, origIdx: i });
+    }
+    var sortBy = fileObj.sortBy || "orig";
+    if (sortBy === "mean_desc") {
+      entries.sort(function(a, b) { return (b.item.mean !== null ? b.item.mean : -Infinity) - (a.item.mean !== null ? a.item.mean : -Infinity); });
+    } else if (sortBy === "mean_asc") {
+      entries.sort(function(a, b) { return (a.item.mean !== null ? a.item.mean : Infinity) - (b.item.mean !== null ? b.item.mean : Infinity); });
+    } else if (sortBy === "max_desc") {
+      entries.sort(function(a, b) { return (b.item.max !== null ? b.item.max : -Infinity) - (a.item.max !== null ? a.item.max : -Infinity); });
+    } else if (sortBy === "seq_desc") {
+      entries.sort(function(a, b) { return b.item.seqLen - a.item.seqLen; });
+    }
+    return entries;
+  }
+
+  function exportFilteredFileCSV(fileIdx) {
+    if (!requireRegisteredUser("Filtrelenmiş CSV İndirme")) return;
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    var entries = getFilteredSortedEntries(fObj);
+    if (!entries.length) { setFb("Dışa aktarılacak satır yok."); return; }
+    var rows = ["No;Ornek_Kodu;Dizi;Sayisal_Veri;Ortalama;Sapma_Adayi;Aciklama"];
+    for (var i = 0; i < entries.length; i++) {
+      var it = entries[i].item;
+      var cols = [
+        entries[i].origIdx + 1,
+        it.label,
+        it.seq || "",
+        it.values || "",
+        it.mean !== null ? it.mean.toFixed(3) : "",
+        it.hasOutlier ? "Evet" : "Hayir",
+        it.note || ""
+      ];
+      rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
+    }
+    var baseName = fObj.name.replace(/\.[^.]+$/, "");
+    triggerDownload("\uFEFF" + rows.join("\n"), baseName + "_filtrelenmis.csv", "text/csv;charset=utf-8");
+    setFb(entries.length + " filtrelenmiş satır CSV olarak indirildi.");
+  }
+
+  function exportFilteredFileFASTA(fileIdx) {
+    if (!requireRegisteredUser("Filtrelenmiş FASTA İndirme")) return;
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    var entries = getFilteredSortedEntries(fObj);
+    var blocks = [];
+    for (var i = 0; i < entries.length; i++) {
+      var it = entries[i].item;
+      if (it.seq) {
+        blocks.push(">" + it.label + "\n" + it.seq);
+      }
+    }
+    if (!blocks.length) { setFb("Filtrelenen satırlarda dizi bulunamadı."); return; }
+    var baseName = fObj.name.replace(/\.[^.]+$/, "");
+    triggerDownload(blocks.join("\n") + "\n", baseName + "_diziler.fa", "text/plain;charset=utf-8");
+    setFb(blocks.length + " dizi FASTA (.fa) olarak indirildi.");
+  }
+
+  function exportFilteredFileJSON(fileIdx) {
+    if (!requireRegisteredUser("Filtrelenmiş JSON İndirme")) return;
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    var entries = getFilteredSortedEntries(fObj);
+    if (!entries.length) { setFb("Dışa aktarılacak satır yok."); return; }
+    var out = entries.map(function(e) {
+      return {
+        gene: e.item.label,
+        seq: e.item.seq,
+        values: e.item.values,
+        note: e.item.note
+      };
+    });
+    var baseName = fObj.name.replace(/\.[^.]+$/, "");
+    triggerDownload(JSON.stringify(out, null, 2), baseName + "_filtrelenmis.json", "application/json");
+    setFb(entries.length + " satır JSON olarak indirildi.");
+  }
+
+  function saveFilteredFileToRecords(fileIdx) {
+    if (!requireRegisteredUser("Filtreleneni Kayda Al")) return;
+    var fObj = uploadedFiles[fileIdx];
+    if (!fObj) return;
+    var entries = getFilteredSortedEntries(fObj);
+    if (!entries.length) { setFb("Kayda alınacak satır yok."); return; }
+    if (!currentMode) selectModule("Insan / Memeli", null);
+    for (var i = 0; i < entries.length; i++) {
+      var it = entries[i].item;
+      var gn = (it.label || ("ORNEK_" + (entries[i].origIdx + 1))).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24).toUpperCase();
+      records.push({
+        time: new Date().toLocaleString("tr-TR"),
+        mode: currentMode,
+        tag: fObj.name,
+        species: el("speciesSelect").value,
+        variant: gn + " [Filtreli Dosya]",
+        params: getDynamicSummary(),
+        customData: it.values || "",
+        seq: it.seq || "",
+        note: it.note || ""
+      });
+    }
+    saveStorage();
+    drawRecs();
+    setFb(entries.length + " filtrelenmiş satır kişisel kasaya eklendi.");
   }
 
   function removeUploadedFile(fileIdx) {
@@ -2328,6 +2709,9 @@ td { color: var(--ink); }
     if (!fObj) return;
     var removedName = fObj.name;
     uploadedFiles.splice(fileIdx, 1);
+    if (activeUploadedFileIdx >= uploadedFiles.length) {
+      activeUploadedFileIdx = Math.max(0, uploadedFiles.length - 1);
+    }
     renderUploadedRows();
     setFb(removedName + " listeden kaldırıldı.", uploadedFiles.length ? (uploadedFiles.length + " dosya kaldı.") : "Yüklü dosya kalmadı.");
     logIt("Yüklü dosya kaldırıldı: " + removedName);
@@ -2337,6 +2721,7 @@ td { color: var(--ink); }
     if (!requireRegisteredUser("Yüklü Dosyaları Temizle")) return;
     if (!uploadedFiles.length) return;
     uploadedFiles = [];
+    activeUploadedFileIdx = 0;
     renderUploadedRows();
     setFb("Yüklü tüm dosyalar kaldırıldı.", "Dosya listesi temizlendi.");
     logIt("Tüm yüklü dosyalar temizlendi.");
@@ -2344,6 +2729,7 @@ td { color: var(--ink); }
 
   function renderUploadedRows() {
     refreshStats();
+    updateActiveFileBanner();
     var container = el("uploadedFilesContainer");
     var infoEl = el("uploadedFileInfo");
     var clearBtn = el("clearUploadedFilesBtn");
@@ -2361,33 +2747,68 @@ td { color: var(--ink); }
     var totalRows = getTotalUploadedRowCount();
     if (clearBtn) clearBtn.style.display = "inline-block";
     if (infoEl) {
-      infoEl.textContent = uploadedFiles.length + " dosya yüklü (toplam " + totalRows + " satır) — verileri görmek için dosya butonuna bas, yanlış dosyayı ✕ ile kaldır.";
+      infoEl.textContent = uploadedFiles.length + " dosya yüklü (toplam " + totalRows + " satır) — dosya butonuna basarak satırları açıp filtreleyebilir, seçebilir veya silebilirsin.";
     }
 
     var allHtml = "";
     for (var f = 0; f < uploadedFiles.length; f++) {
       var fileObj = uploadedFiles[f];
+      var isActFile = (f === activeUploadedFileIdx);
       var arrowLabel = fileObj.expanded ? "▲ Gizle" : "▼ Verileri Gör";
       var openClass = fileObj.expanded ? " open" : "";
+      var activeSrcClass = isActFile ? " is-active-src" : "";
+      var entries = getFilteredSortedEntries(fileObj);
 
-      var tableHtml = "<table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri</th><th>İşlem</th></tr>";
-      for (var i = 0; i < fileObj.items.length; i++) {
-        var it = fileObj.items[i];
+      var tableHtml = "";
+      if (fileObj.expanded) {
         tableHtml +=
-          "<tr><td>" + (i + 1) + "</td>" +
-          "<td>" + esc(it.label) + "</td>" +
-          "<td>" + esc(it.seq ? (it.seq.slice(0, 18) + (it.seq.length > 18 ? "..." : "")) : "-") + "</td>" +
-          "<td>" + esc(it.values || "-") + "</td>" +
-          "<td><button type='button' class='secondary-btn del-btn' onclick='useUploadedItem(" + f + "," + i + ")'>ÇALIŞ</button></td></tr>";
+          '<div class="file-toolbar">' +
+            '<input type="text" value="' + esc(fileObj.filterText || "") + '" placeholder="Dosya içinde ara (örnek kodu, baz dizisi, not)..." oninput="updateFileFilter(' + f + ', this.value)">' +
+            '<select onchange="updateFileSort(' + f + ', this.value)">' +
+              '<option value="orig"' + ((fileObj.sortBy || "orig") === "orig" ? " selected" : "") + '>Sıralama: Orijinal Sıra</option>' +
+              '<option value="mean_desc"' + (fileObj.sortBy === "mean_desc" ? " selected" : "") + '>Ortalama (Yüksek → Düşük)</option>' +
+              '<option value="mean_asc"' + (fileObj.sortBy === "mean_asc" ? " selected" : "") + '>Ortalama (Düşük → Yüksek)</option>' +
+              '<option value="max_desc"' + (fileObj.sortBy === "max_desc" ? " selected" : "") + '>Maksimum Değer (Yüksek → Düşük)</option>' +
+              '<option value="seq_desc"' + (fileObj.sortBy === "seq_desc" ? " selected" : "") + '>Dizi Uzunluğu (Uzun → Kısa)</option>' +
+            '</select>' +
+            '<button type="button" class="' + (fileObj.onlyOutliers ? 'run-btn' : 'secondary-btn') + '" onclick="toggleFileOutlierFilter(' + f + ')">' +
+              (fileObj.onlyOutliers ? '⚠ Sadece Sapmalar (AÇIK)' : '⚠ Sapma Adayları (|z|≥1.5)') +
+            '</button>' +
+          '</div>' +
+          '<div class="file-sub-actions">' +
+            '<span class="small-note" style="align-self:center;margin-right:4px">Gösterilen: <b>' + entries.length + '/' + fileObj.items.length + '</b> satır</span>' +
+            '<button type="button" class="secondary-btn del-btn" onclick="saveFilteredFileToRecords(' + f + ')">FİLTRELENENİ KAYDA AL</button>' +
+            '<button type="button" class="secondary-btn del-btn" onclick="exportFilteredFileCSV(' + f + ')">FİLTRELİ CSV</button>' +
+            '<button type="button" class="secondary-btn del-btn" onclick="exportFilteredFileFASTA(' + f + ')">FİLTRELİ FASTA</button>' +
+            '<button type="button" class="secondary-btn del-btn" onclick="exportFilteredFileJSON(' + f + ')">FİLTRELİ JSON</button>' +
+          '</div>';
+
+        tableHtml += '<div class="file-table-scroll"><table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri (Ort.)</th><th>İşlem</th></tr>';
+        for (var i = 0; i < entries.length; i++) {
+          var it = entries[i].item;
+          var origIdx = entries[i].origIdx;
+          var isSelRow = (fileObj.selectedRowIdx === origIdx);
+          var rowCls = isSelRow ? ' class="selected-file-row"' : (it.hasOutlier ? ' class="outlier-file-row"' : '');
+          var meanBadge = it.mean !== null ? (' <span class="badge' + (it.hasOutlier ? ' warn' : '') + '">Ort: ' + it.mean.toFixed(2) + (it.hasOutlier ? ' ⚠' : '') + '</span>') : '';
+          tableHtml +=
+            '<tr' + rowCls + '><td>' + (origIdx + 1) + '</td>' +
+            '<td><b>' + esc(it.label) + '</b>' + (isSelRow ? ' <span class="badge">AKTİF</span>' : '') + '</td>' +
+            '<td>' + esc(it.seq ? (it.seq.slice(0, 18) + (it.seq.length > 18 ? "... (" + it.seq.length + " nt)" : "")) : "-") + '</td>' +
+            '<td>' + esc(it.values || "-") + meanBadge + '</td>' +
+            '<td><button type="button" class="' + (isSelRow ? 'run-btn' : 'secondary-btn') + ' del-btn" onclick="useUploadedItem(' + f + ',' + origIdx + ')">' + (isSelRow ? 'SEÇİLİ ✓' : 'SEÇ / ÇALIŞ') + '</button></td></tr>';
+        }
+        tableHtml += '</table></div>';
       }
-      tableHtml += "</table>";
 
       allHtml +=
         '<div class="uploaded-file-item">' +
           '<div class="uploaded-file-row">' +
-            '<button type="button" class="uploaded-file-btn' + openClass + '" onclick="toggleUploadedFileBox(' + f + ')">' +
+            '<button type="button" class="uploaded-file-btn' + openClass + activeSrcClass + '" onclick="toggleUploadedFileBox(' + f + ')">' +
               '<span>📄 ' + esc(fileObj.name) + ' (' + fileObj.items.length + ' satır)</span>' +
               '<span class="file-btn-arrow">' + arrowLabel + '</span>' +
+            '</button>' +
+            '<button type="button" class="uploaded-file-act-btn' + (isActFile ? ' active' : '') + '" onclick="setActiveUploadedFile(' + f + ')">' +
+              (isActFile ? '🎯 AKTİF DOSYA' : 'AKTİF YAP') +
             '</button>' +
             '<button type="button" class="uploaded-file-del-btn" title="Bu dosyayı kaldır" onclick="removeUploadedFile(' + f + ')">✕ SİL</button>' +
           '</div>' +
@@ -2403,20 +2824,109 @@ td { color: var(--ink); }
     var fObj = uploadedFiles[fileIdx];
     var it = fObj && fObj.items[rowIdx];
     if (!it) return;
+    activeUploadedFileIdx = fileIdx;
+    fObj.selectedRowIdx = rowIdx;
+
     if (it.label && el("geneInput")) {
       el("geneInput").value = it.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "ORNEK";
     }
-    if (it.seq && el("seqInput")) {
-      el("seqInput").value = ">" + it.label + "\n" + it.seq;
+    if (el("seqInput")) {
+      el("seqInput").value = it.seq ? (">" + it.label + "\n" + it.seq) : "";
     }
-    if (it.values && el("customDataInput")) {
-      el("customDataInput").value = it.values;
+    if (el("customDataInput")) {
+      el("customDataInput").value = it.values || "";
     }
     if (el("noteInput")) {
       el("noteInput").value = it.note || ("Yüklenen veri (" + fObj.name + "): " + it.label);
     }
-    setFb(fObj.name + " → Satır #" + (rowIdx + 1) + " (" + it.label + ") masaya çekildi.", "Satır #" + (rowIdx + 1) + " aktif — analiz düğmesine basabilirsin.");
-    logIt(fObj.name + " satır #" + (rowIdx + 1) + " aktarıldı.");
+    renderUploadedRows();
+    setFb(fObj.name + " → Satır #" + (rowIdx + 1) + " (" + it.label + ") seçildi.", "Tüm analiz butonları artık bu satır üzerinde çalışır.");
+    logIt(fObj.name + " satır #" + (rowIdx + 1) + " seçildi.");
+  }
+
+  function analyzeUploadedBatchSeqs() {
+    if (!requireRegisteredUser("Toplu Dizi & ORF Özeti")) return;
+    var fObj = getActiveUploadedFile();
+    if (!fObj) { setFb("Önce en az bir dosya yükle."); return; }
+
+    var entries = getFilteredSortedEntries(fObj);
+    var rowsHtml = "";
+    var seqRows = 0;
+
+    for (var i = 0; i < entries.length; i++) {
+      var it = entries[i].item;
+      if (!it.seq || !/^[ATUGC]+$/.test(it.seq)) continue;
+      seqRows++;
+      var gcCnt = 0;
+      for (var k = 0; k < it.seq.length; k++) {
+        if (it.seq[k] === "G" || it.seq[k] === "C") gcCnt++;
+      }
+      var gcPct = ((gcCnt / it.seq.length) * 100).toFixed(1);
+      var orf = findORFInFrame(it.seq, 0);
+      var orfStr = orf
+        ? ("AUG #" + orf.startBase + " → " + (orf.stopBase !== -1 ? ("STOP #" + orf.stopBase) : "STOP yok") + " (" + orf.aaCount + " aa)")
+        : "AUG yok";
+
+      rowsHtml +=
+        "<tr><td>" + (entries[i].origIdx + 1) + "</td>" +
+        "<td><b>" + esc(it.label) + "</b></td>" +
+        "<td>" + it.seq.length + " nt</td>" +
+        "<td>%" + gcPct + "</td>" +
+        "<td>" + esc(orfStr) + "</td>" +
+        "<td><button type='button' class='secondary-btn del-btn' onclick='useUploadedItem(" + activeUploadedFileIdx + "," + entries[i].origIdx + ")'>SEÇ</button></td></tr>";
+    }
+
+    if (!seqRows) {
+      el("seqBox").innerHTML = "<strong>TOPLU DİZİ TARAMASI (" + esc(fObj.name) + "):</strong> Geçerli DNA/RNA dizisi bulunamadı.";
+      markResultBox("seqBox");
+      setFb("Dosyada geçerli dizi bulunamadı.");
+      return;
+    }
+
+    el("seqBox").innerHTML =
+      "<strong>TOPLU DİZİ &amp; ORF ÖZETİ (" + esc(fObj.name) + " — " + seqRows + " Dizi)</strong>" +
+      "<div class='file-table-scroll'><table><tr><th>#</th><th>Örnek</th><th>Uzunluk</th><th>GC%</th><th>Çerçeve-1 ORF</th><th>İşlem</th></tr>" +
+      rowsHtml + "</table></div>";
+    markResultBox("seqBox");
+    setFb(fObj.name + " içindeki " + seqRows + " dizi topluca analiz edildi.", "Toplu ORF ve GC% tablosu hazır.");
+  }
+
+  function compareUploadedRowsChart() {
+    if (!requireRegisteredUser("Seri Kıyaslama Grafiği")) return;
+    var fObj = getActiveUploadedFile();
+    if (!fObj) { setFb("Önce en az bir dosya yükle."); return; }
+
+    var entries = getFilteredSortedEntries(fObj);
+    var means = [];
+    var labels = [];
+    for (var i = 0; i < entries.length; i++) {
+      var it = entries[i].item;
+      if (it.mean !== null) {
+        means.push(Number(it.mean.toFixed(3)));
+        labels.push("#" + (entries[i].origIdx + 1) + " " + it.label);
+      }
+    }
+
+    if (!means.length) {
+      setFb("Aktif dosyada kıyaslanacak sayısal ölçüm serisi bulunamadı.");
+      return;
+    }
+
+    var sum = 0, min = means[0], max = means[0];
+    for (var j = 0; j < means.length; j++) {
+      sum += means[j];
+      if (means[j] < min) min = means[j];
+      if (means[j] > max) max = means[j];
+    }
+    var overallMean = sum / means.length;
+
+    el("dataBox").innerHTML =
+      "<strong>SATIR ORTALAMALARI KIYASLAMA GRAFİĞİ (" + esc(fObj.name) + " — " + means.length + " Seri)</strong>" +
+      "<br><b>Genel Ortalama:</b> " + overallMean.toFixed(3) + " | <b>En Düşük Seri Ort.:</b> " + min + " | <b>En Yüksek Seri Ort.:</b> " + max +
+      buildDataChartSVG(means, overallMean) +
+      "<div class='small-note' style='margin-top:6px'>Grafikteki her çubuk sırasıyla filtrelenmiş satırların kendi ortalamasını temsil eder.</div>";
+    markResultBox("dataBox");
+    setFb(means.length + " satırın ortalaması grafikte kıyaslandı.", fObj.name + " seri kıyaslama grafiği çizildi.");
   }
 
   function analyzeUploadedPool() {
@@ -2527,15 +3037,24 @@ td { color: var(--ink); }
           name: file.name,
           rawText: rawText,
           items: parsedItems,
-          expanded: false
+          expanded: false,
+          selectedRowIdx: -1,
+          filterText: "",
+          sortBy: "orig",
+          onlyOutliers: false
         });
+        activeUploadedFileIdx = uploadedFiles.length - 1;
         loadedCount++;
         if (loadedCount === filesToRead.length) {
+          var firstCtx = getActiveUploadedContext();
+          if (firstCtx && firstCtx.item && el("geneInput") && !(el("seqInput").value || "").trim()) {
+            el("geneInput").value = firstCtx.item.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "TP53";
+          }
           renderUploadedRows();
           var msg = filesToRead.length === 1
-            ? (filesToRead[0].name + " yüklendi.")
+            ? (filesToRead[0].name + " aktif dosya olarak yüklendi.")
             : (filesToRead.length + " dosya yüklendi.");
-          setFb(msg, "Toplam " + uploadedFiles.length + " dosya (" + getTotalUploadedRowCount() + " satır) hazır.");
+          setFb(msg, "Artık tüm analiz butonlarını doğrudan yüklenen dosya üzerinden kullanabilirsin.");
           logIt("Dosya yüklendi: " + filesToRead.map(function(x) { return x.name; }).join(", "));
           input.value = "";
         }
@@ -2557,10 +3076,10 @@ td { color: var(--ink); }
 
   function analyzeCustomData() {
     if (!requireRegisteredUser("Veri & Grafik Analizi")) return;
-    var raw = (el("customDataInput") && el("customDataInput").value) || "";
-    var nums = parseNumericSeries(raw);
+    var resolved = resolveEffectiveNumericData();
+    var nums = resolved.nums;
     if (!nums.length) {
-      setFb("Geçerli sayısal veri gir.");
+      setFb("Sayısal veri gir veya sayısal ölçüm içeren bir dosya yükle.");
       return;
     }
     var n = nums.length;
@@ -2585,14 +3104,19 @@ td { color: var(--ink); }
       }
     }
 
+    var srcBadge = resolved.sourceLabel
+      ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
+      : "";
+
     el("dataBox").innerHTML =
       "<strong>VERİ İSTATİSTİĞİ &amp; GRAFİK (N = " + n + ")</strong>" +
+      srcBadge +
       "<table><tr><th>Ortalama</th><th>Medyan</th><th>Min / Maks</th><th>Aralık</th><th>Std. Sapma</th><th>Sapma Adayı (|z|≥1.5)</th></tr>" +
-      "<tr><td>" + mean.toFixed(3) + "</td><td>" + median.toFixed(3) + "</td><td>" + min + " / " + max + "</td><td>" + (max - min).toFixed(3) + "</td><td>" + sd.toFixed(3) + "</td><td>" + (outliers.length ? esc(outliers.join(", ")) : "Yok") + "</td></tr></table>" +
+      "<tr><td>" + mean.toFixed(3) + "</td><td>" + median.toFixed(3) + "</td><td>" + min + " / " + max + "</td><td>" + (max - min).toFixed(3) + "</td><td>" + sd.toFixed(3) + "</td><td>" + (outliers.length ? esc(outliers.slice(0, 12).join(", ")) + (outliers.length > 12 ? " ..." : "") : "Yok") + "</td></tr></table>" +
       buildDataChartSVG(nums, mean) +
-      "<div style='margin-top:6px'><b>Veriler:</b> " + esc(nums.join(", ")) + "</div>";
+      "<div style='margin-top:6px'><b>Veriler:</b> " + esc(nums.slice(0, 40).join(", ")) + (nums.length > 40 ? " ... (toplam " + nums.length + " değer)" : "") + "</div>";
     markResultBox("dataBox");
-    setFb("Veri istatistiği ve grafik oluşturuldu.", "Ortalama " + mean.toFixed(2) + " — grafik çizildi.");
+    setFb("Veri istatistiği ve grafik oluşturuldu.", "Ortalama " + mean.toFixed(2) + (resolved.sourceLabel ? (" (" + resolved.sourceLabel + ")") : " — grafik çizildi."));
   }
 
   function parseFastaInput(rawText) {
@@ -2614,8 +3138,7 @@ td { color: var(--ink); }
   }
 
   function cleanSeq() {
-    var inp = el("seqInput");
-    return parseFastaInput(inp && inp.value).seq;
+    return resolveEffectiveSeqInput().seq;
   }
 
   function getReverseComplement(seq) {
@@ -2680,10 +3203,10 @@ td { color: var(--ink); }
 
   function findAllORFs() {
     if (!requireRegisteredUser("Tüm ORF Taraması")) return;
-    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
-    var seq = parsed.seq;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA veya RNA dizisi gir.");
+      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren bir dosya yükle.");
       return;
     }
     var revComp = getReverseComplement(seq);
@@ -2723,8 +3246,11 @@ td { color: var(--ink); }
         "<td>" + esc(item.peptide) + "</td></tr>";
     }
 
+    var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
     el("seqBox").innerHTML =
       "<strong>TÜM ORF ADAYLARI (" + all.length + " — En Uzun: " + esc(best.frame) + " / " + best.aaCount + " aa)</strong>" +
+      srcLine +
       buildSeqStrip(seq) +
       "<table><tr><th>Çerçeve</th><th>AUG</th><th>İlk STOP</th><th>Uzunluk</th><th>Polipeptit</th></tr>" +
       rowsHtml + "</table>";
@@ -2734,10 +3260,10 @@ td { color: var(--ink); }
 
   function scanSixFrames() {
     if (!requireRegisteredUser("6-Çerçeve ORF Taraması")) return;
-    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
-    var seq = parsed.seq;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA veya RNA dizisi gir.");
+      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren bir dosya yükle.");
       return;
     }
     var revComp = getReverseComplement(seq);
@@ -2762,8 +3288,11 @@ td { color: var(--ink); }
       }
     }
 
+    var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
     el("seqBox").innerHTML =
       "<strong>6-ÇERÇEVE ORF TARAMASI</strong>" +
+      srcLine +
       buildSeqStrip(seq) +
       "<table><tr><th>Çerçeve</th><th>Başlangıç</th><th>İlk STOP</th><th>Uzunluk</th><th>Polipeptit</th></tr>" +
       rowsHtml + "</table>";
@@ -2842,7 +3371,7 @@ td { color: var(--ink); }
     if (el("wsTitle")) el("wsTitle").textContent = mode.toUpperCase();
     if (el("selectedStatus")) el("selectedStatus").textContent = "Modül: " + mode;
     renderDynamicParams(mode);
-    setFb("Modül seçildi: " + mode, "Adım 2: Dizi veya ölçüm verisi gir ya da yukarıdan hazır örnek seç.");
+    setFb("Modül seçildi: " + mode, "Adım 2: Dosya yükle veya veri gir; tüm butonlar aktif dosya üzerinden de çalışır.");
     logIt("Açıldı: " + mode);
   }
 
@@ -2925,9 +3454,9 @@ td { color: var(--ink); }
 
   function analyzeSeq() {
     if (!requireRegisteredUser("Dizi, ORF & Peptit Analizi")) return;
-    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
-    var seq = parsed.seq;
-    if (!seq) { setFb("Dizi gir."); return; }
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
+    if (!seq) { setFb("Dizi gir veya dizi içeren bir dosya yükle."); return; }
     if (!/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
       setFb("Geçerli DNA veya RNA dizisi gir."); return;
     }
@@ -2941,9 +3470,13 @@ td { color: var(--ink); }
 
     var tr = translateToAA(seq);
     var chips = "";
-    for (var k = 0; k < tr.codons.length; k++) {
+    var chipLimit = Math.min(tr.codons.length, 60);
+    for (var k = 0; k < chipLimit; k++) {
       var isStop = tr.aas[k] === "STOP";
       chips += '<span class="codon-chip' + (isStop ? ' stop-c' : '') + '">' + (k+1) + ':' + tr.codons[k] + '→<b>' + tr.aas[k] + '</b></span>';
+    }
+    if (tr.codons.length > chipLimit) {
+      chips += '<span class="small-note"> ... (+' + (tr.codons.length - chipLimit) + ' kodon)</span>';
     }
 
     var orf = findFirstORF(seq);
@@ -2953,10 +3486,12 @@ td { color: var(--ink); }
          " | Polipeptit (" + orf.aaCount + " aa): " + orf.peptide)
       : "AUG bulunamadı.";
 
-    var fastaLine = parsed.header ? "<div style='margin-bottom:6px'><b>FASTA:</b> &gt;" + esc(parsed.header) + "</div>" : "";
+    var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+    var fastaLine = resolved.header ? "<div style='margin-bottom:6px'><b>FASTA / Örnek:</b> &gt;" + esc(resolved.header) + "</div>" : "";
 
     el("seqBox").innerHTML =
       "<strong>DİZİ, KODON &amp; PEPTİT (" + type + ")</strong>" +
+      srcLine +
       fastaLine +
       buildSeqStrip(seq) +
       "<table><tr><th>Uzunluk</th><th>GC</th><th>Tm</th><th>Bazlar</th></tr>" +
@@ -2967,34 +3502,37 @@ td { color: var(--ink); }
       "<div style='margin-top:6px'><b>ORF:</b> " + esc(orfInfo) + "</div>" +
       "<div style='margin-top:6px'>" + (chips || "") + "</div>";
     markResultBox("seqBox");
-    setFb("Dizi ve peptit analizi tamamlandı.", seq.length + " nt | GC %" + gc + " | " + tr.aas.length + " aa.");
+    setFb("Dizi ve peptit analizi tamamlandı.", seq.length + " nt | GC %" + gc + (resolved.sourceLabel ? (" — " + resolved.sourceLabel) : ""));
   }
 
   function downloadFASTA() {
     if (!requireRegisteredUser("FASTA (.FA) İndirme")) return;
-    var parsed = parseFastaInput(el("seqInput") && el("seqInput").value);
-    if (!parsed.seq || !/^[ATUGC]+$/.test(parsed.seq)) {
-      setFb("Geçerli dizi gir.");
+    var resolved = resolveEffectiveSeqInput();
+    if (!resolved.seq || !/^[ATUGC]+$/.test(resolved.seq)) {
+      setFb("Geçerli dizi gir veya dizi içeren dosya yükle.");
       return;
     }
     var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
-    var header = parsed.header || (gn + "_" + parsed.seq.length + "nt");
-    triggerDownload(">" + header + "\n" + parsed.seq + "\n", gn.toLowerCase() + ".fa", "text/plain;charset=utf-8");
+    var header = resolved.header || (gn + "_" + resolved.seq.length + "nt");
+    triggerDownload(">" + header + "\n" + resolved.seq + "\n", gn.toLowerCase() + ".fa", "text/plain;charset=utf-8");
     setFb("FASTA dosyası indirildi.", gn + ".fa dışa aktarıldı.");
   }
 
   function complementSeq() {
     if (!requireRegisteredUser("Komplementer & mRNA")) return;
-    var seq = cleanSeq();
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA veya RNA dizisi gir."); return;
+      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren dosya yükle."); return;
     }
     var isRNA = seq.indexOf("U") !== -1;
     var map = isRNA ? {A:"U",U:"A",G:"C",C:"G"} : {A:"T",T:"A",G:"C",C:"G"};
     var comp = "";
     for (var i = 0; i < seq.length; i++) comp += map[seq[i]];
     var revComp = getReverseComplement(seq);
+    var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
     el("seqBox").innerHTML =
+      srcLine +
       "<b>5' → 3' Giriş:</b> " + seq +
       "<br><b>3' → 5' Komplementer:</b> " + comp +
       "<br><b>5' → 3' Ters Komplementer:</b> " + revComp +
@@ -3005,14 +3543,15 @@ td { color: var(--ink); }
 
   function showMutant() {
     if (!requireRegisteredUser("Mutant & AA Analizi")) return;
-    var seq = cleanSeq();
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
     var typ = el("changeType").value;
     if (typ !== "Nokta Mutasyon") {
       el("seqBox").innerHTML = "<strong>" + esc(typ) + ":</strong> İfade / transkripsiyon düzeyinde etki.";
       markResultBox("seqBox");
       setFb(typ + " gösterildi."); return;
     }
-    if (!seq || !/^[ATUGC]+$/.test(seq)) { setFb("Geçerli dizi gir."); return; }
+    if (!seq || !/^[ATUGC]+$/.test(seq)) { setFb("Geçerli dizi gir veya dizi içeren dosya yükle."); return; }
     var pos = parseInt(el("posInput").value, 10);
     var nb = el("newVal").value.trim().toUpperCase();
     if (isNaN(pos) || pos < 1 || pos > seq.length) { setFb("Pozisyon 1-" + seq.length + " arası olmalı."); return; }
@@ -3043,7 +3582,10 @@ td { color: var(--ink); }
         mutTr.codons[codonIdx] + " (" + newAA + ") <span class='" + badgeClass + "'>" + mutClass + "</span>";
     }
 
+    var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
     el("seqBox").innerHTML =
+      srcLine +
       "<b>Referans:</b> " + seq +
       "<br><b>Mutant (" + seq[pos-1] + pos + nb + "):</b> " + mutVisual +
       effectHtml;
@@ -3073,21 +3615,23 @@ td { color: var(--ink); }
 
   function runSim() {
     if (!requireRegisteredUser("Simülasyon")) return;
-    if (!currentMode) { setFb("Önce modül seç."); return; }
-    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
-    var tag = el("tagInput") ? el("tagInput").value.trim() : "";
+    if (!currentMode) selectModule("Insan / Memeli", null);
+    var ctx = getActiveUploadedContext();
+    var gn = (el("geneInput").value || (ctx && ctx.item.label) || "GEN").trim().toUpperCase();
+    var tag = (el("tagInput") && el("tagInput").value.trim()) || (ctx ? ctx.file.name : "");
     var pos = el("posInput").value || "1";
     var typ = el("changeType").value;
     var nb = (el("newVal").value || "-").trim().toUpperCase();
     var dyn = getDynamicSummary();
-    var cData = el("customDataInput") ? el("customDataInput").value.trim() : "";
-    var note = el("noteInput").value.trim();
+    var resolvedNum = resolveEffectiveNumericData();
+    var cData = resolvedNum.rawText;
+    var note = el("noteInput").value.trim() || (ctx ? ctx.item.note : "");
     var steps = modeStepsMap[currentMode] || [];
 
     var html = "<strong>MODÜL:</strong> " + esc(currentMode) + " | <strong>HEDEF:</strong> " + esc(gn + " [" + typ + " @" + pos + " -> " + nb + "]");
     if (tag) html += " <span class='badge'>" + esc(tag) + "</span>";
     if (dyn) html += "<br><b>Parametreler:</b> " + esc(dyn);
-    if (cData) html += "<br><b>Veri:</b> " + esc(cData);
+    if (cData) html += "<br><b>Veri:</b> " + esc(cData.slice(0, 120)) + (cData.length > 120 ? "..." : "");
     if (note) html += "<br><b>Not:</b> " + esc(note);
     html += "<div style='margin-top:8px'><b>Kontrol adımları:</b>";
     for (var i = 0; i < steps.length; i++) {
@@ -3264,19 +3808,22 @@ td { color: var(--ink); }
 
   function saveRec() {
     if (!requireRegisteredUser("Kayda Ekle")) return;
-    if (!currentMode) { setFb("Önce modül seç."); return; }
-    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
+    if (!currentMode) selectModule("Insan / Memeli", null);
+    var ctx = getActiveUploadedContext();
+    var gn = (el("geneInput").value || (ctx && ctx.item.label) || "GEN").trim().toUpperCase();
     var variant = gn + " [" + el("changeType").value + " @" + (el("posInput").value || "1") + " -> " + (el("newVal").value || "-").toUpperCase() + "]";
+    var resolvedSeq = resolveEffectiveSeqInput();
+    var resolvedNum = resolveEffectiveNumericData();
     var entry = {
       time: new Date().toLocaleString("tr-TR"),
       mode: currentMode,
-      tag: el("tagInput") ? el("tagInput").value.trim() : "",
+      tag: (el("tagInput") && el("tagInput").value.trim()) || (ctx ? ctx.file.name : ""),
       species: el("speciesSelect").value,
       variant: variant,
       params: getDynamicSummary(),
-      customData: el("customDataInput") ? el("customDataInput").value.trim() : "",
-      seq: cleanSeq(),
-      note: el("noteInput").value.trim()
+      customData: resolvedNum.rawText,
+      seq: resolvedSeq.seq,
+      note: el("noteInput").value.trim() || (ctx ? ctx.item.note : "")
     };
     if (editingIndex !== null && records[editingIndex]) {
       records[editingIndex] = entry;
@@ -3334,7 +3881,7 @@ td { color: var(--ink); }
     if (!requireRegisteredUser("Rapor (.TXT) İndirme")) return;
     if (!records.length) { setFb("Kayıt yok."); return; }
     var owner = activeUser ? activeUser.name : "Kullanici";
-    var lines = ["BIOCASCAD v14.4 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
+    var lines = ["BIOCASCAD v14.5 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       lines.push("#" + (i+1) + " | " + r.time + " | " + r.mode + (r.tag ? " [" + r.tag + "]" : "") + " | " + r.variant);
@@ -3422,11 +3969,21 @@ td { color: var(--ink); }
   window.clearWorkspaceFields = clearWorkspaceFields;
   window.triggerWorkFile = triggerWorkFile;
   window.handleWorkFile = handleWorkFile;
+  window.setActiveUploadedFile = setActiveUploadedFile;
   window.toggleUploadedFileBox = toggleUploadedFileBox;
+  window.updateFileFilter = updateFileFilter;
+  window.updateFileSort = updateFileSort;
+  window.toggleFileOutlierFilter = toggleFileOutlierFilter;
+  window.exportFilteredFileCSV = exportFilteredFileCSV;
+  window.exportFilteredFileFASTA = exportFilteredFileFASTA;
+  window.exportFilteredFileJSON = exportFilteredFileJSON;
+  window.saveFilteredFileToRecords = saveFilteredFileToRecords;
   window.removeUploadedFile = removeUploadedFile;
   window.clearAllUploadedFiles = clearAllUploadedFiles;
   window.useUploadedItem = useUploadedItem;
   window.analyzeUploadedPool = analyzeUploadedPool;
+  window.analyzeUploadedBatchSeqs = analyzeUploadedBatchSeqs;
+  window.compareUploadedRowsChart = compareUploadedRowsChart;
   window.saveUploadedToRecords = saveUploadedToRecords;
   window.fetchGene = fetchGene;
   window.analyzeSeq = analyzeSeq;
@@ -3497,7 +4054,7 @@ td { color: var(--ink); }
       "5'-ATG GAG GAG CCG CAG TCA-3'",
       "ORF TARAMASI: +1 / +2 / +3 ÇERÇEVE...",
       "PEPTİT SENTEZİ: Met-Glu-Glu-Pro-Gln-Ser",
-      "ŞİFRELİ LAB KASASI DOĞRULANDI [OK]"
+      "DOSYA & LAB MOTORU DOĞRULANDI [OK]"
     ];
 
     function renderFrame(now) {
@@ -3668,7 +4225,7 @@ td { color: var(--ink); }
 
       switchAuthTab("login");
       refreshStats();
-      logIt("Hazır (v14.4).");
+      logIt("Hazır (v14.5).");
     } catch (e) {
       logIt("Uyarı: " + e.message);
       showAuthMsg("err", "Oturum kontrolünde hata: " + e.message);
