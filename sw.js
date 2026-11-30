@@ -1,12 +1,13 @@
 /* BIOCASCAD service worker */
-const CACHE = "biocascad-v14.4-clean";
+const CACHE = "biocascad-v14.4-ikon1";
 const BASE = "/BIOCASCAD/";
 const CORE = [
   BASE,
   BASE + "index.html",
-  BASE + "manifest.webmanifest",
-  BASE + "launchericon-192x192.png",
-  BASE + "launchericon-512x512.png"
+  BASE + "manifest.json",
+  BASE + "ikon-192.png",
+  BASE + "ikon-512.png",
+  BASE + "apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
