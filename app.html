@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#307a3e">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="shortcut icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 
 <meta name="description" content="BIOCASCAD, biyoloji, biyoinformatik ve laboratuvar çalışmaları için geliştirilmiş bilimsel analiz platformudur.">
@@ -609,6 +610,12 @@ body.guest-mode .guest-lock-tag {
   transform: translateY(-1px);
 }
 .preset-btn:active { transform: scale(0.97); }
+.preset-btn.active {
+  background: linear-gradient(135deg, #065f46, #059669);
+  border-color: var(--primary-bright);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
+}
 .form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1049,27 +1056,27 @@ td { color: var(--ink); }
   </div>
 
   <div class="grid" id="moduleGrid">
-    <button type="button" class="option-btn" onclick="selectModule('Insan / Memeli', this)">
+    <button type="button" class="option-btn" data-mode="Insan / Memeli" onclick="selectModule('Insan / Memeli', this)">
       <span class="option-title">İNSAN / MEMELİ</span>
       <span class="option-desc">Gen, protein, hücre hattı ve inkübasyon</span>
     </button>
-    <button type="button" class="option-btn" onclick="selectModule('Bitki / Eksplant', this)">
+    <button type="button" class="option-btn" data-mode="Bitki / Eksplant" onclick="selectModule('Bitki / Eksplant', this)">
       <span class="option-title">BİTKİ / EKSPLANT</span>
       <span class="option-desc">Doku kültürü, hormon dengesi ve fotoperiyot</span>
     </button>
-    <button type="button" class="option-btn" onclick="selectModule('Mantar / Mikrop', this)">
+    <button type="button" class="option-btn" data-mode="Mantar / Mikrop" onclick="selectModule('Mantar / Mikrop', this)">
       <span class="option-title">MANTAR / MİKROP</span>
       <span class="option-desc">Besiyeri, sıcaklık, rpm ve indüksiyon</span>
     </button>
-    <button type="button" class="option-btn" onclick="selectModule('Virus / Vektor', this)">
+    <button type="button" class="option-btn" data-mode="Virus / Vektor" onclick="selectModule('Virus / Vektor', this)">
       <span class="option-title">VİRÜS / VEKTÖR</span>
       <span class="option-desc">Vektör sistemi, MOI ve BSL düzeyi</span>
     </button>
-    <button type="button" class="option-btn" onclick="selectModule('Mutasyon & Zincir', this)">
+    <button type="button" class="option-btn" data-mode="Mutasyon & Zincir" onclick="selectModule('Mutasyon & Zincir', this)">
       <span class="option-title">MUTASYON &amp; ZİNCİR</span>
       <span class="option-desc">Kodon etkisi, protein ve yolak akışı</span>
     </button>
-    <button type="button" class="option-btn" onclick="selectModule('Lab Protokol Kalkani', this)">
+    <button type="button" class="option-btn" data-mode="Lab Protokol Kalkani" onclick="selectModule('Lab Protokol Kalkani', this)">
       <span class="option-title">LAB PROTOKOL KALKANI</span>
       <span class="option-desc">Sapma analizi ve kritik kontrol noktası</span>
     </button>
@@ -2611,21 +2618,14 @@ td { color: var(--ink); }
     var btns = document.querySelectorAll(".option-btn");
     var ws = el("workspace");
     if (!ws) return;
-    if (currentMode === mode) {
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
-      ws.style.display = "none";
-      currentMode = null;
-      if (el("selectedStatus")) el("selectedStatus").textContent = "Modül: Yok";
-      logIt("Kapatıldı: " + mode);
-      return;
-    }
+
+    var targetBtn = btn || document.querySelector('.option-btn[data-mode="' + mode + '"]');
+
     for (var j = 0; j < btns.length; j++) {
       btns[j].classList.remove("active");
-      if (!btn && btns[j].textContent.toLowerCase().indexOf(mode.split("/")[0].trim().toLowerCase()) !== -1) {
-        btn = btns[j];
-      }
     }
-    if (btn) btn.classList.add("active");
+    if (targetBtn) targetBtn.classList.add("active");
+
     currentMode = mode;
     ws.style.display = "block";
     if (el("wsTitle")) el("wsTitle").textContent = mode.toUpperCase();
@@ -2636,6 +2636,15 @@ td { color: var(--ink); }
   }
 
   function applyPreset(key) {
+    var presetBtns = document.querySelectorAll(".preset-btn");
+    for (var i = 0; i < presetBtns.length; i++) {
+      presetBtns[i].classList.remove("active");
+      var onClickAttr = presetBtns[i].getAttribute("onclick") || "";
+      if (onClickAttr.indexOf("'" + key + "'") !== -1) {
+        presetBtns[i].classList.add("active");
+      }
+    }
+
     if (key === "missense") {
       selectModule("Insan / Memeli", null);
       el("speciesSelect").value = "homo_sapiens";
@@ -2684,7 +2693,7 @@ td { color: var(--ink); }
       el("customDataInput").value = "37.0, 37.1, 39.6, 37.0";
       el("noteInput").value = "Sıcaklık sapması kontrolü";
     }
-    setFb("Senaryo yüklendi.", "Adım 3: DİZİ, ORF & PEPTİT veya VERİ & GRAFİK düğmesine bas.");
+    setFb("Senaryo yüklendi: " + key.toUpperCase(), "Adım 3: DİZİ, ORF & PEPTİT veya VERİ & GRAFİK düğmesine bas.");
   }
 
   function translateToAA(dnaOrRna) {
