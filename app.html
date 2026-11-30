@@ -636,6 +636,48 @@ body.guest-mode .guest-lock-tag {
   margin-bottom: 10px;
   letter-spacing: 0.5px;
 }
+
+/* YÜKLENEN DOSYA BUTONU & AÇILIR SATIR KUTUSU */
+.uploaded-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 540px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(16, 185, 129, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.uploaded-file-btn:hover {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: var(--primary-bright);
+}
+.uploaded-file-btn.open {
+  background: linear-gradient(135deg, #065f46, #059669);
+  border-color: var(--primary-bright);
+}
+.uploaded-rows-collapse {
+  display: none;
+  margin-top: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(6, 19, 14, 0.72);
+  padding: 6px;
+}
+.uploaded-rows-collapse.open {
+  display: block;
+}
+
 label {
   display: block;
   margin-bottom: 6px;
@@ -1126,7 +1168,8 @@ td { color: var(--ink); }
       </div>
       <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" style="display:none" onchange="handleWorkFile(this)">
       <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — CSV, TSV, FASTA veya JSON seçebilirsin.</div>
-      <div id="uploadedRowsBox"></div>
+      <div id="uploadedFileButtonSlot"></div>
+      <div id="uploadedRowsBox" class="uploaded-rows-collapse"></div>
     </div>
 
     <div class="dyn-box">
@@ -1916,6 +1959,7 @@ td { color: var(--ink); }
   var uploadedItems = [];
   var uploadedFileName = "";
   var uploadedRawText = "";
+  var uploadedRowsExpanded = false;
   var runCount = 0;
 
   var moduleParamsConfig = {
@@ -2239,14 +2283,50 @@ td { color: var(--ink); }
     return items;
   }
 
+  function toggleUploadedRowsBox() {
+    var box = el("uploadedRowsBox");
+    var btn = el("uploadedFileToggleBtn");
+    if (!box) return;
+    uploadedRowsExpanded = !uploadedRowsExpanded;
+    if (uploadedRowsExpanded) {
+      box.classList.add("open");
+      if (btn) btn.classList.add("open");
+      if (btn) {
+        var arrowEl = btn.querySelector(".file-btn-arrow");
+        if (arrowEl) arrowEl.textContent = "▲ Gizle";
+      }
+    } else {
+      box.classList.remove("open");
+      if (btn) btn.classList.remove("open");
+      if (btn) {
+        var arrowEl2 = btn.querySelector(".file-btn-arrow");
+        if (arrowEl2) arrowEl2.textContent = "▼ Verileri Gör";
+      }
+    }
+  }
+
   function renderUploadedRows() {
     refreshStats();
+    var slot = el("uploadedFileButtonSlot");
     var box = el("uploadedRowsBox");
-    if (!box) return;
+    if (!slot || !box) return;
+
     if (!uploadedItems.length) {
+      slot.innerHTML = "";
       box.innerHTML = "";
+      box.classList.remove("open");
+      uploadedRowsExpanded = false;
       return;
     }
+
+    var arrowLabel = uploadedRowsExpanded ? "▲ Gizle" : "▼ Verileri Gör";
+    var openClass = uploadedRowsExpanded ? " open" : "";
+    slot.innerHTML =
+      '<button type="button" class="uploaded-file-btn' + openClass + '" id="uploadedFileToggleBtn" onclick="toggleUploadedRowsBox()">' +
+      '<span>📄 ' + esc(uploadedFileName || "Yüklü Dosya") + ' (' + uploadedItems.length + ' satır)</span>' +
+      '<span class="file-btn-arrow">' + arrowLabel + '</span>' +
+      '</button>';
+
     var html = "<table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri</th><th>İşlem</th></tr>";
     for (var i = 0; i < uploadedItems.length; i++) {
       var it = uploadedItems[i];
@@ -2259,6 +2339,11 @@ td { color: var(--ink); }
     }
     html += "</table>";
     box.innerHTML = html;
+    if (uploadedRowsExpanded) {
+      box.classList.add("open");
+    } else {
+      box.classList.remove("open");
+    }
   }
 
   function useUploadedItem(idx) {
@@ -2365,15 +2450,16 @@ td { color: var(--ink); }
     var file = input.files && input.files[0];
     if (!file) return;
     uploadedFileName = file.name;
+    uploadedRowsExpanded = false;
     var reader = new FileReader();
     reader.onload = function(e) {
       uploadedRawText = String(e.target.result || "");
       uploadedItems = parseUploadedContent(file.name, uploadedRawText);
       if (el("uploadedFileInfo")) {
-        el("uploadedFileInfo").textContent = file.name + " (" + uploadedItems.length + " satır)";
+        el("uploadedFileInfo").textContent = file.name + " (" + uploadedItems.length + " satır) — verileri görmek için aşağıdaki dosya butonuna bas.";
       }
       renderUploadedRows();
-      setFb(file.name + " yüklendi.", uploadedItems.length + " satır hazır — istediğin satıra ÇALIŞ de.");
+      setFb(file.name + " yüklendi.", uploadedItems.length + " satır dosya butonunda hazır.");
       logIt("Dosya yüklendi: " + file.name);
       input.value = "";
     };
@@ -3258,6 +3344,7 @@ td { color: var(--ink); }
   window.clearWorkspaceFields = clearWorkspaceFields;
   window.triggerWorkFile = triggerWorkFile;
   window.handleWorkFile = handleWorkFile;
+  window.toggleUploadedRowsBox = toggleUploadedRowsBox;
   window.useUploadedItem = useUploadedItem;
   window.analyzeUploadedPool = analyzeUploadedPool;
   window.saveUploadedToRecords = saveUploadedToRecords;
