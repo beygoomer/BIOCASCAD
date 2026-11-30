@@ -465,17 +465,31 @@ body.guest-mode .guest-lock-tag {
   letter-spacing: 0.6px;
   color: #a7f3d0;
 }
-.lock-now-btn {
-  padding: 4px 10px;
-  border-radius: 7px;
-  border: 1px solid var(--danger-border);
-  background: var(--danger-bg);
-  color: var(--danger-ink);
-  font-size: 10px;
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.35), rgba(127, 29, 29, 0.45));
+  color: #fecaca;
+  font-size: 11px;
   font-weight: 800;
+  letter-spacing: 0.4px;
   cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.lock-now-btn:hover { background: rgba(239, 68, 68, 0.25); }
+.logout-btn:hover {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.55), rgba(153, 27, 27, 0.65));
+  border-color: #fca5a5;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.25);
+}
+.logout-btn:active {
+  transform: scale(0.97);
+}
 .header-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .mini-stat {
   padding: 10px 8px;
@@ -1014,7 +1028,7 @@ td { color: var(--ink); }
     <div class="telemetry-panel">
       <div class="telemetry-top">
         <div class="telemetry-head" id="activeUserLabel">KULLANICI: -</div>
-        <button type="button" class="lock-now-btn" onclick="lockAppNow('Çıkış yapıldı / Ekran kilitlendi')">ÇIKIŞ / KİLİTLE</button>
+        <button type="button" class="logout-btn" onclick="lockAppNow('Çıkış yapıldı')">⏻ Çıkış Yap</button>
       </div>
       <div class="header-stats">
         <div class="mini-stat"><strong id="statRuns">0</strong><span>İŞLEM</span></div>
@@ -1233,7 +1247,6 @@ td { color: var(--ink); }
 
   var USERS_DB_KEY = "biocascade_v144_users_db";
   var ACTIVE_SESSION_KEY = "biocascade_v144_active_session";
-  var AUTOLOCK_MIN_KEY = "biocascade_v144_autolock_min";
   var VAULT_PREFIX = "biocascade_v144_vault_";
   var DEFAULT_SALT = "BIOCASCADE_PERSONAL_SALT_v144::";
   var GUEST_RESTRICTION_MSG = "Bu özelliği kullanmak için kayıt olmanız gerekiyor.";
@@ -1245,8 +1258,6 @@ td { color: var(--ink); }
   var failedAttempts = 0;
   var lockoutUntil = 0;
   var lockTimerInterval = null;
-  var idleTimer = null;
-  var autoLockMinutes = 5;
 
   function el(id) { return document.getElementById(id); }
 
@@ -1292,7 +1303,6 @@ td { color: var(--ink); }
   function openRegisterFromGuest() {
     hideGuestRedAlert();
     setGuestModeBodyClass(false);
-    if (idleTimer) clearTimeout(idleTimer);
     activeUser = null;
     activeSessionKey = "";
     isGuestSession = false;
@@ -1335,7 +1345,6 @@ td { color: var(--ink); }
 
     drawRecs();
     refreshStats();
-    resetIdleTimer();
     setFb(GUEST_RESTRICTION_MSG, "Misafir modundasınız: tüm modüller ve araçlar incelenebilir; analiz, hesaplama, kayıt ve rapor işlemleri kayıtlı hesap gerektirir.");
     logIt("Misafir inceleme modu açıldı (Supabase hesabı oluşturulmadı).");
   }
@@ -1579,7 +1588,7 @@ td { color: var(--ink); }
     activeUser = userObj;
     activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
     try {
-      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({ id: userObj.id }));
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({ id: userObj.id, passHash: userObj.passHash }));
     } catch (e) {}
 
     if (el("authOverlay")) el("authOverlay").style.display = "none";
@@ -1591,7 +1600,6 @@ td { color: var(--ink); }
     records = [];
     loadStorage();
     refreshStats();
-    resetIdleTimer();
     logIt("Hoş geldiniz, " + userObj.name + " (" + userObj.displayTarget + ")");
   }
 
@@ -1795,14 +1803,6 @@ td { color: var(--ink); }
     }
   }
 
-  function resetIdleTimer() {
-    if (idleTimer) clearTimeout(idleTimer);
-    if (!autoLockMinutes || autoLockMinutes <= 0 || (!activeUser && !isGuestSession)) return;
-    idleTimer = setTimeout(function() {
-      lockAppNow(autoLockMinutes + " dk hareketsizlik nedeniyle oturum kilitlendi");
-    }, autoLockMinutes * 60 * 1000);
-  }
-
   function scrubSensitiveFieldsOnLock() {
     var sensIds = ["seqInput", "customDataInput", "noteInput", "reportArea", "tagInput"];
     for (var i = 0; i < sensIds.length; i++) {
@@ -1815,9 +1815,11 @@ td { color: var(--ink); }
   async function lockAppNow(reasonText) {
     hideGuestRedAlert();
     setGuestModeBodyClass(false);
-    if (idleTimer) clearTimeout(idleTimer);
 
     try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+    if (supabaseClient && supabaseClient.auth) {
+      try { await supabaseClient.auth.signOut(); } catch (e) {}
+    }
     scrubSensitiveFieldsOnLock();
 
     activeUser = null;
@@ -1832,7 +1834,7 @@ td { color: var(--ink); }
     switchAuthTab("login");
     showAuthMsg(
       "ok",
-      (reasonText || "Oturum kilitlendi") +
+      (reasonText || "Çıkış yapıldı") +
       ". Devam etmek için tekrar giriş yapın veya misafir olarak devam edin."
     );
   }
@@ -1848,16 +1850,6 @@ td { color: var(--ink); }
       if (btn) btn.textContent = "GÖSTER";
     }
   }
-
-  document.addEventListener("visibilitychange", function() {
-    if (document.hidden && (activeUser || isGuestSession)) {
-      lockAppNow("Sekme arka plana alındığı için güvenlik kilidi devreye girdi");
-    }
-  });
-
-  ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach(function(evName) {
-    document.addEventListener(evName, resetIdleTimer, { passive: true });
-  });
 
   /* UYGULAMA MANTIĞI */
   var currentMode = null;
@@ -3339,17 +3331,6 @@ td { color: var(--ink); }
   async function boot() {
     try {
       setGuestModeBodyClass(false);
-      var savedMin = localStorage.getItem(AUTOLOCK_MIN_KEY);
-      if (savedMin !== null) {
-        autoLockMinutes = parseInt(savedMin, 10) || 0;
-      }
-
-      try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-
-      activeUser = null;
-      activeSessionKey = "";
-      isGuestSession = false;
-      records = [];
 
       var isRecoveryHash = (window.location.hash || "").indexOf("type=recovery") !== -1 ||
                            (window.location.search || "").indexOf("type=recovery") !== -1;
@@ -3361,9 +3342,57 @@ td { color: var(--ink); }
         return;
       }
 
-      if (supabaseClient && supabaseClient.auth) {
-        try { await supabaseClient.auth.signOut(); } catch (signOutErr) {}
+      var savedSessionRaw = null;
+      try { savedSessionRaw = sessionStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
+
+      if (savedSessionRaw) {
+        var savedSess = JSON.parse(savedSessionRaw);
+        var users = loadUsersDB();
+        for (var i = 0; i < users.length; i++) {
+          if (users[i].id === savedSess.id) {
+            var restoredUser = Object.assign({}, users[i]);
+            if (savedSess.passHash) restoredUser.passHash = savedSess.passHash;
+            openUserSession(restoredUser);
+            return;
+          }
+        }
       }
+
+      if (supabaseClient && supabaseClient.auth) {
+        try {
+          var { data: sessData } = await supabaseClient.auth.getSession();
+          if (sessData && sessData.session && sessData.session.user) {
+            var supaUser = sessData.session.user;
+            var usersDb = loadUsersDB();
+            var matched = null;
+            for (var j = 0; j < usersDb.length; j++) {
+              if (usersDb[j].id === supaUser.id) {
+                matched = usersDb[j];
+                break;
+              }
+            }
+            var emailNorm = normalizeIdentifier(supaUser.email || (matched && matched.email) || "");
+            var fallbackHash = matched && matched.passHash ? matched.passHash : await sha256Hex(supaUser.id);
+            openUserSession({
+              id: supaUser.id,
+              name: matched ? matched.name :
+                ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (emailNorm ? emailNorm.split("@")[0] : "Kullanıcı")),
+              channel: "email",
+              identifier: emailNorm,
+              email: emailNorm,
+              displayTarget: emailNorm || supaUser.id,
+              passHash: fallbackHash,
+              createdAt: matched ? matched.createdAt : Date.now()
+            });
+            return;
+          }
+        } catch (sessErr) {}
+      }
+
+      activeUser = null;
+      activeSessionKey = "";
+      isGuestSession = false;
+      records = [];
 
       if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
       if (el("authOverlay")) el("authOverlay").style.display = "flex";
