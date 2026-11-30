@@ -50,6 +50,52 @@ body {
   color: var(--ink);
   min-height: 100vh;
 }
+/* MİSAFİR KIRMIZI TOAST UYARISI */
+.guest-toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -18px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 460px);
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(127, 29, 29, 0.96);
+  border: 1px solid #f87171;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(248, 113, 113, 0.25);
+  color: #fee2e2;
+  font-size: 11.5px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.guest-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.guest-toast-msg {
+  flex: 1;
+  line-height: 1.4;
+}
+.guest-toast-cta {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.guest-toast-cta:hover {
+  background: #dc2626;
+}
 /* SİNEMATİK DNA SİMÜLASYON AÇILIŞI */
 .bio-intro-overlay {
   position: fixed;
@@ -843,6 +889,12 @@ td { color: var(--ink); }
 </head>
 <body>
 
+<!-- MİSAFİR KIRMIZI TOAST UYARISI -->
+<div class="guest-toast" id="guestToast" role="alert" aria-live="assertive">
+  <span class="guest-toast-msg" id="guestToastMsg">Bu özelliği kullanmak için kayıt olmanız gerekiyor.</span>
+  <button type="button" class="guest-toast-cta" onclick="openRegisterFromGuest()">KAYIT OL</button>
+</div>
+
 <!-- DNA SİMÜLASYON AÇILIŞ EKRANI -->
 <div class="bio-intro-overlay" id="bioIntroOverlay">
   <button type="button" class="skip-intro-btn" onclick="finishBioIntro()">ATLA ⏭</button>
@@ -1225,6 +1277,7 @@ td { color: var(--ink); }
   var activeUser = null;
   var activeSessionKey = "";
   var isGuestSession = false;
+  var guestToastTimer = null;
   var failedAttempts = 0;
   var lockoutUntil = 0;
   var lockTimerInterval = null;
@@ -1243,10 +1296,48 @@ td { color: var(--ink); }
     return Boolean(activeUser && !isGuestSession);
   }
 
+  function hideGuestToast() {
+    if (guestToastTimer) {
+      clearTimeout(guestToastTimer);
+      guestToastTimer = null;
+    }
+    var toast = el("guestToast");
+    if (toast) toast.classList.remove("show");
+  }
+
+  function showGuestWarningToast() {
+    var toast = el("guestToast");
+    var msgEl = el("guestToastMsg");
+    if (msgEl) msgEl.textContent = GUEST_RESTRICTION_MSG;
+    if (!toast) return;
+    toast.classList.remove("show");
+    void toast.offsetWidth;
+    toast.classList.add("show");
+    if (guestToastTimer) clearTimeout(guestToastTimer);
+    guestToastTimer = setTimeout(function() {
+      toast.classList.remove("show");
+    }, 3400);
+  }
+
+  function openRegisterFromGuest() {
+    hideGuestToast();
+    if (idleTimer) clearTimeout(idleTimer);
+    activeUser = null;
+    activeSessionKey = "";
+    isGuestSession = false;
+    records = [];
+
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+    if (el("authOverlay")) el("authOverlay").style.display = "flex";
+    switchAuthTab("register");
+    if (el("regFullNameInput")) el("regFullNameInput").focus();
+  }
+
   function requireRegisteredUser(actionLabel) {
     if (hasVerifiedAccountSession()) {
       return true;
     }
+    showGuestWarningToast();
     var detail = actionLabel ? (GUEST_RESTRICTION_MSG + " (" + actionLabel + ")") : GUEST_RESTRICTION_MSG;
     setFb(GUEST_RESTRICTION_MSG, detail);
     logIt("Misafir kısıtlaması uygulandı: " + (actionLabel || "Kısıtlı işlem"));
@@ -1528,6 +1619,7 @@ td { color: var(--ink); }
   }
 
   function openUserSession(userObj) {
+    hideGuestToast();
     isGuestSession = false;
     activeUser = userObj;
     activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
@@ -1774,6 +1866,7 @@ td { color: var(--ink); }
   }
 
   async function lockAppNow(reasonText) {
+    hideGuestToast();
     if (idleTimer) clearTimeout(idleTimer);
 
     try {
@@ -3142,6 +3235,7 @@ td { color: var(--ink); }
   window.verifyCodeAndCompleteReg = verifyCodeAndCompleteReg;
   window.handleUserLogin = handleUserLogin;
   window.enterGuestMode = enterGuestMode;
+  window.openRegisterFromGuest = openRegisterFromGuest;
   window.requestPasswordReset = requestPasswordReset;
   window.completePasswordUpdate = completePasswordUpdate;
   window.lockAppNow = lockAppNow;
