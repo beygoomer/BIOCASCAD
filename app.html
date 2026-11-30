@@ -8,7 +8,6 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 
-
 <meta name="description" content="BIOCASCAD, biyoloji, biyoinformatik ve laboratuvar çalışmaları için geliştirilmiş bilimsel analiz platformudur.">
 <meta property="og:title" content="BIOCASCAD | Bilimsel Analiz Platformu">
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
@@ -50,40 +49,46 @@ body {
   color: var(--ink);
   min-height: 100vh;
 }
-/* MİSAFİR KIRMIZI TOAST UYARISI */
-.guest-toast {
+
+/* MİSAFİR KIRMIZI UYARI KUTUSU */
+.guest-red-alert {
+  display: none;
   position: fixed;
-  top: 18px;
+  top: 14px;
   left: 50%;
-  transform: translate(-50%, -18px);
-  z-index: 999999;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  width: min(94vw, 520px);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #991b1b;
+  border: 2px solid #f87171;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.guest-red-alert.visible {
+  display: flex;
+}
+.guest-red-alert-left {
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: min(92vw, 460px);
-  padding: 11px 14px;
-  border-radius: 12px;
-  background: rgba(127, 29, 29, 0.96);
-  border: 1px solid #f87171;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(248, 113, 113, 0.25);
-  color: #fee2e2;
-  font-size: 11.5px;
-  font-weight: 800;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.guest-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  pointer-events: auto;
-}
-.guest-toast-msg {
-  flex: 1;
+  gap: 8px;
   line-height: 1.4;
 }
-.guest-toast-cta {
+.guest-red-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fecaca;
+  box-shadow: 0 0 8px #fca5a5;
   flex-shrink: 0;
+}
+.guest-red-reg-btn {
   padding: 6px 11px;
   border-radius: 8px;
   border: 1px solid #fecaca;
@@ -92,10 +97,30 @@ body {
   font-size: 11px;
   font-weight: 900;
   cursor: pointer;
+  flex-shrink: 0;
 }
-.guest-toast-cta:hover {
+.guest-red-reg-btn:hover {
   background: #dc2626;
 }
+
+/* BUTON ÜSTÜNDE KÜÇÜK KIRMIZI KAYIT ROZETİ */
+.guest-lock-tag {
+  display: none;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #dc2626;
+  border: 1px solid #fca5a5;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  vertical-align: middle;
+}
+body.guest-mode .guest-lock-tag {
+  display: inline-block;
+}
+
 /* SİNEMATİK DNA SİMÜLASYON AÇILIŞI */
 .bio-intro-overlay {
   position: fixed;
@@ -270,27 +295,6 @@ body {
   border-color: var(--primary-bright);
   color: #ffffff;
 }
-.channel-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.channel-btn {
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: rgba(6, 19, 14, 0.78);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.channel-btn.active {
-  background: var(--accent-bg);
-  border-color: var(--primary-bright);
-  color: #a7f3d0;
-}
 .auth-field { margin-bottom: 12px; }
 .auth-input-wrap {
   position: relative;
@@ -331,43 +335,6 @@ body {
   color: #a7f3d0;
   font-size: 11.5px;
   font-weight: 700;
-}
-.otp-inbox-box {
-  display: none;
-  padding: 11px 13px;
-  margin-bottom: 12px;
-  border-radius: 11px;
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--warn-ink);
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-.otp-code-pill {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 3px 10px;
-  border-radius: 7px;
-  background: rgba(6, 19, 14, 0.9);
-  border: 1px solid var(--warn-border);
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 3px;
-}
-.otp-verify-panel {
-  display: none;
-  padding: 13px;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  background: rgba(6, 19, 14, 0.85);
-  border: 1px solid var(--border-strong);
-}
-.otp-input {
-  text-align: center;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 6px;
 }
 .strength-meter {
   height: 5px;
@@ -889,10 +856,13 @@ td { color: var(--ink); }
 </head>
 <body>
 
-<!-- MİSAFİR KIRMIZI TOAST UYARISI -->
-<div class="guest-toast" id="guestToast" role="alert" aria-live="assertive">
-  <span class="guest-toast-msg" id="guestToastMsg">Bu özelliği kullanmak için kayıt olmanız gerekiyor.</span>
-  <button type="button" class="guest-toast-cta" onclick="openRegisterFromGuest()">KAYIT OL</button>
+<!-- MİSAFİR KIRMIZI UYARI KUTUSU -->
+<div class="guest-red-alert" id="guestRedAlert" role="alert">
+  <div class="guest-red-alert-left">
+    <span class="guest-red-dot"></span>
+    <span id="guestRedAlertText">Bu özelliği kullanmak için kayıt olmanız gerekiyor.</span>
+  </div>
+  <button type="button" class="guest-red-reg-btn" onclick="openRegisterFromGuest()">KAYIT OL</button>
 </div>
 
 <!-- DNA SİMÜLASYON AÇILIŞ EKRANI -->
@@ -924,7 +894,7 @@ td { color: var(--ink); }
     <div class="auth-error" id="authError"></div>
     <div class="auth-ok" id="authOk"></div>
 
-    <!-- SADE GİRİŞ FORMU (YALNIZCA E-POSTA + ŞİFRE) -->
+    <!-- SADE GİRİŞ FORMU -->
     <form id="loginFormPanel" onsubmit="handleUserLogin(event)">
       <div class="auth-field">
         <label for="loginIdentifierInput">E-POSTA ADRESİ</label>
@@ -938,12 +908,7 @@ td { color: var(--ink); }
         </div>
       </div>
       <div style="text-align:right;margin:8px 0;">
-        <button
-          type="button"
-          class="link-btn"
-          onclick="openResetPasswordPanel()">
-          Şifremi Unuttum?
-        </button>
+        <button type="button" class="link-btn" onclick="openResetPasswordPanel()">Şifremi Unuttum?</button>
       </div>
       <button type="submit" class="run-btn" id="loginSubmitBtn" style="width:100%;font-size:12px;">GİRİŞ YAP</button>
       <button type="button" class="guest-entry-btn" id="guestContinueBtn" onclick="enterGuestMode()">Misafir Olarak Devam Et</button>
@@ -969,7 +934,7 @@ td { color: var(--ink); }
       </div>
     </div>
 
-    <!-- YENİ ŞİFRE BELİRLEME PANELİ (E-POSTA LİNKİNDEN DÖNÜNCE) -->
+    <!-- YENİ ŞİFRE BELİRLEME PANELİ -->
     <div id="newPasswordPanel" style="display:none">
       <div class="dyn-title" style="margin-bottom:8px;">YENİ ŞİFRE BELİRLE</div>
       <p class="auth-desc" style="margin-bottom:12px;">Hesabınız için en az 6 karakterli yeni şifrenizi girin.</p>
@@ -991,7 +956,7 @@ td { color: var(--ink); }
       </div>
     </div>
 
-    <!-- KAYIT OL FORMU (YALNIZCA E-POSTA İLE KAYIT) -->
+    <!-- KAYIT OL FORMU -->
     <div id="registerFormPanel" style="display:none">
       <div class="auth-field">
         <label for="regFullNameInput">AD SOYAD / KULLANICI ADI</label>
@@ -1110,9 +1075,9 @@ td { color: var(--ink); }
     <div class="dyn-box">
       <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME (.CSV / .TSV / .TXT / .FA / .JSON)</div>
       <div class="btn-group" style="margin:0 0 8px 0;padding:8px">
-        <button type="button" class="run-btn" onclick="triggerWorkFile()">VERİ DOSYASI YÜKLE</button>
-        <button type="button" class="secondary-btn" onclick="analyzeUploadedPool()">YÜKLÜ VERİYİ ANALİZ ET</button>
-        <button type="button" class="secondary-btn" onclick="saveUploadedToRecords()">YÜKLÜ VERİYİ KAYDA AL</button>
+        <button type="button" class="run-btn" onclick="triggerWorkFile()">VERİ DOSYASI YÜKLE<span class="guest-lock-tag">KAYIT</span></button>
+        <button type="button" class="secondary-btn" onclick="analyzeUploadedPool()">YÜKLÜ VERİYİ ANALİZ ET<span class="guest-lock-tag">KAYIT</span></button>
+        <button type="button" class="secondary-btn" onclick="saveUploadedToRecords()">YÜKLÜ VERİYİ KAYDA AL<span class="guest-lock-tag">KAYIT</span></button>
       </div>
       <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" style="display:none" onchange="handleWorkFile(this)">
       <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — CSV, TSV, FASTA veya JSON seçebilirsin.</div>
@@ -1135,7 +1100,7 @@ td { color: var(--ink); }
           <input id="v2Input" type="number" step="any" value="50">
         </div>
         <div style="display:flex;align-items:flex-end">
-          <button type="button" class="secondary-btn" style="width:100%" onclick="calcDilution()">DİLÜSYON HESAPLA</button>
+          <button type="button" class="secondary-btn" style="width:100%" onclick="calcDilution()">DİLÜSYON HESAPLA<span class="guest-lock-tag">KAYIT</span></button>
         </div>
       </div>
       <div id="dilutionResult" class="small-note">Stok (V1) ve çözücü hacmi burada görünür.</div>
@@ -1197,26 +1162,26 @@ td { color: var(--ink); }
 
     <div class="btn-group">
       <div class="btn-section-label">TEMEL İŞLEMLER</div>
-      <button type="button" class="secondary-btn" onclick="analyzeSeq()">DİZİ, ORF &amp; PEPTİT</button>
-      <button type="button" class="secondary-btn" onclick="analyzeCustomData()">VERİ &amp; GRAFİK</button>
-      <button type="button" class="secondary-btn" onclick="showMutant()">MUTANT &amp; AA</button>
-      <button type="button" class="run-btn" onclick="runSim()">SİMÜLASYON</button>
-      <button type="button" class="run-btn" id="saveBtn" onclick="saveRec()">KAYDA EKLE</button>
+      <button type="button" class="secondary-btn" onclick="analyzeSeq()">DİZİ, ORF &amp; PEPTİT<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="analyzeCustomData()">VERİ &amp; GRAFİK<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="showMutant()">MUTANT &amp; AA<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="run-btn" onclick="runSim()">SİMÜLASYON<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="run-btn" id="saveBtn" onclick="saveRec()">KAYDA EKLE<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">İPTAL</button>
       <div class="btn-divider"></div>
       <div class="btn-section-label">EK ANALİZ &amp; AKTARIM ARAÇLARI</div>
-      <button type="button" class="secondary-btn" onclick="scanSixFrames()">6-ÇERÇEVE ORF</button>
-      <button type="button" class="secondary-btn" onclick="findAllORFs()">TÜM ORF'LER</button>
-      <button type="button" class="secondary-btn" onclick="complementSeq()">KOMPLEMENTER &amp; mRNA</button>
-      <button type="button" class="secondary-btn" onclick="fetchGene()">CANLI GEN VERİSİ</button>
-      <button type="button" class="secondary-btn" onclick="copyOutputs()">ÇIKTILARI KOPYALA</button>
+      <button type="button" class="secondary-btn" onclick="scanSixFrames()">6-ÇERÇEVE ORF<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="findAllORFs()">TÜM ORF'LER<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="complementSeq()">KOMPLEMENTER &amp; mRNA<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="fetchGene()">CANLI GEN VERİSİ<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="copyOutputs()">ÇIKTILARI KOPYALA<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="clearWorkspaceFields()">FORMU TEMİZLE</button>
-      <button type="button" class="secondary-btn" onclick="downloadFASTA()">FASTA (.FA)</button>
-      <button type="button" class="secondary-btn" onclick="downloadReport()">RAPOR (.TXT)</button>
-      <button type="button" class="secondary-btn" onclick="downloadCSV()">EXCEL (.CSV)</button>
-      <button type="button" class="secondary-btn" onclick="exportJSON()">YEDEK (.JSON)</button>
-      <button type="button" class="secondary-btn" onclick="triggerImport()">YEDEK YÜKLE</button>
-      <button type="button" class="danger-btn" onclick="clearRecs()">TÜMÜNÜ SİL</button>
+      <button type="button" class="secondary-btn" onclick="downloadFASTA()">FASTA (.FA)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="downloadReport()">RAPOR (.TXT)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="downloadCSV()">EXCEL (.CSV)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="exportJSON()">YEDEK (.JSON)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="triggerImport()">YEDEK YÜKLE<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="danger-btn" onclick="clearRecs()">TÜMÜNÜ SİL<span class="guest-lock-tag">KAYIT</span></button>
     </div>
     <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importJSON(this)">
 
@@ -1240,7 +1205,7 @@ td { color: var(--ink); }
           <label for="cmpB">KAYIT B</label>
           <select id="cmpB"></select>
         </div>
-        <button type="button" class="secondary-btn" onclick="compareRecords()">KARŞILAŞTIR</button>
+        <button type="button" class="secondary-btn" onclick="compareRecords()">KARŞILAŞTIR<span class="guest-lock-tag">KAYIT</span></button>
       </div>
       <div id="compareResult" style="margin-top:8px"></div>
     </div>
@@ -1266,7 +1231,6 @@ td { color: var(--ink); }
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
-  /* KİŞİSEL KAYIT (E-POSTA) VE ŞİFRELİ DEPO YÖNETİMİ */
   var USERS_DB_KEY = "biocascade_v144_users_db";
   var ACTIVE_SESSION_KEY = "biocascade_v144_active_session";
   var AUTOLOCK_MIN_KEY = "biocascade_v144_autolock_min";
@@ -1277,7 +1241,7 @@ td { color: var(--ink); }
   var activeUser = null;
   var activeSessionKey = "";
   var isGuestSession = false;
-  var guestToastTimer = null;
+  var guestAlertTimer = null;
   var failedAttempts = 0;
   var lockoutUntil = 0;
   var lockTimerInterval = null;
@@ -1296,31 +1260,38 @@ td { color: var(--ink); }
     return Boolean(activeUser && !isGuestSession);
   }
 
-  function hideGuestToast() {
-    if (guestToastTimer) {
-      clearTimeout(guestToastTimer);
-      guestToastTimer = null;
+  function setGuestModeBodyClass(enabled) {
+    if (enabled) {
+      document.body.classList.add("guest-mode");
+    } else {
+      document.body.classList.remove("guest-mode");
     }
-    var toast = el("guestToast");
-    if (toast) toast.classList.remove("show");
   }
 
-  function showGuestWarningToast() {
-    var toast = el("guestToast");
-    var msgEl = el("guestToastMsg");
-    if (msgEl) msgEl.textContent = GUEST_RESTRICTION_MSG;
-    if (!toast) return;
-    toast.classList.remove("show");
-    void toast.offsetWidth;
-    toast.classList.add("show");
-    if (guestToastTimer) clearTimeout(guestToastTimer);
-    guestToastTimer = setTimeout(function() {
-      toast.classList.remove("show");
-    }, 3400);
+  function hideGuestRedAlert() {
+    if (guestAlertTimer) {
+      clearTimeout(guestAlertTimer);
+      guestAlertTimer = null;
+    }
+    var box = el("guestRedAlert");
+    if (box) box.classList.remove("visible");
+  }
+
+  function showGuestRedAlert() {
+    var box = el("guestRedAlert");
+    var txt = el("guestRedAlertText");
+    if (txt) txt.textContent = GUEST_RESTRICTION_MSG;
+    if (!box) return;
+    box.classList.add("visible");
+    if (guestAlertTimer) clearTimeout(guestAlertTimer);
+    guestAlertTimer = setTimeout(function() {
+      box.classList.remove("visible");
+    }, 4500);
   }
 
   function openRegisterFromGuest() {
-    hideGuestToast();
+    hideGuestRedAlert();
+    setGuestModeBodyClass(false);
     if (idleTimer) clearTimeout(idleTimer);
     activeUser = null;
     activeSessionKey = "";
@@ -1337,7 +1308,7 @@ td { color: var(--ink); }
     if (hasVerifiedAccountSession()) {
       return true;
     }
-    showGuestWarningToast();
+    showGuestRedAlert();
     var detail = actionLabel ? (GUEST_RESTRICTION_MSG + " (" + actionLabel + ")") : GUEST_RESTRICTION_MSG;
     setFb(GUEST_RESTRICTION_MSG, detail);
     logIt("Misafir kısıtlaması uygulandı: " + (actionLabel || "Kısıtlı işlem"));
@@ -1349,6 +1320,7 @@ td { color: var(--ink); }
     activeUser = null;
     activeSessionKey = "";
     records = [];
+    setGuestModeBodyClass(true);
 
     try {
       sessionStorage.removeItem(ACTIVE_SESSION_KEY);
@@ -1381,11 +1353,6 @@ td { color: var(--ink); }
 
   function saveUsersDB(list) {
     try { localStorage.setItem(USERS_DB_KEY, JSON.stringify(list)); } catch (e) {}
-    updateRegisteredCountUI();
-  }
-
-  function updateRegisteredCountUI() {
-    // Kayıtlı kullanıcı sayısı gizli tutulur; dışarıya bilgi verilmez.
   }
 
   async function sha256Hex(plain) {
@@ -1576,11 +1543,7 @@ td { color: var(--ink); }
 
       if (data && data.user) {
         var users = loadUsersDB();
-
-        users = users.filter(function(u) {
-          return u.id !== data.user.id;
-        });
-
+        users = users.filter(function(u) { return u.id !== data.user.id; });
         users.push({
           id: data.user.id,
           name: name,
@@ -1591,7 +1554,6 @@ td { color: var(--ink); }
           passHash: passHash,
           createdAt: Date.now()
         });
-
         saveUsersDB(users);
       }
 
@@ -1605,21 +1567,14 @@ td { color: var(--ink); }
 
       el("regPasswordInput").value = "";
       el("regPasswordConfirm").value = "";
-
     } catch (err) {
       showAuthMsg("err", "Kayıt sırasında hata oluştu: " + err.message);
     }
   }
 
-  function verifyCodeAndCompleteReg() {
-    showAuthMsg(
-      "err",
-      "Eski doğrulama kodu sistemi kapatıldı. E-posta adresinize gönderilen doğrulama bağlantısını kullanın."
-    );
-  }
-
   function openUserSession(userObj) {
-    hideGuestToast();
+    hideGuestRedAlert();
+    setGuestModeBodyClass(false);
     isGuestSession = false;
     activeUser = userObj;
     activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
@@ -1689,7 +1644,6 @@ td { color: var(--ink); }
 
       if (error) {
         failedAttempts++;
-
         if (failedAttempts >= 5) {
           lockoutUntil = Date.now() + 30000;
           startLockoutCountdown();
@@ -1704,7 +1658,6 @@ td { color: var(--ink); }
       }
 
       var supaUser = data.user;
-
       if (!supaUser) {
         showAuthMsg("err", "Kullanıcı bilgisi alınamadı.");
         return;
@@ -1742,12 +1695,10 @@ td { color: var(--ink); }
       }
 
       saveUsersDB(users);
-
       failedAttempts = 0;
       el("loginPasswordInput").value = "";
       showAuthMsg("", "");
       openUserSession(userObj);
-
     } catch (err) {
       showAuthMsg("err", "Giriş sırasında hata oluştu: " + err.message);
     }
@@ -1775,9 +1726,7 @@ td { color: var(--ink); }
     try {
       var { error } = await supabaseClient.auth.resetPasswordForEmail(
         normEmail,
-        {
-          redirectTo: "https://beygoomer.github.io/BIOCASCAD/"
-        }
+        { redirectTo: "https://beygoomer.github.io/BIOCASCAD/" }
       );
 
       if (error) {
@@ -1827,9 +1776,7 @@ td { color: var(--ink); }
         var newHash = await sha256Hex(pw1);
         var users = loadUsersDB();
         users = users.map(function(u) {
-          if (u.id === data.user.id) {
-            u.passHash = newHash;
-          }
+          if (u.id === data.user.id) u.passHash = newHash;
           return u;
         });
         saveUsersDB(users);
@@ -1866,13 +1813,11 @@ td { color: var(--ink); }
   }
 
   async function lockAppNow(reasonText) {
-    hideGuestToast();
+    hideGuestRedAlert();
+    setGuestModeBodyClass(false);
     if (idleTimer) clearTimeout(idleTimer);
 
-    try {
-      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
-    } catch (e) {}
-
+    try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
     scrubSensitiveFieldsOnLock();
 
     activeUser = null;
@@ -1880,20 +1825,11 @@ td { color: var(--ink); }
     isGuestSession = false;
     records = [];
 
-    if (el("loginPasswordInput")) {
-      el("loginPasswordInput").value = "";
-    }
-
-    if (el("mainAppContainer")) {
-      el("mainAppContainer").style.display = "none";
-    }
-
-    if (el("authOverlay")) {
-      el("authOverlay").style.display = "flex";
-    }
+    if (el("loginPasswordInput")) el("loginPasswordInput").value = "";
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+    if (el("authOverlay")) el("authOverlay").style.display = "flex";
 
     switchAuthTab("login");
-
     showAuthMsg(
       "ok",
       (reasonText || "Oturum kilitlendi") +
@@ -2130,9 +2066,7 @@ td { color: var(--ink); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function() {
         setFb("Çıktılar panoya kopyalandı.", "Tüm analiz kartları kopyalandı.");
-      }, function() {
-        fallbackCopy(text);
-      });
+      }, function() { fallbackCopy(text); });
     } else {
       fallbackCopy(text);
     }
@@ -3014,10 +2948,10 @@ td { color: var(--ink); }
     var cb = el("cancelEditBtn");
     if (!sb || !cb) return;
     if (editingIndex !== null) {
-      sb.textContent = "GÜNCELLE (#" + (editingIndex + 1) + ")";
+      sb.innerHTML = 'GÜNCELLE (#' + (editingIndex + 1) + ')<span class="guest-lock-tag">KAYIT</span>';
       cb.style.display = "inline-block";
     } else {
-      sb.textContent = "KAYDA EKLE";
+      sb.innerHTML = 'KAYDA EKLE<span class="guest-lock-tag">KAYIT</span>';
       cb.style.display = "none";
     }
   }
@@ -3232,7 +3166,6 @@ td { color: var(--ink); }
   window.switchAuthTab = switchAuthTab;
   window.openResetPasswordPanel = openResetPasswordPanel;
   window.requestVerificationCode = requestVerificationCode;
-  window.verifyCodeAndCompleteReg = verifyCodeAndCompleteReg;
   window.handleUserLogin = handleUserLogin;
   window.enterGuestMode = enterGuestMode;
   window.openRegisterFromGuest = openRegisterFromGuest;
@@ -3280,7 +3213,6 @@ td { color: var(--ink); }
     });
   }
 
-  /* SİNEMATİK DNA SARMALI AÇILIŞ SİMÜLASYONU */
   var introAnimId = null;
   var introFinished = false;
 
@@ -3406,18 +3338,13 @@ td { color: var(--ink); }
 
   async function boot() {
     try {
+      setGuestModeBodyClass(false);
       var savedMin = localStorage.getItem(AUTOLOCK_MIN_KEY);
-
       if (savedMin !== null) {
         autoLockMinutes = parseInt(savedMin, 10) || 0;
       }
 
-      updateRegisteredCountUI();
-
-      // Her açılışta eski yerel oturumu temizle
-      try {
-        sessionStorage.removeItem(ACTIVE_SESSION_KEY);
-      } catch (e) {}
+      try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
 
       activeUser = null;
       activeSessionKey = "";
@@ -3434,27 +3361,16 @@ td { color: var(--ink); }
         return;
       }
 
-      // Supabase oturumunu da kapat
       if (supabaseClient && supabaseClient.auth) {
-        try {
-          await supabaseClient.auth.signOut();
-        } catch (signOutErr) {}
+        try { await supabaseClient.auth.signOut(); } catch (signOutErr) {}
       }
 
-      // Her açılışta giriş ekranını göster
-      if (el("mainAppContainer")) {
-        el("mainAppContainer").style.display = "none";
-      }
-
-      if (el("authOverlay")) {
-        el("authOverlay").style.display = "flex";
-      }
+      if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+      if (el("authOverlay")) el("authOverlay").style.display = "flex";
 
       switchAuthTab("login");
-
       refreshStats();
       logIt("Hazır (v14.4).");
-
     } catch (e) {
       logIt("Uyarı: " + e.message);
       showAuthMsg("err", "Oturum kontrolünde hata: " + e.message);
