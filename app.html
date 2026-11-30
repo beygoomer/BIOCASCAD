@@ -3332,53 +3332,50 @@ td { color: var(--ink); }
     introAnimId = requestAnimationFrame(renderFrame);
   })();
 
+  async function restoreSessionFromSupaOrLocal(supaUser) {
+    var usersDb = loadUsersDB();
+    var matched = null;
+    for (var j = 0; j < usersDb.length; j++) {
+      if (usersDb[j].id === supaUser.id) {
+        matched = usersDb[j];
+        break;
+      }
+    }
+    var emailNorm = normalizeIdentifier(supaUser.email || (matched && matched.email) || "");
+    var savedRaw = null;
+    try { savedRaw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
+    var savedSess = null;
+    if (savedRaw) {
+      try { savedSess = JSON.parse(savedRaw); } catch (e2) {}
+    }
+    var resolvedHash = (savedSess && savedSess.id === supaUser.id && savedSess.passHash)
+      ? savedSess.passHash
+      : (matched && matched.passHash ? matched.passHash : await sha256Hex(supaUser.id));
+
+    openUserSession({
+      id: supaUser.id,
+      name: matched ? matched.name :
+        ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (emailNorm ? emailNorm.split("@")[0] : "Kullanıcı")),
+      channel: "email",
+      identifier: emailNorm,
+      email: emailNorm,
+      displayTarget: emailNorm || supaUser.id,
+      passHash: resolvedHash,
+      createdAt: matched ? matched.createdAt : Date.now()
+    });
+  }
+
   if (supabaseClient && supabaseClient.auth) {
     supabaseClient.auth.onAuthStateChange(async function(event, session) {
       if (event === "PASSWORD_RECOVERY") {
         finishBioIntro();
         openNewPasswordPanel();
-      } else if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session && session.user && !isGuestSession) {
+      } else if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session && session.user && !isGuestSession) {
         if (!hasVerifiedAccountSession()) {
-          var supaUser = session.user;
-          var usersDb = loadUsersDB();
-          var matched = null;
-          for (var j = 0; j < usersDb.length; j++) {
-            if (usersDb[j].id === supaUser.id) {
-              matched = usersDb[j];
-              break;
-            }
-          }
-          var emailNorm = normalizeIdentifier(supaUser.email || (matched && matched.email) || "");
-          var fallbackHash = matched && matched.passHash ? matched.passHash : await sha256Hex(supaUser.id);
-          openUserSession({
-            id: supaUser.id,
-            name: matched ? matched.name :
-              ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (emailNorm ? emailNorm.split("@")[0] : "Kullanıcı")),
-            channel: "email",
-            identifier: emailNorm,
-            email: emailNorm,
-            displayTarget: emailNorm || supaUser.id,
-            passHash: fallbackHash,
-            createdAt: matched ? matched.createdAt : Date.now()
-          });
+          await restoreSessionFromSupaOrLocal(session.user);
         }
-      } else if (event === "SIGNED_OUT" && !manualLogoutInProgress) {
-        var savedRaw = null;
-        try { savedRaw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
-        if (savedRaw && !isGuestSession) {
-          try {
-            var savedObj = JSON.parse(savedRaw);
-            var list = loadUsersDB();
-            for (var k = 0; k < list.length; k++) {
-              if (list[k].id === savedObj.id) {
-                var restored = Object.assign({}, list[k]);
-                if (savedObj.passHash) restored.passHash = savedObj.passHash;
-                openUserSession(restored);
-                return;
-              }
-            }
-          } catch (errRestore) {}
-        }
+      } else if (event === "SIGNED_OUT" && manualLogoutInProgress) {
+        try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
       }
     });
   }
@@ -3417,28 +3414,7 @@ td { color: var(--ink); }
         try {
           var { data: sessData } = await supabaseClient.auth.getSession();
           if (sessData && sessData.session && sessData.session.user) {
-            var supaUser = sessData.session.user;
-            var usersDb = loadUsersDB();
-            var matched = null;
-            for (var j = 0; j < usersDb.length; j++) {
-              if (usersDb[j].id === supaUser.id) {
-                matched = usersDb[j];
-                break;
-              }
-            }
-            var emailNorm = normalizeIdentifier(supaUser.email || (matched && matched.email) || "");
-            var fallbackHash = matched && matched.passHash ? matched.passHash : await sha256Hex(supaUser.id);
-            openUserSession({
-              id: supaUser.id,
-              name: matched ? matched.name :
-                ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (emailNorm ? emailNorm.split("@")[0] : "Kullanıcı")),
-              channel: "email",
-              identifier: emailNorm,
-              email: emailNorm,
-              displayTarget: emailNorm || supaUser.id,
-              passHash: fallbackHash,
-              createdAt: matched ? matched.createdAt : Date.now()
-            });
+            await restoreSessionFromSupaOrLocal(sessData.session.user);
             return;
           }
         } catch (sessErr) {}
