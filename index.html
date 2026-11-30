@@ -843,7 +843,7 @@ td { color: var(--ink); }
     <h1 class="auth-title">BIOCASCAD v14.4</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın veya e-posta doğrulama bağlantısı ile hesap oluşturun.</p>
 
-    <div class="auth-tabs">
+    <div class="auth-tabs" id="authTabsBar">
       <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">GİRİŞ YAP</button>
       <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">KAYIT OL</button>
     </div>
@@ -868,7 +868,7 @@ td { color: var(--ink); }
         <button
           type="button"
           class="link-btn"
-          onclick="requestPasswordReset()">
+          onclick="openResetPasswordPanel()">
           Şifremi Unuttum?
         </button>
       </div>
@@ -879,6 +879,43 @@ td { color: var(--ink); }
         <button type="button" class="link-btn" onclick="switchAuthTab('register')">Hesabın yok mu? Kayıt Ol</button>
       </div>
     </form>
+
+    <!-- ŞİFREMİ UNUTTUM YÖNLENDİRME PANELİ -->
+    <div id="resetPasswordPanel" style="display:none">
+      <div class="dyn-title" style="margin-bottom:8px;">ŞİFRE SIFIRLAMA BAĞLANTISI GÖNDER</div>
+      <p class="auth-desc" style="margin-bottom:12px;">Kayıtlı e-posta adresinizi yazın; şifrenizi yenilemeniz için doğrulama bağlantısı gönderelim.</p>
+      <div class="auth-field">
+        <label for="resetEmailInput">KAYITLI E-POSTA ADRESİ</label>
+        <input id="resetEmailInput" type="email" placeholder="Örn: kullanici@ornek.com" autocomplete="email">
+      </div>
+      <button type="button" class="run-btn" id="sendResetBtn" style="width:100%;font-size:12px;" onclick="requestPasswordReset()">SIFIRLAMA BAĞLANTISI GÖNDER</button>
+      <div class="auth-links">
+        <span class="small-note">E-posta kutunuzu ve spam klasörünü kontrol edin.</span>
+        <button type="button" class="link-btn" onclick="switchAuthTab('login')">← Giriş ekranına dön</button>
+      </div>
+    </div>
+
+    <!-- YENİ ŞİFRE BELİRLEME PANELİ (E-POSTA LİNKİNDEN DÖNÜNCE) -->
+    <div id="newPasswordPanel" style="display:none">
+      <div class="dyn-title" style="margin-bottom:8px;">YENİ ŞİFRE BELİRLE</div>
+      <p class="auth-desc" style="margin-bottom:12px;">Hesabınız için en az 6 karakterli yeni şifrenizi girin.</p>
+      <div class="auth-field">
+        <label for="newRecoveryPassInput">YENİ ŞİFRE (MİN. 6 KARAKTER)</label>
+        <div class="auth-input-wrap">
+          <input id="newRecoveryPassInput" type="password" placeholder="Yeni şifreniz...">
+          <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('newRecoveryPassInput', this)">GÖSTER</button>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label for="newRecoveryPassConfirm">YENİ ŞİFRE (TEKRAR)</label>
+        <input id="newRecoveryPassConfirm" type="password" placeholder="Yeni şifreyi tekrar girin...">
+      </div>
+      <button type="button" class="run-btn" id="saveNewPassBtn" style="width:100%;font-size:12px;" onclick="completePasswordUpdate()">YENİ ŞİFREYİ KAYDET</button>
+      <div class="auth-links">
+        <span class="small-note">Kayıt sonrası giriş yapabilirsiniz.</span>
+        <button type="button" class="link-btn" onclick="switchAuthTab('login')">← Giriş ekranına dön</button>
+      </div>
+    </div>
 
     <!-- KAYIT OL FORMU (YALNIZCA E-POSTA İLE KAYIT) -->
     <div id="registerFormPanel" style="display:none">
@@ -1161,9 +1198,6 @@ td { color: var(--ink); }
   var VAULT_PREFIX = "biocascade_v144_vault_";
   var DEFAULT_SALT = "BIOCASCADE_PERSONAL_SALT_v144::";
 
-  var pendingRegistration = null;
-  var otpCountdownTimer = null;
-
   var activeUser = null;
   var activeSessionKey = "";
   var failedAttempts = 0;
@@ -1198,21 +1232,6 @@ td { color: var(--ink); }
 
   function updateRegisteredCountUI() {
     // Kayıtlı kullanıcı sayısı gizli tutulur; dışarıya bilgi verilmez.
-  }
-
-  function findDuplicateUser(emailRaw) {
-    var users = loadUsersDB();
-    var normEmail = emailRaw ? normalizeIdentifier(emailRaw) : "";
-
-    for (var i = 0; i < users.length; i++) {
-      var u = users[i];
-      var uNormEmail = u.email ? normalizeIdentifier(u.email) : (u.channel === "email" ? normalizeIdentifier(u.identifier) : "");
-
-      if (normEmail && ((uNormEmail && uNormEmail === normEmail) || u.identifier === normEmail)) {
-        return { matched: true, field: "e-posta adresi" };
-      }
-    }
-    return { matched: false, field: "" };
   }
 
   async function sha256Hex(plain) {
@@ -1278,20 +1297,49 @@ td { color: var(--ink); }
     }
   }
 
+  function hideAllAuthPanels() {
+    if (el("loginFormPanel")) el("loginFormPanel").style.display = "none";
+    if (el("registerFormPanel")) el("registerFormPanel").style.display = "none";
+    if (el("resetPasswordPanel")) el("resetPasswordPanel").style.display = "none";
+    if (el("newPasswordPanel")) el("newPasswordPanel").style.display = "none";
+  }
+
   function switchAuthTab(tab) {
     showAuthMsg("", "");
-    if (el("otpInboxBox")) el("otpInboxBox").style.display = "none";
+    hideAllAuthPanels();
+    if (el("authTabsBar")) el("authTabsBar").style.display = "grid";
+
     if (tab === "login") {
       el("tabLoginBtn").classList.add("active");
       el("tabRegisterBtn").classList.remove("active");
       el("loginFormPanel").style.display = "block";
-      el("registerFormPanel").style.display = "none";
     } else {
       el("tabRegisterBtn").classList.add("active");
       el("tabLoginBtn").classList.remove("active");
-      el("loginFormPanel").style.display = "none";
       el("registerFormPanel").style.display = "block";
     }
+  }
+
+  function openResetPasswordPanel() {
+    showAuthMsg("", "");
+    hideAllAuthPanels();
+    if (el("authTabsBar")) el("authTabsBar").style.display = "none";
+    if (el("resetPasswordPanel")) el("resetPasswordPanel").style.display = "block";
+
+    var typedEmail = (el("loginIdentifierInput") && el("loginIdentifierInput").value || "").trim();
+    if (typedEmail && el("resetEmailInput")) {
+      el("resetEmailInput").value = typedEmail;
+    }
+    if (el("resetEmailInput")) el("resetEmailInput").focus();
+  }
+
+  function openNewPasswordPanel() {
+    showAuthMsg("ok", "E-posta doğrulandı. Şimdi yeni şifrenizi belirleyin.");
+    hideAllAuthPanels();
+    if (el("authTabsBar")) el("authTabsBar").style.display = "none";
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+    if (el("authOverlay")) el("authOverlay").style.display = "flex";
+    if (el("newPasswordPanel")) el("newPasswordPanel").style.display = "block";
   }
 
   function evalPassStrength(pw) {
@@ -1393,9 +1441,6 @@ td { color: var(--ink); }
         saveUsersDB(users);
       }
 
-      if (el("otpVerifyPanel")) {
-        el("otpVerifyPanel").style.display = "none";
-      }
       if (el("emailConfirmationNotice")) {
         el("emailConfirmationNotice").style.display = "block";
       }
@@ -1553,12 +1598,13 @@ td { color: var(--ink); }
   }
 
   async function requestPasswordReset() {
-    var email = (el("loginIdentifierInput") ? el("loginIdentifierInput").value : "").trim();
+    var emailInput = el("resetEmailInput") || el("loginIdentifierInput");
+    var email = (emailInput ? emailInput.value : "").trim();
     var normEmail = normalizeIdentifier(email);
 
     if (!normEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail)) {
-      showAuthMsg("err", "Lütfen kayıtlı e-posta adresinizi girin.");
-      if (el("loginIdentifierInput")) el("loginIdentifierInput").focus();
+      showAuthMsg("err", "Lütfen geçerli bir kayıtlı e-posta adresi girin.");
+      if (emailInput) emailInput.focus();
       return;
     }
 
@@ -1566,6 +1612,9 @@ td { color: var(--ink); }
       showAuthMsg("err", "Sunucu bağlantı servisi şu an kullanılamıyor.");
       return;
     }
+
+    var btn = el("sendResetBtn");
+    if (btn) btn.disabled = true;
 
     try {
       var { error } = await supabaseClient.auth.resetPasswordForEmail(
@@ -1582,10 +1631,64 @@ td { color: var(--ink); }
 
       showAuthMsg(
         "ok",
-        "Şifre yenileme bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin."
+        "Şifre yenileme bağlantısı " + normEmail + " adresine gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin."
       );
     } catch (err) {
       showAuthMsg("err", "İşlem başarısız: " + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function completePasswordUpdate() {
+    var pw1 = el("newRecoveryPassInput") ? el("newRecoveryPassInput").value : "";
+    var pw2 = el("newRecoveryPassConfirm") ? el("newRecoveryPassConfirm").value : "";
+
+    if (pw1.length < 6) {
+      showAuthMsg("err", "Yeni şifre en az 6 karakter olmalıdır.");
+      return;
+    }
+    if (pw1 !== pw2) {
+      showAuthMsg("err", "Girdiğiniz yeni şifreler eşleşmiyor.");
+      return;
+    }
+    if (!supabaseClient || !supabaseClient.auth) {
+      showAuthMsg("err", "Sunucu bağlantı servisi şu an kullanılamıyor.");
+      return;
+    }
+
+    var btn = el("saveNewPassBtn");
+    if (btn) btn.disabled = true;
+
+    try {
+      var { data, error } = await supabaseClient.auth.updateUser({ password: pw1 });
+      if (error) {
+        showAuthMsg("err", error.message);
+        return;
+      }
+
+      if (data && data.user) {
+        var newHash = await sha256Hex(pw1);
+        var users = loadUsersDB();
+        users = users.map(function(u) {
+          if (u.id === data.user.id) {
+            u.passHash = newHash;
+          }
+          return u;
+        });
+        saveUsersDB(users);
+      }
+
+      if (el("newRecoveryPassInput")) el("newRecoveryPassInput").value = "";
+      if (el("newRecoveryPassConfirm")) el("newRecoveryPassConfirm").value = "";
+      try { await supabaseClient.auth.signOut(); } catch (e) {}
+
+      switchAuthTab("login");
+      showAuthMsg("ok", "Şifreniz başarıyla güncellendi. Yeni şifrenizle giriş yapabilirsiniz.");
+    } catch (err) {
+      showAuthMsg("err", "Şifre güncellenemedi: " + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -2932,10 +3035,12 @@ td { color: var(--ink); }
   }
 
   window.switchAuthTab = switchAuthTab;
+  window.openResetPasswordPanel = openResetPasswordPanel;
   window.requestVerificationCode = requestVerificationCode;
   window.verifyCodeAndCompleteReg = verifyCodeAndCompleteReg;
   window.handleUserLogin = handleUserLogin;
   window.requestPasswordReset = requestPasswordReset;
+  window.completePasswordUpdate = completePasswordUpdate;
   window.lockAppNow = lockAppNow;
   window.togglePassVisibility = togglePassVisibility;
   window.evalPassStrength = evalPassStrength;
@@ -3093,6 +3198,15 @@ td { color: var(--ink); }
     introAnimId = requestAnimationFrame(renderFrame);
   })();
 
+  if (supabaseClient && supabaseClient.auth) {
+    supabaseClient.auth.onAuthStateChange(function(event) {
+      if (event === "PASSWORD_RECOVERY") {
+        finishBioIntro();
+        openNewPasswordPanel();
+      }
+    });
+  }
+
   async function boot() {
     try {
       var savedMin = localStorage.getItem(AUTOLOCK_MIN_KEY);
@@ -3111,6 +3225,16 @@ td { color: var(--ink); }
       activeUser = null;
       activeSessionKey = "";
       records = [];
+
+      var isRecoveryHash = (window.location.hash || "").indexOf("type=recovery") !== -1 ||
+                           (window.location.search || "").indexOf("type=recovery") !== -1;
+
+      if (isRecoveryHash) {
+        openNewPasswordPanel();
+        refreshStats();
+        logIt("Şifre yenileme modu aktif.");
+        return;
+      }
 
       // Supabase oturumunu da kapat
       if (supabaseClient && supabaseClient.auth) {
