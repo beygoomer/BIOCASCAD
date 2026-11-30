@@ -1,12 +1,12 @@
 /* BIOCASCAD service worker */
-const CACHE = "biocascad-v14.4-ikon1";
+const CACHE = "biocascad-v14.4-icon1";
 const BASE = "/BIOCASCAD/";
 const CORE = [
   BASE,
   BASE + "index.html",
   BASE + "manifest.json",
-  BASE + "ikon-192.png",
-  BASE + "ikon-512.png",
+  BASE + "icon-192.png",
+  BASE + "icon-512.png",
   BASE + "apple-touch-icon.png"
 ];
 
