@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v14.6 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
+<title>BIOCASCAD v14.7 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1043,7 +1043,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v14.6</h1>
+    <h1 class="auth-title">BIOCASCAD v14.7</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1166,7 +1166,7 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v14.6</span>
+        <span class="brand-tag">LAB SUITE v14.7</span>
       </div>
       <div class="header-sub">Dosya Tabanlı Analiz Motoru, Renkli Dizi / ORF / Peptit, Dilüsyon &amp; Kişisel Lab Konsolu</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
@@ -1191,7 +1191,7 @@ td { color: var(--ink); }
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, dosya tabanlı analiz motoru ve şifreli kayıt kasası hazır (v14.6).</div>
+    <div>[OK] Kişisel hesap, dosya tabanlı analiz motoru ve şifreli kayıt kasası hazır (v14.7).</div>
   </div>
 
   <div class="grid" id="moduleGrid">
@@ -1385,12 +1385,17 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v14.6</span>
+    <span>BIOCASCAD v14.7</span>
   </div>
 </div>
 
 <script>
 (function() {
+  /* SÜRÜM GÜNCELLENDİĞİNDE BU NUMARAYI ARTIRIN — ESKİ OTURUMLARI OTOMATİK KAPATIP GİRİŞ EKRANINA DÖNDÜRÜR */
+  var APP_BUILD_VERSION = "14.7.0";
+  var BUILD_VERSION_KEY = "biocascade_app_build_version";
+  var TAB_SESSION_KEY = "biocascade_v147_tab_session";
+
   var SUPABASE_URL = "https://vczgbtstinmgfpmdrwzl.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_cZ2Y8xmgwWgi927B72zFpA_sXM3pNnY";
 
@@ -1423,6 +1428,26 @@ td { color: var(--ink); }
   var boxToggleState = {};
 
   function el(id) { return document.getElementById(id); }
+
+  function saveTabSessionState(payload) {
+    try {
+      sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function loadTabSessionState() {
+    try {
+      var raw = sessionStorage.getItem(TAB_SESSION_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function clearTabSessionState() {
+    try {
+      sessionStorage.removeItem(TAB_SESSION_KEY);
+    } catch (e) {}
+  }
 
   function markResultBox(id) {
     var box = el(id);
@@ -1503,6 +1528,7 @@ td { color: var(--ink); }
   function openRegisterFromGuest() {
     hideGuestRedAlert();
     setGuestModeBodyClass(false);
+    clearTabSessionState();
     try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
     activeUser = null;
     activeSessionKey = "";
@@ -1532,6 +1558,12 @@ td { color: var(--ink); }
     activeSessionKey = "";
     records = [];
     setGuestModeBodyClass(true);
+
+    saveTabSessionState({
+      mode: "guest",
+      buildVersion: APP_BUILD_VERSION,
+      openedAt: Date.now()
+    });
 
     try {
       localStorage.removeItem(ACTIVE_SESSION_KEY);
@@ -1788,8 +1820,17 @@ td { color: var(--ink); }
     isGuestSession = false;
     activeUser = userObj;
     activeSessionKey = "VAULT_" + userObj.id + "::" + userObj.passHash.slice(0, 24);
+
+    saveTabSessionState({
+      mode: "user",
+      user: userObj,
+      buildVersion: APP_BUILD_VERSION,
+      openedAt: Date.now()
+    });
+
     try {
       localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({ id: userObj.id, passHash: userObj.passHash }));
+      localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION);
     } catch (e) {}
 
     if (el("authOverlay")) el("authOverlay").style.display = "none";
@@ -1994,6 +2035,7 @@ td { color: var(--ink); }
       if (el("newRecoveryPassInput")) el("newRecoveryPassInput").value = "";
       if (el("newRecoveryPassConfirm")) el("newRecoveryPassConfirm").value = "";
       manualLogoutInProgress = true;
+      clearTabSessionState();
       try { await supabaseClient.auth.signOut(); } catch (e) {}
       try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
       manualLogoutInProgress = false;
@@ -2021,6 +2063,7 @@ td { color: var(--ink); }
     manualLogoutInProgress = true;
     hideGuestRedAlert();
     setGuestModeBodyClass(false);
+    clearTabSessionState();
 
     try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
     if (supabaseClient && supabaseClient.auth) {
@@ -4038,7 +4081,7 @@ td { color: var(--ink); }
     }
 
     var owner = activeUser ? activeUser.name : "Kullanici";
-    var lines = ["BIOCASCAD v14.6 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
+    var lines = ["BIOCASCAD v14.7 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       lines.push("#" + (i+1) + " | " + r.time + " | " + r.mode + (r.tag ? " [" + r.tag + "]" : "") + " | " + r.variant);
@@ -4317,16 +4360,14 @@ td { color: var(--ink); }
     });
   }
 
+  /* ARKA PLANA ATILDIĞINDA ÇIKIŞ YAPMA — YALNIZCA ŞİFRE KURTARMA VEYA MANUEL ÇIKIŞTA HAREKET ET */
   if (supabaseClient && supabaseClient.auth) {
     supabaseClient.auth.onAuthStateChange(async function(event, session) {
       if (event === "PASSWORD_RECOVERY") {
         finishBioIntro();
         openNewPasswordPanel();
-      } else if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session && session.user && !isGuestSession) {
-        if (!hasVerifiedAccountSession()) {
-          await restoreSessionFromSupaOrLocal(session.user);
-        }
       } else if (event === "SIGNED_OUT" && manualLogoutInProgress) {
+        clearTabSessionState();
         try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
       }
     });
@@ -4336,6 +4377,25 @@ td { color: var(--ink); }
     try {
       setGuestModeBodyClass(false);
 
+      /* 1) SÜRÜM GÜNCELLEMESİ KONTROLÜ: YENİ SÜRÜMDE ESKİ OTURUMLARI KAPAT VE GİRİŞ EKRANINI AÇ */
+      var storedBuild = null;
+      try { storedBuild = localStorage.getItem(BUILD_VERSION_KEY); } catch (e) {}
+      var isBuildUpdated = (storedBuild !== null && storedBuild !== APP_BUILD_VERSION);
+
+      if (isBuildUpdated) {
+        clearTabSessionState();
+        try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+        try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
+        if (supabaseClient && supabaseClient.auth) {
+          manualLogoutInProgress = true;
+          try { await supabaseClient.auth.signOut(); } catch (e) {}
+          manualLogoutInProgress = false;
+        }
+      } else {
+        try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
+      }
+
+      /* 2) ŞİFRE YENİLEME BAĞLANTISI KONTROLÜ */
       var isRecoveryHash = (window.location.hash || "").indexOf("type=recovery") !== -1 ||
                            (window.location.search || "").indexOf("type=recovery") !== -1;
 
@@ -4346,32 +4406,24 @@ td { color: var(--ink); }
         return;
       }
 
-      var savedSessionRaw = null;
-      try { savedSessionRaw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
+      /* 3) AKTİF SEKME OTURUMU KONTROLÜ:
+         - Kullanıcı başka uygulamaya geçip geri dönerse (arka planda açık kalırsa) tabSession korunur ve açık kalır.
+         - Bağlantıya ilk kez tıklandığında tabSession boştur -> kullanıcı her zaman kendi giriş sayfasıyla karşılaşır.
+         - Güncelleme yapıldığında (isBuildUpdated) tabSession temizlendiği için tekrar giriş ekranı açılır. */
+      var tabSess = !isBuildUpdated ? loadTabSessionState() : null;
 
-      if (savedSessionRaw) {
-        var savedSess = JSON.parse(savedSessionRaw);
-        var users = loadUsersDB();
-        for (var i = 0; i < users.length; i++) {
-          if (users[i].id === savedSess.id) {
-            var restoredUser = Object.assign({}, users[i]);
-            if (savedSess.passHash) restoredUser.passHash = savedSess.passHash;
-            openUserSession(restoredUser);
-            return;
-          }
+      if (tabSess && tabSess.buildVersion === APP_BUILD_VERSION) {
+        if (tabSess.mode === "user" && tabSess.user && tabSess.user.id) {
+          openUserSession(tabSess.user);
+          return;
+        }
+        if (tabSess.mode === "guest") {
+          enterGuestMode();
+          return;
         }
       }
 
-      if (supabaseClient && supabaseClient.auth) {
-        try {
-          var { data: sessData } = await supabaseClient.auth.getSession();
-          if (sessData && sessData.session && sessData.session.user) {
-            await restoreSessionFromSupaOrLocal(sessData.session.user);
-            return;
-          }
-        } catch (sessErr) {}
-      }
-
+      /* 4) BAĞLANTI İLK AÇILDIĞINDA HER ZAMAN GİRİŞ SAYFASINI GÖSTER */
       activeUser = null;
       activeSessionKey = "";
       isGuestSession = false;
@@ -4381,8 +4433,11 @@ td { color: var(--ink); }
       if (el("authOverlay")) el("authOverlay").style.display = "flex";
 
       switchAuthTab("login");
+      if (isBuildUpdated) {
+        showAuthMsg("ok", "Uygulama v" + APP_BUILD_VERSION + " sürümüne güncellendi. Güvenlik için lütfen tekrar giriş yapın.");
+      }
       refreshStats();
-      logIt("Hazır (v14.6).");
+      logIt("Hazır (v" + APP_BUILD_VERSION + ").");
     } catch (e) {
       logIt("Uyarı: " + e.message);
       showAuthMsg("err", "Oturum kontrolünde hata: " + e.message);
