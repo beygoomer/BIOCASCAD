@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v14.7 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
+<title>BIOCASCAD v14.8 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -115,6 +115,80 @@ body {
   vertical-align: middle;
 }
 body.guest-mode .guest-lock-tag { display: inline-block; }
+
+/* UYGULAMA İÇİ KULLANIM KILAVUZU MODAL */
+.guide-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(3, 12, 8, 0.88);
+  backdrop-filter: blur(10px);
+  padding: 18px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+.guide-modal-overlay.open { display: flex; }
+.guide-modal-card {
+  width: 100%;
+  max-width: 720px;
+  margin: auto;
+  padding: 22px 20px;
+  background: rgba(12, 33, 25, 0.98);
+  border: 1.5px solid var(--primary-bright);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.guide-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.guide-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #6ee7b7;
+  letter-spacing: 0.6px;
+}
+.guide-sec {
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: rgba(7, 21, 15, 0.85);
+  border: 1px solid var(--border);
+}
+.guide-sec h4 {
+  margin: 0 0 5px;
+  font-size: 12.5px;
+  color: #34d399;
+}
+.guide-sec ul {
+  margin: 4px 0 0 18px;
+  padding: 0;
+}
+.guide-sec li { margin-bottom: 4px; color: #e2f5ec; }
+
+/* YEREL KASA CİHAZ BİLGİ BANDI */
+.vault-sync-note {
+  margin-top: 8px;
+  margin-bottom: 10px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+  font-size: 11px;
+  line-height: 1.45;
+}
 
 /* SİNEMATİK DNA SİMÜLASYON AÇILIŞI */
 .bio-intro-overlay {
@@ -460,6 +534,30 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   font-weight: 800;
   letter-spacing: 0.6px;
   color: #a7f3d0;
+}
+.header-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.guide-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(16, 185, 129, 0.16);
+  color: #a7f3d0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.guide-open-btn:hover {
+  background: rgba(16, 185, 129, 0.28);
+  color: #ffffff;
 }
 .logout-btn {
   display: inline-flex;
@@ -1025,6 +1123,51 @@ td { color: var(--ink); }
   <button type="button" class="guest-red-reg-btn" onclick="openRegisterFromGuest()">KAYIT OL</button>
 </div>
 
+<!-- UYGULAMA İÇİ KULLANIM KILAVUZU PENCERESİ -->
+<div class="guide-modal-overlay" id="guideModalOverlay" onclick="if(event.target===this) closeGuideModal()">
+  <div class="guide-modal-card">
+    <div class="guide-modal-head">
+      <h3 class="guide-modal-title">📘 BIOCASCAD v14.8 — HIZLI KULLANIM KILAVUZU</h3>
+      <button type="button" class="secondary-btn del-btn" onclick="closeGuideModal()">✕ KAPAT</button>
+    </div>
+
+    <div class="guide-sec">
+      <h4>1. Oturum &amp; Arka Plan Çalışma Kuralı</h4>
+      <ul>
+        <li><b>Yeni Bağlantı Açılışı:</b> Bağlantı ilk açıldığında her kullanıcı kendi giriş sayfasını görür ve kendi e-posta/şifresiyle oturum açar.</li>
+        <li><b>Arka Planda Kesintisiz Çalışma:</b> Başka uygulamaya veya sekmeye geçip geri döndüğünüzde oturumunuz kapanmaz, kaldığınız yerden devam edersiniz.</li>
+        <li><b>Güncelleme Sonrası Sıfırlama:</b> Yeni sürüm yayınlandığında güvenlik için mevcut oturum kapatılır ve tekrar giriş ekranı açılır.</li>
+      </ul>
+    </div>
+
+    <div class="guide-sec">
+      <h4>2. Çalışma Modülü &amp; Dosya Tabanlı Analiz Motoru</h4>
+      <ul>
+        <li>Üstteki 6 çalışma modülünden (<i>İnsan/Memeli, Bitki/Eksplant, Mantar/Mikrop, Virüs/Vektör, Mutasyon &amp; Zincir, Lab Protokol Kalkanı</i>) birini seçin veya <b>Hızlı Örnekler</b> butonlarıyla tek tıkla örnek senaryo yükleyin.</li>
+        <li><b>VERİ DOSYASI YÜKLE</b> ile tek seferde bir veya birden fazla <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, <code>.fa</code>, <code>.json</code> dosyası yükleyin.</li>
+        <li><b>Dosya İçi Filtre &amp; Satır Seçimi:</b> Dosya butonuna basarak satır tablosunu açın; arama yapın, ortalamaya göre sıralayın, sapma adaylarını (<code>|z| ≥ 1.5</code>) filtreleyin veya <b>SEÇ / ÇALIŞ</b> ile aktif satır belirleyin.</li>
+      </ul>
+    </div>
+
+    <div class="guide-sec">
+      <h4>3. Analiz Butonları &amp; Aç/Kapat (Toggle) Özelliği</h4>
+      <ul>
+        <li>Manuel dizi veya sayısal ölçüm kutusu boş bırakılırsa tüm analiz butonları otomatik olarak <b>aktif dosyadan</b> veri okur.</li>
+        <li><b>Toggle Davranışı:</b> Aynı parametrelerle aynı analiz butonuna ikinci kez bastığınızda ilgili sonuç kutusu gizlenir; tekrar bastığınızda yeniden açılır.</li>
+        <li><b>Canlı Gen Verisi:</b> Seçili türde Ensembl kaydı yoksa diğer türleri de otomatik tarar; hiç kayıt bulunamazsa 404 hatası yerine yerel dosya özetini gösterir.</li>
+      </ul>
+    </div>
+
+    <div class="guide-sec">
+      <h4>4. Kişisel Şifreli Kasa &amp; Yedekleme</h4>
+      <ul>
+        <li><b>KAYDA EKLE</b> ile sakladığınız veriler yalnızca kendi hesabınıza özel şifreli olarak tarayıcı kasasında tutulur.</li>
+        <li>Farklı bir telefon veya bilgisayara geçerken kayıtlarınızı taşımak için <b>YEDEK (.JSON)</b> ile indirin ve yeni cihazda <b>YEDEK YÜKLE</b> ile geri yükleyin.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 <!-- DNA SİMÜLASYON AÇILIŞ EKRANI -->
 <div class="bio-intro-overlay" id="bioIntroOverlay">
   <button type="button" class="skip-intro-btn" onclick="finishBioIntro()">ATLA ⏭</button>
@@ -1043,7 +1186,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v14.7</h1>
+    <h1 class="auth-title">BIOCASCAD v14.8</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1166,7 +1309,7 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v14.7</span>
+        <span class="brand-tag">LAB SUITE v14.8</span>
       </div>
       <div class="header-sub">Dosya Tabanlı Analiz Motoru, Renkli Dizi / ORF / Peptit, Dilüsyon &amp; Kişisel Lab Konsolu</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
@@ -1174,7 +1317,10 @@ td { color: var(--ink); }
     <div class="telemetry-panel">
       <div class="telemetry-top">
         <div class="telemetry-head" id="activeUserLabel">KULLANICI: -</div>
-        <button type="button" class="logout-btn" onclick="lockAppNow('Çıkış yapıldı')">⏻ Çıkış Yap</button>
+        <div class="header-btn-group">
+          <button type="button" class="guide-open-btn" onclick="openGuideModal()">? Kılavuz</button>
+          <button type="button" class="logout-btn" onclick="lockAppNow('Çıkış yapıldı')">⏻ Çıkış Yap</button>
+        </div>
       </div>
       <div class="header-stats">
         <div class="mini-stat"><strong id="statRuns">0</strong><span>İŞLEM</span></div>
@@ -1191,7 +1337,7 @@ td { color: var(--ink); }
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, dosya tabanlı analiz motoru ve şifreli kayıt kasası hazır (v14.7).</div>
+    <div>[OK] Kişisel hesap, canlı sürüm koruması ve şifreli kayıt kasası hazır (v14.8).</div>
   </div>
 
   <div class="grid" id="moduleGrid">
@@ -1361,6 +1507,9 @@ td { color: var(--ink); }
     <div class="card" id="recordsBox">
       <label for="filterInput">KAYITLARDA ARA</label>
       <input id="filterInput" type="text" oninput="drawRecs()" placeholder="Ara...">
+      <div class="vault-sync-note">
+        🔒 <b>Yerel Şifreli Kasa Bilgisi:</b> Kayıtlarınız yalnızca bu cihazın tarayıcısında hesabınıza özel şifreli saklanır. Farklı bir telefon veya bilgisayara geçerken kayıtlarınızı taşımak için <b>YEDEK (.JSON)</b> ile indirin.
+      </div>
       <div id="recordsList" style="margin-top:10px">Henüz kayıt yok — analizden sonra KAYDA EKLE ile saklayabilirsin.</div>
 
       <div class="cmp-bar">
@@ -1385,16 +1534,16 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v14.7</span>
+    <span>BIOCASCAD v14.8</span>
   </div>
 </div>
 
 <script>
 (function() {
   /* SÜRÜM GÜNCELLENDİĞİNDE BU NUMARAYI ARTIRIN — ESKİ OTURUMLARI OTOMATİK KAPATIP GİRİŞ EKRANINA DÖNDÜRÜR */
-  var APP_BUILD_VERSION = "14.7.0";
+  var APP_BUILD_VERSION = "14.8.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
-  var TAB_SESSION_KEY = "biocascade_v147_tab_session";
+  var TAB_SESSION_KEY = "biocascade_v148_tab_session";
 
   var SUPABASE_URL = "https://vczgbtstinmgfpmdrwzl.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_cZ2Y8xmgwWgi927B72zFpA_sXM3pNnY";
@@ -1423,11 +1572,23 @@ td { color: var(--ink); }
   var failedAttempts = 0;
   var lockoutUntil = 0;
   var lockTimerInterval = null;
+  var lastVersionCheckAt = 0;
+  var versionCheckInFlight = false;
 
   /* BUTON TEKRAR BASMA (TOGGLE) DURUMU */
   var boxToggleState = {};
 
   function el(id) { return document.getElementById(id); }
+
+  function openGuideModal() {
+    var m = el("guideModalOverlay");
+    if (m) m.classList.add("open");
+  }
+
+  function closeGuideModal() {
+    var m = el("guideModalOverlay");
+    if (m) m.classList.remove("open");
+  }
 
   function saveTabSessionState(payload) {
     try {
@@ -1448,6 +1609,58 @@ td { color: var(--ink); }
       sessionStorage.removeItem(TAB_SESSION_KEY);
     } catch (e) {}
   }
+
+  /* ARKA PLANDAN DÖNÜŞTE CANLI SÜRÜM GÜNCELLEMESİ KONTROLÜ */
+  async function checkLiveBuildUpdate(forceCheck) {
+    if (versionCheckInFlight || manualLogoutInProgress) return;
+    var now = Date.now();
+    if (!forceCheck && (now - lastVersionCheckAt) < 15000) return;
+    lastVersionCheckAt = now;
+    versionCheckInFlight = true;
+
+    try {
+      var remoteVersion = null;
+      var ts = String(now);
+
+      try {
+        var vRes = await fetch("./version.json?t=" + ts, { cache: "no-store" });
+        if (vRes && vRes.ok) {
+          var vJson = await vRes.json();
+          if (vJson && vJson.version) remoteVersion = String(vJson.version).trim();
+        }
+      } catch (e1) {}
+
+      if (!remoteVersion) {
+        try {
+          var hRes = await fetch("./app.html?t=" + ts, { cache: "no-store" });
+          if (hRes && hRes.ok) {
+            var hText = await hRes.text();
+            var m = hText.match(/APP_BUILD_VERSION\s*=\s*["']([^"']+)["']/);
+            if (m && m[1]) remoteVersion = String(m[1]).trim();
+          }
+        } catch (e2) {}
+      }
+
+      if (remoteVersion && remoteVersion !== APP_BUILD_VERSION) {
+        try { localStorage.setItem(BUILD_VERSION_KEY, remoteVersion); } catch (e3) {}
+        if (activeUser || isGuestSession) {
+          await lockAppNow("Yeni sürüm (v" + remoteVersion + ") yayınlandı");
+        }
+      }
+    } finally {
+      versionCheckInFlight = false;
+    }
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") {
+      checkLiveBuildUpdate(false);
+    }
+  });
+
+  window.addEventListener("focus", function() {
+    checkLiveBuildUpdate(false);
+  });
 
   function markResultBox(id) {
     var box = el(id);
@@ -2062,6 +2275,7 @@ td { color: var(--ink); }
   async function lockAppNow(reasonText) {
     manualLogoutInProgress = true;
     hideGuestRedAlert();
+    closeGuideModal();
     setGuestModeBodyClass(false);
     clearTabSessionState();
 
@@ -4081,7 +4295,7 @@ td { color: var(--ink); }
     }
 
     var owner = activeUser ? activeUser.name : "Kullanici";
-    var lines = ["BIOCASCAD v14.7 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
+    var lines = ["BIOCASCAD v14.8 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       lines.push("#" + (i+1) + " | " + r.time + " | " + r.mode + (r.tag ? " [" + r.tag + "]" : "") + " | " + r.variant);
@@ -4150,6 +4364,9 @@ td { color: var(--ink); }
     reader.readAsText(file);
   }
 
+  window.openGuideModal = openGuideModal;
+  window.closeGuideModal = closeGuideModal;
+
   window.switchAuthTab = switchAuthTab;
   window.openResetPasswordPanel = openResetPasswordPanel;
   window.requestVerificationCode = requestVerificationCode;
@@ -4209,7 +4426,11 @@ td { color: var(--ink); }
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function() {
-      navigator.serviceWorker.register("./sw.js").catch(function() {});
+      navigator.serviceWorker.register("./sw.js").then(function(reg) {
+        if (reg && typeof reg.update === "function") {
+          reg.update().catch(function() {});
+        }
+      }).catch(function() {});
     });
   }
 
@@ -4327,39 +4548,6 @@ td { color: var(--ink); }
     introAnimId = requestAnimationFrame(renderFrame);
   })();
 
-  async function restoreSessionFromSupaOrLocal(supaUser) {
-    var usersDb = loadUsersDB();
-    var matched = null;
-    for (var j = 0; j < usersDb.length; j++) {
-      if (usersDb[j].id === supaUser.id) {
-        matched = usersDb[j];
-        break;
-      }
-    }
-    var emailNorm = normalizeIdentifier(supaUser.email || (matched && matched.email) || "");
-    var savedRaw = null;
-    try { savedRaw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (e) {}
-    var savedSess = null;
-    if (savedRaw) {
-      try { savedSess = JSON.parse(savedRaw); } catch (e2) {}
-    }
-    var resolvedHash = (savedSess && savedSess.id === supaUser.id && savedSess.passHash)
-      ? savedSess.passHash
-      : (matched && matched.passHash ? matched.passHash : await sha256Hex(supaUser.id));
-
-    openUserSession({
-      id: supaUser.id,
-      name: matched ? matched.name :
-        ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (emailNorm ? emailNorm.split("@")[0] : "Kullanıcı")),
-      channel: "email",
-      identifier: emailNorm,
-      email: emailNorm,
-      displayTarget: emailNorm || supaUser.id,
-      passHash: resolvedHash,
-      createdAt: matched ? matched.createdAt : Date.now()
-    });
-  }
-
   /* ARKA PLANA ATILDIĞINDA ÇIKIŞ YAPMA — YALNIZCA ŞİFRE KURTARMA VEYA MANUEL ÇIKIŞTA HAREKET ET */
   if (supabaseClient && supabaseClient.auth) {
     supabaseClient.auth.onAuthStateChange(async function(event, session) {
@@ -4406,19 +4594,18 @@ td { color: var(--ink); }
         return;
       }
 
-      /* 3) AKTİF SEKME OTURUMU KONTROLÜ:
-         - Kullanıcı başka uygulamaya geçip geri dönerse (arka planda açık kalırsa) tabSession korunur ve açık kalır.
-         - Bağlantıya ilk kez tıklandığında tabSession boştur -> kullanıcı her zaman kendi giriş sayfasıyla karşılaşır.
-         - Güncelleme yapıldığında (isBuildUpdated) tabSession temizlendiği için tekrar giriş ekranı açılır. */
+      /* 3) AKTİF SEKME OTURUMU KONTROLÜ */
       var tabSess = !isBuildUpdated ? loadTabSessionState() : null;
 
       if (tabSess && tabSess.buildVersion === APP_BUILD_VERSION) {
         if (tabSess.mode === "user" && tabSess.user && tabSess.user.id) {
           openUserSession(tabSess.user);
+          checkLiveBuildUpdate(true);
           return;
         }
         if (tabSess.mode === "guest") {
           enterGuestMode();
+          checkLiveBuildUpdate(true);
           return;
         }
       }
