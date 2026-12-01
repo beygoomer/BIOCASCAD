@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v14.8 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
+<title>BIOCASCAD v15.0 — Kişisel Hesap &amp; Dosya Tabanlı Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -51,7 +51,6 @@ body {
   min-height: 100vh;
 }
 
-/* MİSAFİR KIRMIZI UYARI KUTUSU */
 .guest-red-alert {
   display: none;
   position: fixed;
@@ -100,7 +99,6 @@ body {
 }
 .guest-red-reg-btn:hover { background: #dc2626; }
 
-/* BUTON ÜSTÜNDE KÜÇÜK KIRMIZI KAYIT ROZETİ */
 .guest-lock-tag {
   display: none;
   margin-left: 6px;
@@ -116,7 +114,6 @@ body {
 }
 body.guest-mode .guest-lock-tag { display: inline-block; }
 
-/* UYGULAMA İÇİ KULLANIM KILAVUZU MODAL */
 .guide-modal-overlay {
   display: none;
   position: fixed;
@@ -177,7 +174,6 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
 }
 .guide-sec li { margin-bottom: 4px; color: #e2f5ec; }
 
-/* YEREL KASA CİHAZ BİLGİ BANDI */
 .vault-sync-note {
   margin-top: 8px;
   margin-bottom: 10px;
@@ -190,7 +186,6 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   line-height: 1.45;
 }
 
-/* SİNEMATİK DNA SİMÜLASYON AÇILIŞI */
 .bio-intro-overlay {
   position: fixed;
   inset: 0;
@@ -271,7 +266,6 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   cursor: pointer;
 }
 
-/* GİRİŞ & KAYIT EKRANI STİLLERİ */
 .auth-overlay {
   position: fixed;
   inset: 0;
@@ -728,7 +722,6 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   letter-spacing: 0.5px;
 }
 
-/* AKTİF DOSYA BANNERI & DOSYA ÇALIŞMA ARAÇLARI */
 .active-file-banner {
   display: none;
   margin-top: 8px;
@@ -971,7 +964,6 @@ input:focus, select:focus, textarea:focus {
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* SONUÇ ÜRETİLDİĞİNDE KARTI VE YAZILARI PARLAK BEYAZ YAP */
 .card.has-result {
   background: rgba(15, 48, 36, 0.98);
   border: 1.5px solid #34d399;
@@ -1044,12 +1036,15 @@ input:focus, select:focus, textarea:focus {
 .best-row { background: rgba(16, 185, 129, 0.16); font-weight: 700; color: #ffffff; }
 .cmp-bar {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr 1fr auto auto;
   gap: 8px;
   align-items: end;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px dashed var(--border);
+}
+@media (max-width: 720px) {
+  .cmp-bar { grid-template-columns: 1fr; }
 }
 table {
   width: 100%;
@@ -1114,7 +1109,6 @@ td { color: var(--ink); }
 </head>
 <body>
 
-<!-- MİSAFİR KIRMIZI UYARI KUTUSU -->
 <div class="guest-red-alert" id="guestRedAlert" role="alert">
   <div class="guest-red-alert-left">
     <span class="guest-red-dot"></span>
@@ -1123,11 +1117,10 @@ td { color: var(--ink); }
   <button type="button" class="guest-red-reg-btn" onclick="openRegisterFromGuest()">KAYIT OL</button>
 </div>
 
-<!-- UYGULAMA İÇİ KULLANIM KILAVUZU PENCERESİ -->
 <div class="guide-modal-overlay" id="guideModalOverlay" onclick="if(event.target===this) closeGuideModal()">
   <div class="guide-modal-card">
     <div class="guide-modal-head">
-      <h3 class="guide-modal-title">📘 BIOCASCAD v14.8 — HIZLI KULLANIM KILAVUZU</h3>
+      <h3 class="guide-modal-title">📘 BIOCASCAD v15.0 — HIZLI KULLANIM KILAVUZU</h3>
       <button type="button" class="secondary-btn del-btn" onclick="closeGuideModal()">✕ KAPAT</button>
     </div>
 
@@ -1141,34 +1134,24 @@ td { color: var(--ink); }
     </div>
 
     <div class="guide-sec">
-      <h4>2. Çalışma Modülü &amp; Dosya Tabanlı Analiz Motoru</h4>
+      <h4>2. Tüm Alanlar İçin Analiz Araçları</h4>
       <ul>
-        <li>Üstteki 6 çalışma modülünden (<i>İnsan/Memeli, Bitki/Eksplant, Mantar/Mikrop, Virüs/Vektör, Mutasyon &amp; Zincir, Lab Protokol Kalkanı</i>) birini seçin veya <b>Hızlı Örnekler</b> butonlarıyla tek tıkla örnek senaryo yükleyin.</li>
-        <li><b>VERİ DOSYASI YÜKLE</b> ile tek seferde bir veya birden fazla <code>.csv</code>, <code>.tsv</code>, <code>.txt</code>, <code>.fa</code>, <code>.json</code> dosyası yükleyin.</li>
-        <li><b>Dosya İçi Filtre &amp; Satır Seçimi:</b> Dosya butonuna basarak satır tablosunu açın; arama yapın, ortalamaya göre sıralayın, sapma adaylarını (<code>|z| ≥ 1.5</code>) filtreleyin veya <b>SEÇ / ÇALIŞ</b> ile aktif satır belirleyin.</li>
+        <li><b>Mutasyon &amp; Frameshift:</b> Nokta mutasyonun yanı sıra <i>Ekleme (Insertion)</i> ve <i>Silme (Deletion)</i> modlarında çerçeve kayması ve erken STOP kodonlarını inceler.</li>
+        <li><b>Veri &amp; İstatistik:</b> Tek seride ortalama, medyan, `%CV`, sapma adayları (`|z| ≥ 1.5`) ve grafik üretir; veride <code>/</code> veya <code>|</code> kullanırsanız iki grubu (Kontrol vs. Deney) <code>t</code> ve yaklaşık <code>p</code> değeriyle kıyaslar.</li>
+        <li><b>Motif &amp; Splice Tarama:</b> Dizi içinde kısıtlama bölgelerini ve kanonik <code>GT/GU</code> – <code>AG</code> splice sınırlarını tarar.</li>
       </ul>
     </div>
 
     <div class="guide-sec">
-      <h4>3. Analiz Butonları &amp; Aç/Kapat (Toggle) Özelliği</h4>
-      <ul>
-        <li>Manuel dizi veya sayısal ölçüm kutusu boş bırakılırsa tüm analiz butonları otomatik olarak <b>aktif dosyadan</b> veri okur.</li>
-        <li><b>Toggle Davranışı:</b> Aynı parametrelerle aynı analiz butonuna ikinci kez bastığınızda ilgili sonuç kutusu gizlenir; tekrar bastığınızda yeniden açılır.</li>
-        <li><b>Canlı Gen Verisi:</b> Seçili türde Ensembl kaydı yoksa diğer türleri de otomatik tarar; hiç kayıt bulunamazsa 404 hatası yerine yerel dosya özetini gösterir.</li>
-      </ul>
-    </div>
-
-    <div class="guide-sec">
-      <h4>4. Kişisel Şifreli Kasa &amp; Yedekleme</h4>
+      <h4>3. Kişisel Şifreli Kasa &amp; Yedekleme</h4>
       <ul>
         <li><b>KAYDA EKLE</b> ile sakladığınız veriler yalnızca kendi hesabınıza özel şifreli olarak tarayıcı kasasında tutulur.</li>
-        <li>Farklı bir telefon veya bilgisayara geçerken kayıtlarınızı taşımak için <b>YEDEK (.JSON)</b> ile indirin ve yeni cihazda <b>YEDEK YÜKLE</b> ile geri yükleyin.</li>
+        <li>Farklı bir cihaza geçerken kayıtlarınızı taşımak için <b>YEDEK (.JSON)</b> ile indirin ve yeni cihazda <b>YEDEK YÜKLE</b> ile geri yükleyin.</li>
       </ul>
     </div>
   </div>
 </div>
 
-<!-- DNA SİMÜLASYON AÇILIŞ EKRANI -->
 <div class="bio-intro-overlay" id="bioIntroOverlay">
   <button type="button" class="skip-intro-btn" onclick="finishBioIntro()">ATLA ⏭</button>
   <canvas id="dnaCanvas" width="440" height="280"></canvas>
@@ -1182,11 +1165,10 @@ td { color: var(--ink); }
   </div>
 </div>
 
-<!-- KİŞİSEL KAYIT & SADE GİRİŞ EKRANI -->
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v14.8</h1>
+    <h1 class="auth-title">BIOCASCAD v15.0</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1197,7 +1179,6 @@ td { color: var(--ink); }
     <div class="auth-error" id="authError"></div>
     <div class="auth-ok" id="authOk"></div>
 
-    <!-- SADE GİRİŞ FORMU -->
     <form id="loginFormPanel" onsubmit="handleUserLogin(event)">
       <div class="auth-field">
         <label for="loginIdentifierInput">E-POSTA ADRESİ</label>
@@ -1222,7 +1203,6 @@ td { color: var(--ink); }
       </div>
     </form>
 
-    <!-- ŞİFREMİ UNUTTUM YÖNLENDİRME PANELİ -->
     <div id="resetPasswordPanel" style="display:none">
       <div class="dyn-title" style="margin-bottom:8px;">ŞİFRE SIFIRLAMA BAĞLANTISI GÖNDER</div>
       <p class="auth-desc" style="margin-bottom:12px;">Kayıtlı e-posta adresinizi yazın; şifrenizi yenilemeniz için doğrulama bağlantısı gönderelim.</p>
@@ -1237,7 +1217,6 @@ td { color: var(--ink); }
       </div>
     </div>
 
-    <!-- YENİ ŞİFRE BELİRLEME PANELİ -->
     <div id="newPasswordPanel" style="display:none">
       <div class="dyn-title" style="margin-bottom:8px;">YENİ ŞİFRE BELİRLE</div>
       <p class="auth-desc" style="margin-bottom:12px;">Hesabınız için en az 6 karakterli yeni şifrenizi girin.</p>
@@ -1259,7 +1238,6 @@ td { color: var(--ink); }
       </div>
     </div>
 
-    <!-- KAYIT OL FORMU -->
     <div id="registerFormPanel" style="display:none">
       <div class="auth-field">
         <label for="regFullNameInput">AD SOYAD / KULLANICI ADI</label>
@@ -1303,15 +1281,14 @@ td { color: var(--ink); }
   </div>
 </div>
 
-<!-- ANA UYGULAMA -->
 <div class="container" id="mainAppContainer">
   <div class="brand-stage">
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v14.8</span>
+        <span class="brand-tag">LAB SUITE v15.0</span>
       </div>
-      <div class="header-sub">Dosya Tabanlı Analiz Motoru, Renkli Dizi / ORF / Peptit, Dilüsyon &amp; Kişisel Lab Konsolu</div>
+      <div class="header-sub">Dosya Tabanlı Analiz Motoru, Frameshift &amp; ORF, t-Test / p-Değeri, Motif &amp; Splice Tarama</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
     </div>
     <div class="telemetry-panel">
@@ -1337,7 +1314,7 @@ td { color: var(--ink); }
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, canlı sürüm koruması ve şifreli kayıt kasası hazır (v14.8).</div>
+    <div>[OK] Kişisel hesap, canlı sürüm koruması ve şifreli kayıt kasası hazır (v15.0).</div>
   </div>
 
   <div class="grid" id="moduleGrid">
@@ -1359,7 +1336,7 @@ td { color: var(--ink); }
     </button>
     <button type="button" class="option-btn" data-mode="Mutasyon & Zincir" onclick="selectModule('Mutasyon & Zincir', this)">
       <span class="option-title">MUTASYON &amp; ZİNCİR</span>
-      <span class="option-desc">Kodon etkisi, protein ve yolak akışı</span>
+      <span class="option-desc">Kodon, frameshift, protein ve yolak akışı</span>
     </button>
     <button type="button" class="option-btn" data-mode="Lab Protokol Kalkani" onclick="selectModule('Lab Protokol Kalkani', this)">
       <span class="option-title">LAB PROTOKOL KALKANI</span>
@@ -1445,13 +1422,15 @@ td { color: var(--ink); }
         <label for="changeType">DEĞİŞİKLİK TİPİ</label>
         <select id="changeType">
           <option value="Nokta Mutasyon">Nokta Mutasyon</option>
+          <option value="Ekleme (Insertion)">Ekleme (Insertion)</option>
+          <option value="Silme (Deletion)">Silme (Deletion)</option>
           <option value="Knockout">Knockout</option>
           <option value="Asiri Ifade">Aşırı İfade</option>
         </select>
       </div>
       <div>
-        <label for="newVal">YENİ BAZ</label>
-        <input id="newVal" type="text" value="G" maxlength="1">
+        <label for="newVal">YENİ BAZ (EKLEME/DEĞİŞİM)</label>
+        <input id="newVal" type="text" value="G" maxlength="3">
       </div>
     </div>
 
@@ -1464,7 +1443,7 @@ td { color: var(--ink); }
     <textarea id="seqInput" placeholder="&gt;TP53_fragman&#10;ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea>
 
     <div style="margin-top:12px">
-      <label for="customDataInput">SAYISAL / ÖLÇÜM VERİSİ (Boş bırakılırsa aktif yüklü dosyadan otomatik alınır)</label>
+      <label for="customDataInput">SAYISAL / ÖLÇÜM VERİSİ (İki grubu / ile ayırabilirsin: örn. 10, 11, 12 / 22, 24, 23)</label>
       <textarea id="customDataInput" placeholder="12.4, 13.1, 12.8, 19.5"></textarea>
     </div>
 
@@ -1485,6 +1464,7 @@ td { color: var(--ink); }
       <div class="btn-section-label">EK ANALİZ &amp; AKTARIM ARAÇLARI</div>
       <button type="button" class="secondary-btn" onclick="scanSixFrames()">6-ÇERÇEVE ORF<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="findAllORFs()">TÜM ORF'LER<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="scanSequenceMotifs()">MOTİF &amp; SPLICE<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="complementSeq()">KOMPLEMENTER &amp; mRNA<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="fetchGene()">CANLI GEN VERİSİ<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="copyOutputs()">ÇIKTILARI KOPYALA<span class="guest-lock-tag">KAYIT</span></button>
@@ -1500,7 +1480,7 @@ td { color: var(--ink); }
 
     <div class="feedback" id="feedbackBox">Hazır.</div>
     <div class="card" id="dataBox">Sayısal ölçüm girdiğinde veya dosya yüklediğinde istatistik tablosu ve grafik burada görünür.</div>
-    <div class="card" id="seqBox">DNA/RNA dizisi girdiğinde veya dosya yüklediğinde baz dağılımı, ORF ve peptit özeti burada görünür.</div>
+    <div class="card" id="seqBox">DNA/RNA dizisi girdiğinde veya dosya yüklediğinde baz dağılımı, ORF, motif/splice ve peptit özeti burada görünür.</div>
     <div class="card" id="liveBox">Gen sembolü ile canlı Ensembl konum ve tanım bilgisi çekilebilir.</div>
     <div class="card" id="resultBox">Simülasyon çalıştırdığında kontrol listesi burada oluşur.</div>
 
@@ -1522,6 +1502,7 @@ td { color: var(--ink); }
           <select id="cmpB"></select>
         </div>
         <button type="button" class="secondary-btn" onclick="compareRecords()">KARŞILAŞTIR<span class="guest-lock-tag">KAYIT</span></button>
+        <button type="button" class="secondary-btn" onclick="plotRecordsTrend()">KAYIT TRENDİ<span class="guest-lock-tag">KAYIT</span></button>
       </div>
       <div id="compareResult" style="margin-top:8px"></div>
     </div>
@@ -1534,16 +1515,15 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v14.8</span>
+    <span>BIOCASCAD v15.0</span>
   </div>
 </div>
 
 <script>
 (function() {
-  /* SÜRÜM GÜNCELLENDİĞİNDE BU NUMARAYI ARTIRIN — ESKİ OTURUMLARI OTOMATİK KAPATIP GİRİŞ EKRANINA DÖNDÜRÜR */
-  var APP_BUILD_VERSION = "14.8.0";
+  var APP_BUILD_VERSION = "15.0.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
-  var TAB_SESSION_KEY = "biocascade_v148_tab_session";
+  var TAB_SESSION_KEY = "biocascade_v150_tab_session";
 
   var SUPABASE_URL = "https://vczgbtstinmgfpmdrwzl.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_cZ2Y8xmgwWgi927B72zFpA_sXM3pNnY";
@@ -1563,6 +1543,7 @@ td { color: var(--ink); }
   var VAULT_PREFIX = "biocascade_v144_vault_";
   var DEFAULT_SALT = "BIOCASCADE_PERSONAL_SALT_v144::";
   var GUEST_RESTRICTION_MSG = "Bu özelliği kullanmak için kayıt olmanız gerekiyor.";
+  var MAX_PREVIEW_ROWS = 400;
 
   var activeUser = null;
   var activeSessionKey = "";
@@ -1574,8 +1555,6 @@ td { color: var(--ink); }
   var lockTimerInterval = null;
   var lastVersionCheckAt = 0;
   var versionCheckInFlight = false;
-
-  /* BUTON TEKRAR BASMA (TOGGLE) DURUMU */
   var boxToggleState = {};
 
   function el(id) { return document.getElementById(id); }
@@ -1591,9 +1570,7 @@ td { color: var(--ink); }
   }
 
   function saveTabSessionState(payload) {
-    try {
-      sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(payload));
-    } catch (e) {}
+    try { sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify(payload)); } catch (e) {}
   }
 
   function loadTabSessionState() {
@@ -1605,12 +1582,9 @@ td { color: var(--ink); }
   }
 
   function clearTabSessionState() {
-    try {
-      sessionStorage.removeItem(TAB_SESSION_KEY);
-    } catch (e) {}
+    try { sessionStorage.removeItem(TAB_SESSION_KEY); } catch (e) {}
   }
 
-  /* ARKA PLANDAN DÖNÜŞTE CANLI SÜRÜM GÜNCELLEMESİ KONTROLÜ */
   async function checkLiveBuildUpdate(forceCheck) {
     if (versionCheckInFlight || manualLogoutInProgress) return;
     var now = Date.now();
@@ -1710,11 +1684,8 @@ td { color: var(--ink); }
   }
 
   function setGuestModeBodyClass(enabled) {
-    if (enabled) {
-      document.body.classList.add("guest-mode");
-    } else {
-      document.body.classList.remove("guest-mode");
-    }
+    if (enabled) document.body.classList.add("guest-mode");
+    else document.body.classList.remove("guest-mode");
   }
 
   function hideGuestRedAlert() {
@@ -1755,9 +1726,7 @@ td { color: var(--ink); }
   }
 
   function requireRegisteredUser(actionLabel) {
-    if (hasVerifiedAccountSession()) {
-      return true;
-    }
+    if (hasVerifiedAccountSession()) return true;
     showGuestRedAlert();
     var detail = actionLabel ? (GUEST_RESTRICTION_MSG + " (" + actionLabel + ")") : GUEST_RESTRICTION_MSG;
     setFb(GUEST_RESTRICTION_MSG, detail);
@@ -1778,9 +1747,7 @@ td { color: var(--ink); }
       openedAt: Date.now()
     });
 
-    try {
-      localStorage.removeItem(ACTIVE_SESSION_KEY);
-    } catch (e) {}
+    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
 
     showAuthMsg("", "");
     if (el("authOverlay")) el("authOverlay").style.display = "none";
@@ -1791,8 +1758,11 @@ td { color: var(--ink); }
 
     drawRecs();
     refreshStats();
-    setFb(GUEST_RESTRICTION_MSG, "Misafir modundasınız: tüm modüller ve araçlar incelenebilir; analiz, hesaplama, kayıt ve rapor işlemleri kayıtlı hesap gerektirir.");
-    logIt("Misafir inceleme modu açıldı (Supabase hesabı oluşturulmadı).");
+    setFb(
+      GUEST_RESTRICTION_MSG,
+      "Misafir modunda modül ve arayüz incelemesi açık; analiz, simülasyon, kayıt ve dışa aktarım için kayıtlı hesap gerekir."
+    );
+    logIt("Misafir inceleme modu açıldı.");
   }
 
   function loadUsersDB() {
@@ -1954,24 +1924,19 @@ td { color: var(--ink); }
       showAuthMsg("err", "Lütfen adınızı ve soyadınızı girin.");
       return;
     }
-
     var normId = normalizeIdentifier(rawEmail);
-
     if (!normId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
       showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
       return;
     }
-
     if (pw.length < 6) {
       showAuthMsg("err", "Şifre en az 6 karakter olmalıdır.");
       return;
     }
-
     if (pw !== pw2) {
       showAuthMsg("err", "Girdiğiniz şifreler birbiriyle eşleşmiyor.");
       return;
     }
-
     if (!supabaseClient || !supabaseClient.auth) {
       showAuthMsg("err", "Sunucu bağlantı servisi şu an kullanılamıyor.");
       return;
@@ -1979,14 +1944,11 @@ td { color: var(--ink); }
 
     try {
       var passHash = await sha256Hex(pw);
-
       var { data, error } = await supabaseClient.auth.signUp({
         email: normId,
         password: pw,
         options: {
-          data: {
-            full_name: name
-          },
+          data: { full_name: name },
           emailRedirectTo: "https://beygoomer.github.io/BIOCASCAD/"
         }
       });
@@ -2019,7 +1981,6 @@ td { color: var(--ink); }
         "ok",
         "Doğrulama bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin."
       );
-
       el("regPasswordInput").value = "";
       el("regPasswordConfirm").value = "";
     } catch (err) {
@@ -2088,7 +2049,6 @@ td { color: var(--ink); }
     }
 
     var normId = normalizeIdentifier(rawId);
-
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normId)) {
       showAuthMsg("err", "Geçerli bir e-posta adresi girin.");
       return;
@@ -2111,11 +2071,7 @@ td { color: var(--ink); }
           lockoutUntil = Date.now() + 30000;
           startLockoutCountdown();
         } else {
-          showAuthMsg(
-            "err",
-            "E-posta veya şifre hatalı. Kalan deneme hakkı: " +
-            (5 - failedAttempts)
-          );
+          showAuthMsg("err", "E-posta veya şifre hatalı. Kalan deneme hakkı: " + (5 - failedAttempts));
         }
         return;
       }
@@ -2129,7 +2085,6 @@ td { color: var(--ink); }
       var enteredHash = await sha256Hex(pw);
       var users = loadUsersDB();
       var found = null;
-
       for (var i = 0; i < users.length; i++) {
         if (users[i].id === supaUser.id) {
           found = users[i];
@@ -2139,8 +2094,7 @@ td { color: var(--ink); }
 
       var userObj = {
         id: supaUser.id,
-        name: found ? found.name :
-          ((supaUser.user_metadata && supaUser.user_metadata.full_name) || normId.split("@")[0]),
+        name: found ? found.name : ((supaUser.user_metadata && supaUser.user_metadata.full_name) || normId.split("@")[0]),
         channel: "email",
         identifier: normId,
         email: normId,
@@ -2149,13 +2103,8 @@ td { color: var(--ink); }
         createdAt: found ? found.createdAt : Date.now()
       };
 
-      if (!found) {
-        users.push(userObj);
-      } else {
-        users = users.map(function(u) {
-          return u.id === supaUser.id ? userObj : u;
-        });
-      }
+      if (!found) users.push(userObj);
+      else users = users.map(function(u) { return u.id === supaUser.id ? userObj : u; });
 
       saveUsersDB(users);
       failedAttempts = 0;
@@ -2191,12 +2140,10 @@ td { color: var(--ink); }
         normEmail,
         { redirectTo: "https://beygoomer.github.io/BIOCASCAD/" }
       );
-
       if (error) {
         showAuthMsg("err", error.message);
         return;
       }
-
       showAuthMsg(
         "ok",
         "Şifre yenileme bağlantısı " + normEmail + " adresine gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin."
@@ -2296,11 +2243,7 @@ td { color: var(--ink); }
     if (el("authOverlay")) el("authOverlay").style.display = "flex";
 
     switchAuthTab("login");
-    showAuthMsg(
-      "ok",
-      (reasonText || "Çıkış yapıldı") +
-      ". Devam etmek için tekrar giriş yapın veya misafir olarak devam edin."
-    );
+    showAuthMsg("ok", (reasonText || "Çıkış yapıldı") + ". Devam etmek için tekrar giriş yapın veya misafir olarak devam edin.");
   }
 
   function togglePassVisibility(inputId, btn) {
@@ -2315,7 +2258,6 @@ td { color: var(--ink); }
     }
   }
 
-  /* UYGULAMA MANTIĞI */
   var currentMode = null;
   var records = [];
   var editingIndex = null;
@@ -2379,6 +2321,53 @@ td { color: var(--ink); }
   var HYDROPHOBIC_AA = { Ala:1, Val:1, Ile:1, Leu:1, Met:1, Phe:1, Trp:1, Pro:1 };
   var POLAR_CHARGED_AA = { Ser:1, Thr:1, Asn:1, Gln:1, Tyr:1, Cys:1, Asp:1, Glu:1, Lys:1, Arg:1, His:1 };
 
+  function buildModuleBiologicalInsight(mode) {
+    if (mode === "Bitki / Eksplant") {
+      var hText = (el("p_hormone") && el("p_hormone").value || "").toLowerCase();
+      var light = (el("p_light") && el("p_light").value || "");
+      var nums = (hText.match(/(\d+(?:\.\d+)?)/g) || []).map(Number);
+      var trend = "Kallus / sürgün dengeli yönelim";
+      if (nums.length >= 2) {
+        if (nums[0] > nums[1] * 2) trend = "Sitokinin baskın → Sürgün rejenerasyonu eğilimi yüksek";
+        else if (nums[1] > nums[0] * 1.5) trend = "Oksin baskın → Köklenme / rizogenez eğilimi yüksek";
+        else trend = "Oksin/Sitokinin dengeli → Kallus oluşumu uygun";
+      }
+      if (light.indexOf("Karanlık") !== -1) trend += " | Karanlık inkübasyon kallus/etiolasyon destekler.";
+      return trend;
+    }
+    if (mode === "Mantar / Mikrop") {
+      var temp = Number((el("p_temp") && el("p_temp").value) || 37);
+      var rpm = Number((el("p_rpm") && el("p_rpm").value) || 180);
+      var aeration = rpm >= 180 ? "Yüksek oksijen transferi / iyi karışım" : (rpm >= 100 ? "Orta çalkalama" : "Düşük çalkalama / statik eğilim");
+      var thermal = temp >= 35 && temp <= 37 ? "Mezofilik standart (35-37 °C)" : (temp < 30 ? "Düşük sıcaklık (yavaş büyüme / stabil protein katlanması)" : "Yüksek sıcaklık (ısı şoku riski kontrol edilmeli)");
+      return thermal + " | " + aeration + " (" + rpm + " rpm).";
+    }
+    if (mode === "Virus / Vektor") {
+      var moi = Number((el("p_moi") && el("p_moi").value) || 5);
+      var bsl = (el("p_bsl") && el("p_bsl").value) || "BSL-2";
+      var pois = moi > 0 ? ((1 - Math.exp(-moi)) * 100).toFixed(1) : "0.0";
+      return "Poisson tahmini en az 1 vektör alımı: ~%" + pois + " (MOI=" + moi + ") | Güvenlik sınıfı: " + bsl + ".";
+    }
+    if (mode === "Insan / Memeli") {
+      var pas = Number((el("p_passage") && el("p_passage").value) || 1);
+      var hr = Number((el("p_time") && el("p_time").value) || 24);
+      var pNote = pas > 20 ? "Yüksek pasaj (fenotipik kayma/yaşlanma kontrolü önerilir)" : "Uygun pasaj aralığı";
+      return pNote + " | İnkübasyon penceresi: " + hr + " saat.";
+    }
+    if (mode === "Mutasyon & Zincir") {
+      var dir = (el("p_dir") && el("p_dir").value) || "";
+      var path = (el("p_path") && el("p_path").value) || "";
+      return "Yolak etkisi (" + (path || "Belirtilmedi") + "): " + dir + ".";
+    }
+    if (mode === "Lab Protokol Kalkani") {
+      var ctrl = (el("p_ctrl") && el("p_ctrl").value) || "";
+      var dev = (el("p_dev") && el("p_dev").value) || "";
+      var risk = ctrl.indexOf("Pozitif + Negatif") !== -1 ? "Kontrol grubu tam (karşılaştırma güvenilir)" : "Kontrol eksikliği — tekrar deney/paralel önerilir";
+      return dev + " | " + risk + ".";
+    }
+    return "";
+  }
+
   function getUserVaultKey() {
     return activeUser ? (VAULT_PREFIX + activeUser.id) : (VAULT_PREFIX + "GUEST");
   }
@@ -2425,7 +2414,6 @@ td { color: var(--ink); }
     return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
 
-  /* AKTİF DOSYA & SATIR ÇÖZÜMLEYİCİ (TÜM BUTONLAR İÇİN) */
   function getActiveUploadedFile() {
     if (!uploadedFiles.length) return null;
     if (activeUploadedFileIdx < 0 || activeUploadedFileIdx >= uploadedFiles.length) {
@@ -2577,19 +2565,20 @@ td { color: var(--ink); }
   }
 
   function buildDataChartSVG(nums, mean) {
+    var plotNums = nums.length > 250 ? nums.slice(0, 250) : nums;
     var maxVal = mean;
     var minVal = 0;
-    for (var i = 0; i < nums.length; i++) {
-      if (nums[i] > maxVal) maxVal = nums[i];
-      if (nums[i] < minVal) minVal = nums[i];
+    for (var i = 0; i < plotNums.length; i++) {
+      if (plotNums[i] > maxVal) maxVal = plotNums[i];
+      if (plotNums[i] < minVal) minVal = plotNums[i];
     }
     var span = (maxVal - minVal) || 1;
-    var barW = nums.length > 40 ? 14 : 36;
-    var gap = nums.length > 40 ? 4 : 14;
+    var barW = plotNums.length > 40 ? 10 : 36;
+    var gap = plotNums.length > 40 ? 3 : 14;
     var padL = 36;
     var padT = 18;
     var plotH = 120;
-    var width = Math.max(320, padL + nums.length * (barW + gap) + 20);
+    var width = Math.max(320, padL + plotNums.length * (barW + gap) + 20);
     var height = plotH + padT + 28;
 
     function yPos(v) {
@@ -2599,10 +2588,10 @@ td { color: var(--ink); }
     var meanY = yPos(mean).toFixed(1);
     var bars = "";
     var pts = [];
-    var showLabels = nums.length <= 45;
-    for (var j = 0; j < nums.length; j++) {
+    var showLabels = plotNums.length <= 45;
+    for (var j = 0; j < plotNums.length; j++) {
       var x = padL + j * (barW + gap);
-      var y = yPos(nums[j]);
+      var y = yPos(plotNums[j]);
       var h = Math.max(2, padT + plotH - y);
       var cx = x + barW / 2;
       pts.push(cx.toFixed(1) + "," + y.toFixed(1));
@@ -2610,9 +2599,13 @@ td { color: var(--ink); }
       if (showLabels) {
         bars +=
           '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 15) + '" text-anchor="middle" font-size="10" fill="#a7f3d0">#' + (j + 1) + '</text>' +
-          '<text x="' + cx.toFixed(1) + '" y="' + Math.max(10, y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#ffffff">' + nums[j] + '</text>';
+          '<text x="' + cx.toFixed(1) + '" y="' + Math.max(10, y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#ffffff">' + plotNums[j] + '</text>';
       }
     }
+
+    var capNote = nums.length > 250
+      ? "<div class='small-note' style='margin-top:4px'>Büyük veri seti için grafikte ilk 250 nokta çizildi (toplam " + nums.length + " değer).</div>"
+      : "";
 
     return (
       '<div class="chart-wrap"><svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '">' +
@@ -2621,7 +2614,7 @@ td { color: var(--ink); }
       '<text x="' + (width - 12) + '" y="' + Math.max(11, Number(meanY) - 4).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#fcd34d">Ort: ' + mean.toFixed(2) + '</text>' +
       bars +
       '<polyline fill="none" stroke="#6ee7b7" stroke-width="2" points="' + pts.join(" ") + '"/>' +
-      '</svg></div>'
+      '</svg></div>' + capNote
     );
   }
 
@@ -2930,9 +2923,7 @@ td { color: var(--ink); }
     var blocks = [];
     for (var i = 0; i < entries.length; i++) {
       var it = entries[i].item;
-      if (it.seq) {
-        blocks.push(">" + it.label + "\n" + it.seq);
-      }
+      if (it.seq) blocks.push(">" + it.label + "\n" + it.seq);
     }
     if (!blocks.length) { setFb("Filtrelenen satırlarda dizi bulunamadı."); return; }
     var baseName = fObj.name.replace(/\.[^.]+$/, "");
@@ -2947,12 +2938,7 @@ td { color: var(--ink); }
     var entries = getFilteredSortedEntries(fObj);
     if (!entries.length) { setFb("Dışa aktarılacak satır yok."); return; }
     var out = entries.map(function(e) {
-      return {
-        gene: e.item.label,
-        seq: e.item.seq,
-        values: e.item.values,
-        note: e.item.note
-      };
+      return { gene: e.item.label, seq: e.item.seq, values: e.item.values, note: e.item.note };
     });
     var baseName = fObj.name.replace(/\.[^.]+$/, "");
     triggerDownload(JSON.stringify(out, null, 2), baseName + "_filtrelenmis.json", "application/json");
@@ -3044,6 +3030,11 @@ td { color: var(--ink); }
 
       var tableHtml = "";
       if (fileObj.expanded) {
+        var displayEntries = entries.length > MAX_PREVIEW_ROWS ? entries.slice(0, MAX_PREVIEW_ROWS) : entries;
+        var capMsg = entries.length > MAX_PREVIEW_ROWS
+          ? "<div class='small-note' style='margin-bottom:6px;color:#fde68a'>Büyük dosya önizleme sınırı: ilk " + MAX_PREVIEW_ROWS + " satır gösteriliyor (eşleşen " + entries.length + " satır).</div>"
+          : "";
+
         tableHtml +=
           '<div class="file-toolbar">' +
             '<input type="text" value="' + esc(fileObj.filterText || "") + '" placeholder="Dosya içinde ara (örnek kodu, baz dizisi, not)..." oninput="updateFileFilter(' + f + ', this.value)">' +
@@ -3059,17 +3050,18 @@ td { color: var(--ink); }
             '</button>' +
           '</div>' +
           '<div class="file-sub-actions">' +
-            '<span class="small-note" style="align-self:center;margin-right:4px">Gösterilen: <b>' + entries.length + '/' + fileObj.items.length + '</b> satır</span>' +
+            '<span class="small-note" style="align-self:center;margin-right:4px">Gösterilen: <b>' + displayEntries.length + '/' + fileObj.items.length + '</b> satır</span>' +
             '<button type="button" class="secondary-btn del-btn" onclick="saveFilteredFileToRecords(' + f + ')">FİLTRELENENİ KAYDA AL</button>' +
             '<button type="button" class="secondary-btn del-btn" onclick="exportFilteredFileCSV(' + f + ')">FİLTRELİ CSV</button>' +
             '<button type="button" class="secondary-btn del-btn" onclick="exportFilteredFileFASTA(' + f + ')">FİLTRELİ FASTA</button>' +
             '<button type="button" class="secondary-btn del-btn" onclick="exportFilteredFileJSON(' + f + ')">FİLTRELİ JSON</button>' +
-          '</div>';
+          '</div>' +
+          capMsg;
 
         tableHtml += '<div class="file-table-scroll"><table><tr><th>#</th><th>Örnek / Başlık</th><th>Dizi</th><th>Sayısal Veri (Ort.)</th><th>İşlem</th></tr>';
-        for (var i = 0; i < entries.length; i++) {
-          var it = entries[i].item;
-          var origIdx = entries[i].origIdx;
+        for (var i = 0; i < displayEntries.length; i++) {
+          var it = displayEntries[i].item;
+          var origIdx = displayEntries[i].origIdx;
           var isSelRow = (fileObj.selectedRowIdx === origIdx);
           var rowCls = isSelRow ? ' class="selected-file-row"' : (it.hasOutlier ? ' class="outlier-file-row"' : '');
           var meanBadge = it.mean !== null ? (' <span class="badge' + (it.hasOutlier ? ' warn' : '') + '">Ort: ' + it.mean.toFixed(2) + (it.hasOutlier ? ' ⚠' : '') + '</span>') : '';
@@ -3133,7 +3125,7 @@ td { color: var(--ink); }
     if (!fObj) { setFb("Önce en az bir dosya yükle."); return; }
 
     var entries = getFilteredSortedEntries(fObj);
-    var sig = fObj.name + "|" + entries.map(function(e) { return e.origIdx + ":" + e.item.seq; }).join(";");
+    var sig = fObj.name + "|" + entries.length;
 
     toggleResultBox("seqBox", "analyzeUploadedBatchSeqs", sig, function() {
       var rowsHtml = "";
@@ -3143,6 +3135,7 @@ td { color: var(--ink); }
         var it = entries[i].item;
         if (!it.seq || !/^[ATUGC]+$/.test(it.seq)) continue;
         seqRows++;
+        if (seqRows > MAX_PREVIEW_ROWS) continue;
         var gcCnt = 0;
         for (var k = 0; k < it.seq.length; k++) {
           if (it.seq[k] === "G" || it.seq[k] === "C") gcCnt++;
@@ -3168,8 +3161,13 @@ td { color: var(--ink); }
         return;
       }
 
+      var capNote = seqRows > MAX_PREVIEW_ROWS
+        ? "<div class='small-note' style='margin-bottom:6px;color:#fde68a'>Toplam " + seqRows + " dizi bulundu; ilk " + MAX_PREVIEW_ROWS + " satır tabloda listelendi.</div>"
+        : "";
+
       el("seqBox").innerHTML =
         "<strong>TOPLU DİZİ &amp; ORF ÖZETİ (" + esc(fObj.name) + " — " + seqRows + " Dizi)</strong>" +
+        capNote +
         "<div class='file-table-scroll'><table><tr><th>#</th><th>Örnek</th><th>Uzunluk</th><th>GC%</th><th>Çerçeve-1 ORF</th><th>İşlem</th></tr>" +
         rowsHtml + "</table></div>";
       setFb(fObj.name + " içindeki " + seqRows + " dizi topluca analiz edildi.", "Toplu ORF ve GC% tablosu hazır.");
@@ -3313,6 +3311,10 @@ td { color: var(--ink); }
     var loadedCount = 0;
 
     filesToRead.forEach(function(file) {
+      var sizeMb = (file.size || 0) / (1024 * 1024);
+      if (sizeMb > 15) {
+        logIt("Uyarı: " + file.name + " (" + sizeMb.toFixed(1) + " MB) büyük boyutlu — tarayıcı sınırına dikkat edin.");
+      }
       var reader = new FileReader();
       reader.onload = function(e) {
         var rawText = String(e.target.result || "");
@@ -3335,9 +3337,10 @@ td { color: var(--ink); }
             el("geneInput").value = extractCandidateGeneSymbol(firstCtx.item.label) || firstCtx.item.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "TP53";
           }
           renderUploadedRows();
+          var bigNote = sizeMb > 15 ? (" (Büyük dosya: " + sizeMb.toFixed(1) + " MB)") : "";
           var msg = filesToRead.length === 1
-            ? (filesToRead[0].name + " aktif dosya olarak yüklendi.")
-            : (filesToRead.length + " dosya yüklendi.");
+            ? (filesToRead[0].name + " aktif dosya olarak yüklendi." + bigNote)
+            : (filesToRead.length + " dosya yüklendi." + bigNote);
           setFb(msg, "Artık tüm analiz butonlarını doğrudan yüklenen dosya üzerinden kullanabilirsin.");
           logIt("Dosya yüklendi: " + filesToRead.map(function(x) { return x.name; }).join(", "));
           input.value = "";
@@ -3348,7 +3351,7 @@ td { color: var(--ink); }
   }
 
   function parseNumericSeries(rawText) {
-    var tokens = String(rawText || "").trim().split(/[\s,;]+/);
+    var tokens = String(rawText || "").replace(/[|/]/g, ",").trim().split(/[\s,;]+/);
     var nums = [];
     for (var i = 0; i < tokens.length; i++) {
       if (!tokens[i]) continue;
@@ -3358,8 +3361,78 @@ td { color: var(--ink); }
     return nums;
   }
 
+  function calcGroupStats(arr) {
+    var n = arr.length;
+    var sum = 0;
+    for (var i = 0; i < n; i++) sum += arr[i];
+    var mean = n ? (sum / n) : 0;
+    var sq = 0;
+    for (var j = 0; j < n; j++) sq += Math.pow(arr[j] - mean, 2);
+    var variance = n > 1 ? (sq / (n - 1)) : 0;
+    return { n: n, mean: mean, variance: variance };
+  }
+
+  /* İKİ GRUP WELCH t-TEST & YAKLAŞIK İKİ YÖNLÜ p-DEĞERİ */
+  function normalCDF(z) {
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989423 * Math.exp(-z * z / 2);
+    var prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z >= 0 ? (1 - prob) : prob;
+  }
+
+  function computeWelchTest(grpA, grpB) {
+    var a = calcGroupStats(grpA);
+    var b = calcGroupStats(grpB);
+    if (a.n < 2 || b.n < 2) return { tStat: null, pApprox: null };
+    var denom = Math.sqrt((a.variance / a.n) + (b.variance / b.n));
+    if (!denom || denom === 0) return { tStat: null, pApprox: null };
+    var tStat = (b.mean - a.mean) / denom;
+    var pTwoSided = 2 * (1 - normalCDF(Math.abs(tStat)));
+    pTwoSided = Math.max(0, Math.min(1, pTwoSided));
+    return { tStat: tStat, pApprox: pTwoSided };
+  }
+
   function analyzeCustomData() {
     if (!requireRegisteredUser("Veri & Grafik Analizi")) return;
+    var manualRaw = (el("customDataInput") && el("customDataInput").value || "").trim();
+    var hasTwoGroups = manualRaw.indexOf("/") !== -1 || manualRaw.indexOf("|") !== -1;
+
+    if (hasTwoGroups) {
+      var parts = manualRaw.split(/[|/]/);
+      var grpA = parseNumericSeries(parts[0] || "");
+      var grpB = parseNumericSeries(parts[1] || "");
+      if (!grpA.length || !grpB.length) {
+        setFb("İki grup kıyaslaması için her iki tarafta da sayısal değer gir (ör. 10, 12 / 18, 20).");
+        return;
+      }
+      var sig2 = "TWO|" + grpA.join(",") + "/" + grpB.join(",");
+      toggleResultBox("dataBox", "analyzeCustomData", sig2, function() {
+        var stA = calcGroupStats(grpA);
+        var stB = calcGroupStats(grpB);
+        var diff = stB.mean - stA.mean;
+        var pctDiff = stA.mean !== 0 ? ((diff / Math.abs(stA.mean)) * 100).toFixed(1) : "-";
+        var fc = stA.mean !== 0 ? (stB.mean / stA.mean).toFixed(2) : "-";
+        var wt = computeWelchTest(grpA, grpB);
+        var tStr = wt.tStat !== null ? wt.tStat.toFixed(3) : "-";
+        var pStr = wt.pApprox !== null ? (wt.pApprox < 0.0001 ? "< 0.0001" : wt.pApprox.toFixed(4)) : "-";
+        var sigBadge = (wt.pApprox !== null && wt.pApprox < 0.05) ? " <span class='badge'>p &lt; 0.05</span>" : "";
+
+        var pooled = grpA.concat(grpB);
+        var pSum = 0;
+        for (var i = 0; i < pooled.length; i++) pSum += pooled[i];
+        var pMean = pSum / pooled.length;
+
+        el("dataBox").innerHTML =
+          "<strong>GRUP KIYASLAMA (GRUP 1 / KONTROL vs. GRUP 2 / DENEY)</strong>" + sigBadge +
+          "<table><tr><th>Grup 1 Ort. (N=" + stA.n + ")</th><th>Grup 2 Ort. (N=" + stB.n + ")</th><th>Fark (G2 - G1)</th><th>% Değişim</th><th>Fold Change</th><th>Welch t</th><th>Yaklaşık p</th></tr>" +
+          "<tr><td>" + stA.mean.toFixed(3) + "</td><td>" + stB.mean.toFixed(3) + "</td><td>" + (diff >= 0 ? "+" : "") + diff.toFixed(3) + "</td><td>" + (pctDiff === "-" ? "-" : ((Number(pctDiff) >= 0 ? "+" : "") + pctDiff + "%")) + "</td><td>" + fc + "x</td><td>" + tStr + "</td><td>" + pStr + "</td></tr></table>" +
+          buildDataChartSVG(pooled, pMean) +
+          "<div class='small-note' style='margin-top:4px'>Not: p-değeri normal yaklaşımlı iki yönlü Welch t-testi ile tahmin edilir (her grupta en az 2 örnek önerilir).</div>";
+        setFb("İki grup kıyaslandı.", "FC: " + fc + "x | t=" + tStr + " | p≈" + pStr);
+      }, "Grup kıyaslama sonucu gizlendi.");
+      return;
+    }
+
     var resolved = resolveEffectiveNumericData();
     var nums = resolved.nums;
     if (!nums.length) {
@@ -3381,6 +3454,7 @@ td { color: var(--ink); }
       var sqDiffSum = 0;
       for (var j = 0; j < n; j++) sqDiffSum += Math.pow(nums[j] - mean, 2);
       var sd = n > 1 ? Math.sqrt(sqDiffSum / (n - 1)) : 0;
+      var cvPct = (mean !== 0 && n > 1) ? ((sd / Math.abs(mean)) * 100).toFixed(1) : "0.0";
 
       var outliers = [];
       if (sd > 0) {
@@ -3397,12 +3471,72 @@ td { color: var(--ink); }
       el("dataBox").innerHTML =
         "<strong>VERİ İSTATİSTİĞİ &amp; GRAFİK (N = " + n + ")</strong>" +
         srcBadge +
-        "<table><tr><th>Ortalama</th><th>Medyan</th><th>Min / Maks</th><th>Aralık</th><th>Std. Sapma</th><th>Sapma Adayı (|z|≥1.5)</th></tr>" +
-        "<tr><td>" + mean.toFixed(3) + "</td><td>" + median.toFixed(3) + "</td><td>" + min + " / " + max + "</td><td>" + (max - min).toFixed(3) + "</td><td>" + sd.toFixed(3) + "</td><td>" + (outliers.length ? esc(outliers.slice(0, 12).join(", ")) + (outliers.length > 12 ? " ..." : "") : "Yok") + "</td></tr></table>" +
+        "<table><tr><th>Ortalama</th><th>Medyan</th><th>Min / Maks</th><th>Std. Sapma</th><th>%CV</th><th>Sapma Adayı (|z|≥1.5)</th></tr>" +
+        "<tr><td>" + mean.toFixed(3) + "</td><td>" + median.toFixed(3) + "</td><td>" + min + " / " + max + "</td><td>" + sd.toFixed(3) + "</td><td>%" + cvPct + "</td><td>" + (outliers.length ? esc(outliers.slice(0, 12).join(", ")) + (outliers.length > 12 ? " ..." : "") : "Yok") + "</td></tr></table>" +
         buildDataChartSVG(nums, mean) +
         "<div style='margin-top:6px'><b>Veriler:</b> " + esc(nums.slice(0, 40).join(", ")) + (nums.length > 40 ? " ... (toplam " + nums.length + " değer)" : "") + "</div>";
-      setFb("Veri istatistiği ve grafik oluşturuldu.", "Ortalama " + mean.toFixed(2) + (resolved.sourceLabel ? (" (" + resolved.sourceLabel + ")") : " — grafik çizildi."));
+      setFb("Veri istatistiği ve grafik oluşturuldu.", "Ortalama " + mean.toFixed(2) + " | %CV: %" + cvPct);
     }, "Veri & grafik sonucu gizlendi.");
+  }
+
+  /* MOTİF, KISITLAMA BÖLGESİ & SPLICE (GT/GU - AG) TARAMA */
+  function scanSequenceMotifs() {
+    if (!requireRegisteredUser("Motif & Splice Tarama")) return;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren bir dosya yükle.");
+      return;
+    }
+    var sig = resolved.sourceLabel + "|" + seq;
+    toggleResultBox("seqBox", "scanSequenceMotifs", sig, function() {
+      var isRNA = seq.indexOf("U") !== -1;
+      var donorPat = isRNA ? "GU" : "GT";
+      var acceptorPat = "AG";
+
+      var donorPos = [];
+      var acceptorPos = [];
+      for (var i = 0; i < seq.length - 1; i++) {
+        var pair = seq.slice(i, i + 2);
+        if (pair === donorPat) donorPos.push("#" + (i + 1));
+        if (pair === acceptorPat) acceptorPos.push("#" + (i + 1));
+      }
+
+      var enzymes = [
+        { name: "EcoRI", site: "GAATTC" },
+        { name: "BamHI", site: "GGATCC" },
+        { name: "HindIII", site: "AAGCTT" },
+        { name: "PstI", site: "CTGCAG" },
+        { name: "XbaI", site: "TCTAGA" },
+        { name: "NcoI", site: "CCATGG" }
+      ];
+
+      var hits = [];
+      for (var e = 0; e < enzymes.length; e++) {
+        var pat = isRNA ? enzymes[e].site.replace(/T/g, "U") : enzymes[e].site;
+        var posList = [];
+        var idx = seq.indexOf(pat);
+        while (idx !== -1) {
+          posList.push("#" + (idx + 1));
+          idx = seq.indexOf(pat, idx + 1);
+        }
+        if (posList.length) {
+          hits.push(enzymes[e].name + " (" + pat + "): " + posList.join(", "));
+        }
+      }
+
+      var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
+      el("seqBox").innerHTML =
+        "<strong>MOTİF, KISITLAMA &amp; SPLICE SINIR TARAMASI (" + seq.length + " nt)</strong>" +
+        srcLine +
+        buildSeqStrip(seq) +
+        "<table><tr><th>Özellik</th><th>Eşleşmeler</th></tr>" +
+        "<tr><td><b>Splice Verici (" + esc(donorPat) + ")</b></td><td>" + (donorPos.length ? esc(donorPos.slice(0, 20).join(", ")) + (donorPos.length > 20 ? " ..." : "") : "Bulunamadı") + "</td></tr>" +
+        "<tr><td><b>Splice Alıcı (" + esc(acceptorPat) + ")</b></td><td>" + (acceptorPos.length ? esc(acceptorPos.slice(0, 20).join(", ")) + (acceptorPos.length > 20 ? " ..." : "") : "Bulunamadı") + "</td></tr>" +
+        "<tr><td><b>Kısıtlama Enzimleri</b></td><td>" + (hits.length ? esc(hits.join(" | ")) : "Standart listede kesim bölgesi bulunamadı") + "</td></tr></table>";
+      setFb("Motif ve splice sınırları tarandı.", "Verici (" + donorPat + "): " + donorPos.length + " | Alıcı (" + acceptorPat + "): " + acceptorPos.length);
+    }, "Motif & splice sonucu gizlendi.");
   }
 
   function parseFastaInput(rawText) {
@@ -3794,6 +3928,24 @@ td { color: var(--ink); }
 
   function downloadFASTA() {
     if (!requireRegisteredUser("FASTA (.FA) İndirme")) return;
+    var fObj = getActiveUploadedFile();
+    var manualRaw = (el("seqInput") && el("seqInput").value || "").trim();
+
+    if (!manualRaw && fObj && fObj.items && fObj.items.length > 1) {
+      var blocks = [];
+      for (var i = 0; i < fObj.items.length; i++) {
+        if (fObj.items[i].seq && /^[ATUGC]+$/.test(fObj.items[i].seq)) {
+          blocks.push(">" + fObj.items[i].label + "\n" + fObj.items[i].seq);
+        }
+      }
+      if (blocks.length) {
+        var base = fObj.name.replace(/\.[^.]+$/, "");
+        triggerDownload(blocks.join("\n") + "\n", base + "_coklu.fa", "text/plain;charset=utf-8");
+        setFb(blocks.length + " dizi çoklu FASTA (.fa) olarak indirildi.");
+        return;
+      }
+    }
+
     var resolved = resolveEffectiveSeqInput();
     if (!resolved.seq || !/^[ATUGC]+$/.test(resolved.seq)) {
       setFb("Geçerli dizi gir veya dizi içeren dosya yükle.");
@@ -3810,7 +3962,7 @@ td { color: var(--ink); }
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren dosya yükle."); return;
+      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren bir dosya yükle."); return;
     }
     var sig = resolved.sourceLabel + "|" + seq;
     toggleResultBox("seqBox", "complementSeq", sig, function() {
@@ -3839,7 +3991,7 @@ td { color: var(--ink); }
     var nb = el("newVal").value.trim().toUpperCase();
     var sig = resolved.sourceLabel + "|" + seq + "|" + typ + "|" + pos + "|" + nb;
 
-    if (typ !== "Nokta Mutasyon") {
+    if (typ !== "Nokta Mutasyon" && typ !== "Ekleme (Insertion)" && typ !== "Silme (Deletion)") {
       toggleResultBox("seqBox", "showMutant", sig, function() {
         el("seqBox").innerHTML = "<strong>" + esc(typ) + ":</strong> İfade / transkripsiyon düzeyinde etki.";
         setFb(typ + " gösterildi.");
@@ -3848,6 +4000,59 @@ td { color: var(--ink); }
     }
     if (!seq || !/^[ATUGC]+$/.test(seq)) { setFb("Geçerli dizi gir veya dizi içeren dosya yükle."); return; }
     if (isNaN(pos) || pos < 1 || pos > seq.length) { setFb("Pozisyon 1-" + seq.length + " arası olmalı."); return; }
+
+    if (typ === "Ekleme (Insertion)") {
+      if (!/^[ATUGC]+$/.test(nb)) { setFb("Eklenecek bazları gir (A, T, U, G veya C)."); return; }
+      toggleResultBox("seqBox", "showMutant", sig, function() {
+        var mutSeq = seq.slice(0, pos) + nb + seq.slice(pos);
+        var mutVisual = seq.slice(0, pos) + '<span class="mut-mark">+' + esc(nb) + '</span>' + seq.slice(pos);
+        var shift = nb.length % 3;
+        var fsLabel = shift === 0
+          ? '<span class="badge">In-Frame (+' + nb.length + ' nt — Çerçeve Korundu)</span>'
+          : '<span class="badge stop">Frameshift (+' + nb.length + ' nt — Çerçeve Kaydı)</span>';
+        var mutTr = translateToAA(mutSeq);
+        var earlyStopIdx = mutTr.aas.indexOf("STOP");
+        var stopNote = earlyStopIdx !== -1 ? (" | İlk STOP: Kodon #" + (earlyStopIdx + 1)) : " | Erken STOP yok";
+        var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
+        el("seqBox").innerHTML =
+          srcLine +
+          "<b>Referans (" + seq.length + " nt):</b> " + seq +
+          "<br><b>Ekleme Sonrası (" + mutSeq.length + " nt):</b> " + mutVisual +
+          "<br><b>Çerçeve Etkisi:</b> " + fsLabel + esc(stopNote) +
+          "<br><b>Yeni Çerçeve-1 AA:</b> " + esc(mutTr.aas.slice(0, 25).join("-") || "-");
+        setFb("Ekleme (Insertion) analizi tamamlandı.", "+" + nb + " @" + pos + " incelendi.");
+      }, "Mutant & AA sonucu gizlendi.");
+      return;
+    }
+
+    if (typ === "Silme (Deletion)") {
+      var delLen = Math.max(1, parseInt(nb, 10) || 1);
+      if (pos - 1 + delLen > seq.length) delLen = seq.length - (pos - 1);
+      toggleResultBox("seqBox", "showMutant", sig, function() {
+        var deletedPart = seq.slice(pos - 1, pos - 1 + delLen);
+        var mutSeq = seq.slice(0, pos - 1) + seq.slice(pos - 1 + delLen);
+        var mutVisual = seq.slice(0, pos - 1) + '<span class="mut-mark">[-' + esc(deletedPart) + ']</span>' + seq.slice(pos - 1 + delLen);
+        var shift = delLen % 3;
+        var fsLabel = shift === 0
+          ? '<span class="badge">In-Frame (-' + delLen + ' nt — Çerçeve Korundu)</span>'
+          : '<span class="badge stop">Frameshift (-' + delLen + ' nt — Çerçeve Kaydı)</span>';
+        var mutTr = translateToAA(mutSeq);
+        var earlyStopIdx = mutTr.aas.indexOf("STOP");
+        var stopNote = earlyStopIdx !== -1 ? (" | İlk STOP: Kodon #" + (earlyStopIdx + 1)) : " | Erken STOP yok";
+        var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
+        el("seqBox").innerHTML =
+          srcLine +
+          "<b>Referans (" + seq.length + " nt):</b> " + seq +
+          "<br><b>Silme Sonrası (" + mutSeq.length + " nt):</b> " + mutVisual +
+          "<br><b>Çerçeve Etkisi:</b> " + fsLabel + esc(stopNote) +
+          "<br><b>Yeni Çerçeve-1 AA:</b> " + esc(mutTr.aas.slice(0, 25).join("-") || "-");
+        setFb("Silme (Deletion) analizi tamamlandı.", "-" + delLen + " nt @" + pos + " incelendi.");
+      }, "Mutant & AA sonucu gizlendi.");
+      return;
+    }
+
     if (!/^[ATUGC]$/.test(nb)) { setFb("Yeni baz A, T, U, G veya C olmalı."); return; }
 
     toggleResultBox("seqBox", "showMutant", sig, function() {
@@ -3887,7 +4092,6 @@ td { color: var(--ink); }
     }, "Mutant & AA sonucu gizlendi.");
   }
 
-  /* AKILLI GEN SEMBOLÜ AYIKLAMA & ÇOKLU TÜR / YEREL YEDEK CANLI VERİ */
   function extractCandidateGeneSymbol(rawLabel) {
     var raw = String(rawLabel || "").trim();
     if (!raw) return "";
@@ -3921,9 +4125,12 @@ td { color: var(--ink); }
       .catch(function() { return null; });
   }
 
-  function buildLocalFileGeneFallback(rawQuery, symbol, ctx) {
+  function buildLocalFileGeneFallback(rawQuery, symbol, ctx, isOffline) {
+    var netBadge = isOffline
+      ? " <span class='badge warn'>Çevrimdışı / Ağ Yok — Yerel Mod</span>"
+      : " <span class='badge'>Yerel Özet</span>";
     var lines = [
-      "<strong>YEREL VERİ ÖZETİ (Ensembl Kaydı Bulunamadı — 404 Yerine Yerel Bilgi)</strong>",
+      "<strong>YEREL VERİ ÖZETİ (Ensembl Kaydı Alınamadı)" + netBadge + "</strong>",
       "<div><b>Sorgulanan Etiket:</b> " + esc(rawQuery || "-") + (symbol && symbol !== rawQuery ? (" | <b>Ayıklanan Kod:</b> " + esc(symbol)) : "") + "</div>"
     ];
     if (ctx && ctx.item) {
@@ -3957,6 +4164,13 @@ td { color: var(--ink); }
 
     boxToggleState[stateKey] = sig;
     markResultBox("liveBox");
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      el("liveBox").innerHTML = buildLocalFileGeneFallback(rawInput, candidate, ctx, true);
+      setFb("Çevrimdışı mod: yerel özet gösterildi.", candidate + " için yerel veri özeti açıldı.");
+      return;
+    }
+
     el("liveBox").innerHTML = "Sorgulanıyor: <b>" + esc(candidate || rawInput) + "</b> (" + esc(primarySp) + ")...";
 
     var allSpecies = ["homo_sapiens", "mus_musculus", "arabidopsis_thaliana", "saccharomyces_cerevisiae"];
@@ -3996,7 +4210,7 @@ td { color: var(--ink); }
           batchSummaryHtml;
         setFb("Gen verisi alındı.", (d.display_name || candidate) + " (" + foundHit.species + ") kaydı çekildi.");
       } else {
-        el("liveBox").innerHTML = buildLocalFileGeneFallback(rawInput, candidate, ctx) + batchSummaryHtml;
+        el("liveBox").innerHTML = buildLocalFileGeneFallback(rawInput, candidate, ctx, false) + batchSummaryHtml;
         setFb("Ensembl kaydı bulunamadı; yerel özet gösterildi.", candidate + " için yerel veri özeti açıldı.");
       }
     });
@@ -4012,16 +4226,18 @@ td { color: var(--ink); }
     var typ = el("changeType").value;
     var nb = (el("newVal").value || "-").trim().toUpperCase();
     var dyn = getDynamicSummary();
+    var bioNote = buildModuleBiologicalInsight(currentMode);
     var resolvedNum = resolveEffectiveNumericData();
     var cData = resolvedNum.rawText;
     var note = el("noteInput").value.trim() || (ctx ? ctx.item.note : "");
-    var sig = [currentMode, gn, tag, pos, typ, nb, dyn, cData, note].join("|");
+    var sig = [currentMode, gn, tag, pos, typ, nb, dyn, bioNote, cData, note].join("|");
 
     toggleResultBox("resultBox", "runSim", sig, function() {
       var steps = modeStepsMap[currentMode] || [];
       var html = "<strong>MODÜL:</strong> " + esc(currentMode) + " | <strong>HEDEF:</strong> " + esc(gn + " [" + typ + " @" + pos + " -> " + nb + "]");
       if (tag) html += " <span class='badge'>" + esc(tag) + "</span>";
       if (dyn) html += "<br><b>Parametreler:</b> " + esc(dyn);
+      if (bioNote) html += "<br><b>Alan Değerlendirmesi:</b> " + esc(bioNote);
       if (cData) html += "<br><b>Veri:</b> " + esc(cData.slice(0, 120)) + (cData.length > 120 ? "..." : "");
       if (note) html += "<br><b>Not:</b> " + esc(note);
       html += "<div style='margin-top:8px'><b>Kontrol adımları:</b>";
@@ -4030,7 +4246,7 @@ td { color: var(--ink); }
       }
       html += "</div>";
       el("resultBox").innerHTML = html;
-      setFb("Simülasyon çalıştırıldı.", gn + " için kontrol listesi hazır.");
+      setFb("Simülasyon çalıştırıldı.", gn + " için alan değerlendirmesi ve kontrol listesi hazır.");
     }, "Simülasyon sonucu gizlendi.");
   }
 
@@ -4075,6 +4291,44 @@ td { color: var(--ink); }
     if (prevA !== "" && Number(prevA) < records.length) selA.value = prevA;
     if (prevB !== "" && Number(prevB) < records.length) selB.value = prevB;
     else if (records.length > 1) selB.value = "1";
+  }
+
+  function plotRecordsTrend() {
+    if (!requireRegisteredUser("Kayıt Trendi")) return;
+    var means = [];
+    var labels = [];
+    for (var i = 0; i < records.length; i++) {
+      var nums = parseNumericSeries(records[i].customData || "");
+      if (nums.length) {
+        var sum = 0;
+        for (var j = 0; j < nums.length; j++) sum += nums[j];
+        means.push(Number((sum / nums.length).toFixed(3)));
+        labels.push("#" + (i + 1));
+      }
+    }
+    if (!means.length) {
+      setFb("Kayıtlarda sayısal ölçüm verisi bulunamadı.");
+      return;
+    }
+    var cmpDiv = el("compareResult");
+    var sig = "TREND|" + means.join(",");
+    var stateKey = "compareResult::plotRecordsTrend";
+    if (cmpDiv && cmpDiv.style.display !== "none" && cmpDiv.innerHTML.trim() !== "" && boxToggleState[stateKey] === sig) {
+      cmpDiv.style.display = "none";
+      delete boxToggleState[stateKey];
+      setFb("Kayıt trend grafiği gizlendi.");
+      return;
+    }
+    var mSum = 0;
+    for (var k = 0; k < means.length; k++) mSum += means[k];
+    var overall = mSum / means.length;
+    cmpDiv.innerHTML =
+      "<strong>KAYITLAR ARASI SAYISAL ORTALAMA TRENDİ (" + means.length + " Kayıt: " + esc(labels.join(", ")) + ")</strong>" +
+      buildDataChartSVG(means, overall);
+    cmpDiv.style.display = "block";
+    boxToggleState[stateKey] = sig;
+    markResultBox("recordsBox");
+    setFb("Kayıt trend grafiği oluşturuldu.", means.length + " kayıt ortalaması çizildi.");
   }
 
   function compareRecords() {
@@ -4295,7 +4549,7 @@ td { color: var(--ink); }
     }
 
     var owner = activeUser ? activeUser.name : "Kullanici";
-    var lines = ["BIOCASCAD v14.8 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
+    var lines = ["BIOCASCAD v15.0 KİŞİSEL RAPORU (" + owner + ")", "=========================================="];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       lines.push("#" + (i+1) + " | " + r.time + " | " + r.mode + (r.tag ? " [" + r.tag + "]" : "") + " | " + r.variant);
@@ -4406,6 +4660,7 @@ td { color: var(--ink); }
   window.analyzeSeq = analyzeSeq;
   window.scanSixFrames = scanSixFrames;
   window.findAllORFs = findAllORFs;
+  window.scanSequenceMotifs = scanSequenceMotifs;
   window.analyzeCustomData = analyzeCustomData;
   window.downloadFASTA = downloadFASTA;
   window.showMutant = showMutant;
@@ -4423,6 +4678,7 @@ td { color: var(--ink); }
   window.importJSON = importJSON;
   window.drawRecs = drawRecs;
   window.compareRecords = compareRecords;
+  window.plotRecordsTrend = plotRecordsTrend;
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function() {
@@ -4548,7 +4804,6 @@ td { color: var(--ink); }
     introAnimId = requestAnimationFrame(renderFrame);
   })();
 
-  /* ARKA PLANA ATILDIĞINDA ÇIKIŞ YAPMA — YALNIZCA ŞİFRE KURTARMA VEYA MANUEL ÇIKIŞTA HAREKET ET */
   if (supabaseClient && supabaseClient.auth) {
     supabaseClient.auth.onAuthStateChange(async function(event, session) {
       if (event === "PASSWORD_RECOVERY") {
@@ -4565,7 +4820,6 @@ td { color: var(--ink); }
     try {
       setGuestModeBodyClass(false);
 
-      /* 1) SÜRÜM GÜNCELLEMESİ KONTROLÜ: YENİ SÜRÜMDE ESKİ OTURUMLARI KAPAT VE GİRİŞ EKRANINI AÇ */
       var storedBuild = null;
       try { storedBuild = localStorage.getItem(BUILD_VERSION_KEY); } catch (e) {}
       var isBuildUpdated = (storedBuild !== null && storedBuild !== APP_BUILD_VERSION);
@@ -4583,51 +4837,40 @@ td { color: var(--ink); }
         try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
       }
 
-      /* 2) ŞİFRE YENİLEME BAĞLANTISI KONTROLÜ */
-      var isRecoveryHash = (window.location.hash || "").indexOf("type=recovery") !== -1 ||
-                           (window.location.search || "").indexOf("type=recovery") !== -1;
+      var tabState = loadTabSessionState();
+      if (tabState && tabState.buildVersion === APP_BUILD_VERSION) {
+        if (tabState.mode === "user" && tabState.user && tabState.user.id) {
+          openUserSession(tabState.user);
+          return;
+        }
+        if (tabState.mode === "guest") {
+          enterGuestMode();
+          return;
+        }
+      }
 
-      if (isRecoveryHash) {
+      var hasRecoveryHash =
+        (window.location.hash && window.location.hash.indexOf("type=recovery") !== -1) ||
+        (window.location.search && window.location.search.indexOf("type=recovery") !== -1);
+
+      if (hasRecoveryHash) {
+        finishBioIntro();
         openNewPasswordPanel();
-        refreshStats();
-        logIt("Şifre yenileme modu aktif.");
         return;
       }
 
-      /* 3) AKTİF SEKME OTURUMU KONTROLÜ */
-      var tabSess = !isBuildUpdated ? loadTabSessionState() : null;
-
-      if (tabSess && tabSess.buildVersion === APP_BUILD_VERSION) {
-        if (tabSess.mode === "user" && tabSess.user && tabSess.user.id) {
-          openUserSession(tabSess.user);
-          checkLiveBuildUpdate(true);
-          return;
-        }
-        if (tabSess.mode === "guest") {
-          enterGuestMode();
-          checkLiveBuildUpdate(true);
-          return;
-        }
-      }
-
-      /* 4) BAĞLANTI İLK AÇILDIĞINDA HER ZAMAN GİRİŞ SAYFASINI GÖSTER */
-      activeUser = null;
-      activeSessionKey = "";
-      isGuestSession = false;
-      records = [];
-
       if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
       if (el("authOverlay")) el("authOverlay").style.display = "flex";
-
       switchAuthTab("login");
       if (isBuildUpdated) {
-        showAuthMsg("ok", "Uygulama v" + APP_BUILD_VERSION + " sürümüne güncellendi. Güvenlik için lütfen tekrar giriş yapın.");
+        showAuthMsg("ok", "Yeni sürüm (v" + APP_BUILD_VERSION + ") yüklendiği için oturum yenilendi. Lütfen tekrar giriş yapın.");
       }
       refreshStats();
-      logIt("Hazır (v" + APP_BUILD_VERSION + ").");
     } catch (e) {
-      logIt("Uyarı: " + e.message);
-      showAuthMsg("err", "Oturum kontrolünde hata: " + e.message);
+      if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+      if (el("authOverlay")) el("authOverlay").style.display = "flex";
+      switchAuthTab("login");
+      showAuthMsg("err", "Başlatma sırasında bir uyarı oluştu: " + (e && e.message ? e.message : "Bilinmeyen hata"));
     }
   }
 
