@@ -1398,11 +1398,10 @@ td { color: var(--ink); }
     </div>
 
     <div class="guide-sec">
-      <h4>1. Oturum &amp; Arka Plan Çalışma Kuralı</h4>
+      <h4>1. Oturum &amp; Güncelleme Kuralı</h4>
       <ul>
-        <li><b>Yeni Bağlantı Açılışı:</b> Bağlantı ilk açıldığında her kullanıcı kendi giriş sayfasını görür ve kendi e-posta/şifresiyle oturum açar.</li>
-        <li><b>Arka Planda Kesintisiz Çalışma:</b> Başka uygulamaya veya sekmeye geçip geri döndüğünüzde oturumunuz kapanmaz, kaldığınız yerden devam edersiniz.</li>
-        <li><b>Güncelleme Sonrası Sıfırlama:</b> Yeni sürüm yayınlandığında güvenlik için mevcut oturum kapatılır ve tekrar giriş ekranı açılır.</li>
+        <li><b>Güncelleme Sonrası Giriş Ekranı:</b> Uygulama sürümü güncellendiğinde (<code>APP_BUILD_VERSION</code> değiştiğinde) önceki oturum ve saklı token verileri sıfırlanır ve bağlantıya tıklandığında giriş sayfası açılır.</li>
+        <li><b>Aynı Sürümde Kesintisiz Çalışma:</b> Sürüm değişmediği sürece sekme/uygulama geçişlerinde oturumunuz korunur.</li>
       </ul>
     </div>
 
@@ -1796,6 +1795,7 @@ td { color: var(--ink); }
 
 <script>
 (function() {
+  /* Her güncellemede bu değeri artır (ör: "15.2.0" -> "15.3.0") */
   var APP_BUILD_VERSION = "15.2.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
   var TAB_SESSION_KEY = "biocascade_v150_tab_session";
@@ -1833,6 +1833,47 @@ td { color: var(--ink); }
   var boxToggleState = {};
 
   function el(id) { return document.getElementById(id); }
+
+  function clearAllAuthAndSessions() {
+    try { sessionStorage.clear(); } catch (e) {}
+    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+
+    try {
+      var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf("sb-") === 0 || k.indexOf("supabase") !== -1)) {
+          keysToRemove.push(k);
+        }
+      }
+      for (var j = 0; j < keysToRemove.length; j++) {
+        localStorage.removeItem(keysToRemove[j]);
+      }
+    } catch (e) {}
+
+    if (supabaseClient && supabaseClient.auth) {
+      supabaseClient.auth.signOut({ scope: "local" }).catch(function() {});
+    }
+  }
+
+  function showLoginGate(messageText) {
+    hideGuestRedAlert();
+    closeGuideModal();
+    closeHuman3DSim();
+    activeUser = null;
+    activeSessionKey = "";
+    isGuestSession = false;
+    records = [];
+    setGuestModeBodyClass(false);
+
+    if (el("loginPasswordInput")) el("loginPasswordInput").value = "";
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+    if (el("authOverlay")) el("authOverlay").style.display = "flex";
+    switchAuthTab("login");
+    if (messageText) {
+      showAuthMsg("ok", messageText);
+    }
+  }
 
   function openGuideModal() {
     var m = el("guideModalOverlay");
@@ -2059,7 +2100,6 @@ td { color: var(--ink); }
     });
   }
 
-  /* Pürüzsüz Parametrik Yüzey + Quad Tel Kafes Oluşturucu */
   function createSmoothQuadPart(THREE, rings, radialSegs, shellMat, wireMat) {
     var ringCount = rings.length;
     var cols = radialSegs + 1;
@@ -2157,14 +2197,10 @@ td { color: var(--ink); }
     return partGroup;
   }
 
-  /**
-   * Pürüzsüz Quad-Topoloji 3D İnsan Vücudu, İç Organ Katmanları ve Gen/Doku Odak İşaretçisi
-   */
   function buildHumanAnatomyScene(THREE) {
     var group = new THREE.Group();
     group.name = "HumanAnatomySimulation";
 
-    // Görseldeki pürüzsüz camgöbeği-turkuaz organik yüzey materyali
     var bodyShellMat = new THREE.MeshPhysicalMaterial({
       color: 0x2dd4bf,
       emissive: 0x0f4c5c,
@@ -2177,7 +2213,6 @@ td { color: var(--ink); }
       side: THREE.FrontSide
     });
 
-    // Akışkan quad (dörtgen) topoloji ağı materyali
     var quadWireMat = new THREE.LineBasicMaterial({
       color: 0x0e2933,
       transparent: true,
@@ -2215,7 +2250,6 @@ td { color: var(--ink); }
       return mesh;
     }
 
-    // --- 1. Zemin Koordinat Halkaları (İnce ve temiz) ---
     var platformGroup = new THREE.Group();
     platformGroup.position.y = -0.96;
 
@@ -2234,81 +2268,63 @@ td { color: var(--ink); }
     });
     group.add(platformGroup);
 
-    // --- 2. Tek Parça Pürüzsüz Kafa + Boyun + Gövde + Pelvis ---
     var headTorsoRings = [
-      // Tepe kubbesi
       { y: 0.835, rx: 0.006, rz: 0.006, cz: -0.004 },
       { y: 0.822, rx: 0.052, rz: 0.060, cz: -0.004 },
       { y: 0.798, rx: 0.088, rz: 0.104, cz: -0.002 },
       { y: 0.762, rx: 0.108, rz: 0.125, cz: 0.002 },
-      // Alın ve kaş kemeri
       { y: 0.722, rx: 0.114, rz: 0.130, cz: 0.006, sculpt: function(c, s) {
         return { dz: s > 0.75 ? 0.007 * (s - 0.75) : 0 };
       }},
-      // Göz yuvası & burun sırtı
       { y: 0.684, rx: 0.112, rz: 0.124, cz: 0.008, sculpt: function(c, s) {
         var nose = s > 0.88 ? Math.pow((s - 0.88) / 0.12, 1.5) * 0.024 : 0;
         var eyeHollow = (s > 0.65 && s < 0.86 && Math.abs(c) > 0.25 && Math.abs(c) < 0.65) ? -0.006 : 0;
         var ear = Math.abs(c) > 0.94 && s < 0.15 ? 0.011 : 0;
         return { dz: nose + eyeHollow, dx: c > 0 ? ear : -ear };
       }},
-      // Burun ucu & elmacık kemikleri
       { y: 0.648, rx: 0.104, rz: 0.116, cz: 0.010, sculpt: function(c, s) {
         var noseTip = s > 0.91 ? Math.pow((s - 0.91) / 0.09, 1.4) * 0.030 : 0;
         return { dz: noseTip };
       }},
-      // Dudak & çene hattı
       { y: 0.614, rx: 0.088, rz: 0.104, cz: 0.010, sculpt: function(c, s) {
         var lips = s > 0.85 ? 0.011 * (s - 0.85) / 0.15 : 0;
         return { dz: lips };
       }},
-      // Çene ucu
       { y: 0.584, rx: 0.068, rz: 0.084, cz: 0.006, sculpt: function(c, s) {
         var chin = s > 0.8 ? 0.010 : 0;
         return { dz: chin };
       }},
-      // Boyun üstü (çene altı geçişi)
       { y: 0.556, rx: 0.056, rz: 0.062, cz: -0.006 },
-      // Boyun ortası
       { y: 0.520, rx: 0.058, rz: 0.062, cz: -0.008 },
-      // Boyun tabanı & trapezius omuz eğimi
       { y: 0.484, rx: 0.088, rz: 0.078, cz: -0.006 },
-      // Köprücük kemiği & omuz başı genişliği
       { y: 0.448, rx: 0.188, rz: 0.106, cz: 0.002, sculpt: function(c, s) {
         var spineGroove = s < -0.82 ? 0.012 : 0;
         return { dz: spineGroove };
       }},
-      // Göğüs kafesi & pektoral kabartı
       { y: 0.395, rx: 0.194, rz: 0.124, cz: 0.008, sculpt: function(c, s) {
         var pec = (s > 0.45 && Math.abs(c) > 0.15 && Math.abs(c) < 0.78) ? 0.016 : 0;
         var spine = s < -0.85 ? 0.014 : 0;
         return { dz: pec + spine };
       }},
-      // Alt göğüs & latissimus daralması
       { y: 0.335, rx: 0.174, rz: 0.118, cz: 0.008, sculpt: function(c, s) {
         var spine = s < -0.85 ? 0.013 : 0;
         return { dz: spine };
       }},
-      // Üst karın / diyafram
       { y: 0.275, rx: 0.154, rz: 0.108, cz: 0.006, sculpt: function(c, s) {
         var abs = (s > 0.7 && Math.abs(c) < 0.45) ? 0.007 : 0;
         var spine = s < -0.85 ? 0.012 : 0;
         return { dz: abs + spine };
       }},
-      // İnce bel hattı
       { y: 0.215, rx: 0.142, rz: 0.100, cz: 0.004, sculpt: function(c, s) {
         var spine = s < -0.85 ? 0.011 : 0;
         return { dz: spine };
       }},
-      // İliak kret / üst kalça
       { y: 0.155, rx: 0.156, rz: 0.108, cz: 0.002 },
-      // Kalça & gluteal kavis
       { y: 0.088, rx: 0.174, rz: 0.122, cz: -0.006, sculpt: function(c, s) {
         var glute = (s < -0.35 && Math.abs(c) > 0.14 && Math.abs(c) < 0.85) ? -0.022 : 0;
         var cleft = (s < -0.88 && Math.abs(c) < 0.14) ? 0.014 : 0;
         return { dz: glute + cleft };
       }},
-      // Alt kalça / kasık geçişi
       { y: 0.022, rx: 0.162, rz: 0.114, cz: -0.004, sculpt: function(c, s) {
         var glute = (s < -0.4 && Math.abs(c) > 0.15) ? -0.014 : 0;
         return { dz: glute };
@@ -2318,31 +2334,23 @@ td { color: var(--ink); }
     ];
     group.add(createSmoothQuadPart(THREE, headTorsoRings, 40, bodyShellMat, quadWireMat));
 
-    // --- 3. Pürüzsüz Kollar, Bilekler ve Parmaklı Eller (Sağ ve Sol) ---
     [-1, 1].forEach(function(side) {
       var armRings = [
         { y: 0.452, cx: side * 0.175, cz: -0.004, rx: 0.036, rz: 0.038 },
-        // Deltoid omuz yuvarlağı
         { y: 0.422, cx: side * 0.214, cz: -0.004, rx: 0.058, rz: 0.058 },
         { y: 0.372, cx: side * 0.242, cz: -0.002, rx: 0.052, rz: 0.054 },
-        // Biseps / triseps üst kol
         { y: 0.305, cx: side * 0.264, cz: 0.002, rx: 0.046, rz: 0.049 },
         { y: 0.235, cx: side * 0.282, cz: 0.006, rx: 0.041, rz: 0.043 },
-        // Dirsek eklemi
         { y: 0.170, cx: side * 0.298, cz: 0.008, rx: 0.038, rz: 0.039 },
-        // Ön kol kas kütlesi
         { y: 0.110, cx: side * 0.318, cz: 0.016, rx: 0.040, rz: 0.042 },
         { y: 0.042, cx: side * 0.340, cz: 0.025, rx: 0.033, rz: 0.035 },
-        // El bileği
         { y: -0.018, cx: side * 0.360, cz: 0.034, rx: 0.023, rz: 0.027 },
-        // Avuç içi (el ayası)
         { y: -0.058, cx: side * 0.376, cz: 0.042, rx: 0.015, rz: 0.038 },
         { y: -0.095, cx: side * 0.390, cz: 0.046, rx: 0.013, rz: 0.036 },
         { y: -0.105, cx: side * 0.394, cz: 0.046, rx: 0.005, rz: 0.012 }
       ];
       group.add(createSmoothQuadPart(THREE, armRings, 24, bodyShellMat, quadWireMat));
 
-      // 4 Parmak (Organik konik quad parmaklar)
       for (var f = 0; f < 4; f++) {
         var fz = 0.068 - f * 0.016;
         var fLen = (f === 1 || f === 2) ? 0.064 : (f === 0 ? 0.056 : 0.046);
@@ -2355,7 +2363,6 @@ td { color: var(--ink); }
         group.add(createSmoothQuadPart(THREE, fRings, 12, bodyShellMat, quadWireMat));
       }
 
-      // Başparmak
       var thumbRings = [
         { y: -0.058, cx: side * 0.372, cz: 0.068, rx: 0.0085, rz: 0.0085 },
         { y: -0.082, cx: side * 0.376, cz: 0.088, rx: 0.0072, rz: 0.0072 },
@@ -2365,39 +2372,29 @@ td { color: var(--ink); }
       group.add(createSmoothQuadPart(THREE, thumbRings, 12, bodyShellMat, quadWireMat));
     });
 
-    // --- 4. Pürüzsüz Bacaklar, Dizler, Baldırlar ve Anatomik Ayaklar ---
     [-1, 1].forEach(function(side) {
       var legRings = [
-        // Üst uyluk / kalça birleşimi
         { y: 0.045, cx: side * 0.088, cz: -0.004, rx: 0.082, rz: 0.094 },
         { y: -0.035, cx: side * 0.092, cz: 0.002, rx: 0.084, rz: 0.092 },
-        // Orta uyluk (kuadriseps / hamstring)
         { y: -0.145, cx: side * 0.094, cz: 0.006, rx: 0.075, rz: 0.082 },
         { y: -0.265, cx: side * 0.095, cz: 0.008, rx: 0.064, rz: 0.070 },
-        // Diz & patella kabartısı
         { y: -0.375, cx: side * 0.096, cz: 0.010, rx: 0.056, rz: 0.062, sculpt: function(c, s) {
           var patella = (s > 0.72 && Math.abs(c) < 0.55) ? 0.008 : 0;
           return { dz: patella };
         }},
-        // Üst baldır (gastroknemius kas kavisi)
         { y: -0.475, cx: side * 0.098, cz: -0.002, rx: 0.058, rz: 0.066, sculpt: function(c, s) {
           var calf = s < -0.5 ? -0.012 : 0;
           return { dz: calf };
         }},
         { y: -0.585, cx: side * 0.098, cz: -0.004, rx: 0.053, rz: 0.060 },
-        // Alt kaval & Aşil tendonu
         { y: -0.715, cx: side * 0.096, cz: -0.006, rx: 0.041, rz: 0.046 },
-        // Ayak bileği
         { y: -0.835, cx: side * 0.095, cz: -0.008, rx: 0.034, rz: 0.038 },
-        // Topuk & ayak tarak eğimi
         { y: -0.895, cx: side * 0.096, cz: 0.014, rx: 0.038, rz: 0.068 },
-        // Ayak tabanı
         { y: -0.942, cx: side * 0.098, cz: 0.042, rx: 0.044, rz: 0.106 },
         { y: -0.955, cx: side * 0.098, cz: 0.045, rx: 0.012, rz: 0.035 }
       ];
       group.add(createSmoothQuadPart(THREE, legRings, 28, bodyShellMat, quadWireMat));
 
-      // 5 Ayak parmağı (Ön uçta pürüzsüz tamamlayıcı)
       for (var t = 0; t < 5; t++) {
         var tx = side * (0.066 + t * 0.0155);
         var tLen = t === 0 ? 0.034 : (0.030 - t * 0.003);
@@ -2410,30 +2407,17 @@ td { color: var(--ink); }
       }
     });
 
-    // --- 5. Yarı Saydam İç Organ Katmanları ---
     var organsGroup = new THREE.Group();
-
-    // Beyin lobları
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.056, 24, 24), organMat, [-0.030, 0.705, 0.005], [0, 0, 0], [0.85, 0.92, 1.22]);
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.056, 24, 24), organMat, [0.030, 0.705, 0.005], [0, 0, 0], [0.85, 0.92, 1.22]);
-
-    // Akciğerler
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.068, 24, 24), organMat, [-0.068, 0.355, 0.012], [0, 0, -0.10], [0.76, 1.32, 0.82]);
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.068, 24, 24), organMat, [0.068, 0.355, 0.012], [0, 0, 0.10], [0.76, 1.32, 0.82]);
-
-    // Kalp
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.048, 24, 24), organHighlightMat, [0.022, 0.33, 0.038], [0.15, 0, -0.35], [0.95, 1.15, 0.9]);
-
-    // Karaciğer
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.082, 24, 24), organMat, [-0.046, 0.215, 0.028], [0.1, 0.2, 0.22], [1.12, 0.56, 0.70]);
-
-    // Böbrekler
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.032, 18, 18), organMat, [-0.052, 0.15, -0.032], [0, 0, 0.15], [0.75, 1.2, 0.65]);
     addOrganPart(organsGroup, new THREE.SphereGeometry(0.032, 18, 18), organMat, [0.052, 0.15, -0.032], [0, 0, -0.15], [0.75, 1.2, 0.65]);
-
     group.add(organsGroup);
 
-    // --- 6. Kırmızı Gen Odak İşaretçisi ve Nabız Halkası ---
     var markerGroup = new THREE.Group();
     markerGroup.position.set(0.032, 0.34, 0.088);
 
@@ -2521,7 +2505,6 @@ td { color: var(--ink); }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     host.appendChild(renderer.domElement);
 
-    // Stüdyo 3-nokta aydınlatması (görseldeki yumuşak anatomik hacim gölgeleri için)
     var ambient = new THREE.AmbientLight(0xdbeafe, 0.72);
     scene.add(ambient);
 
@@ -2968,17 +2951,8 @@ td { color: var(--ink); }
   }
 
   function openRegisterFromGuest() {
-    hideGuestRedAlert();
-    setGuestModeBodyClass(false);
-    clearTabSessionState();
-    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-    activeUser = null;
-    activeSessionKey = "";
-    isGuestSession = false;
-    records = [];
-
-    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
-    if (el("authOverlay")) el("authOverlay").style.display = "flex";
+    clearAllAuthAndSessions();
+    showLoginGate("");
     switchAuthTab("register");
     if (el("regFullNameInput")) el("regFullNameInput").focus();
   }
@@ -3453,9 +3427,7 @@ td { color: var(--ink); }
       if (el("newRecoveryPassInput")) el("newRecoveryPassInput").value = "";
       if (el("newRecoveryPassConfirm")) el("newRecoveryPassConfirm").value = "";
       manualLogoutInProgress = true;
-      clearTabSessionState();
-      try { await supabaseClient.auth.signOut(); } catch (e) {}
-      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+      clearAllAuthAndSessions();
       manualLogoutInProgress = false;
 
       switchAuthTab("login");
@@ -3479,30 +3451,13 @@ td { color: var(--ink); }
 
   async function lockAppNow(reasonText) {
     manualLogoutInProgress = true;
-    hideGuestRedAlert();
-    closeGuideModal();
-    closeHuman3DSim();
-    setGuestModeBodyClass(false);
-    clearTabSessionState();
-
-    try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-    if (supabaseClient && supabaseClient.auth) {
-      try { await supabaseClient.auth.signOut(); } catch (e) {}
-    }
     scrubSensitiveFieldsOnLock();
-
-    activeUser = null;
-    activeSessionKey = "";
-    isGuestSession = false;
-    records = [];
+    clearAllAuthAndSessions();
     manualLogoutInProgress = false;
 
-    if (el("loginPasswordInput")) el("loginPasswordInput").value = "";
-    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
-    if (el("authOverlay")) el("authOverlay").style.display = "flex";
-
-    switchAuthTab("login");
-    showAuthMsg("ok", (reasonText || "Çıkış yapıldı") + ". Devam etmek için tekrar giriş yapın veya misafir olarak devam edin.");
+    showLoginGate(
+      (reasonText || "Çıkış yapıldı") + ". Devam etmek için tekrar giriş yapın veya misafir olarak devam edin."
+    );
   }
 
   function togglePassVisibility(inputId, btn) {
@@ -4795,88 +4750,32 @@ td { color: var(--ink); }
         tablePart +
         "<div style='margin-top:8px'><b>Kanonik Splice 5' Donor (GT/GU):</b> " + (donors.length ? esc(donors.slice(0, 18).join(", ")) + (donors.length > 18 ? " ... (toplam " + donors.length + ")" : "") : "Yok") +
         "<br><b>Kanonik Splice 3' Acceptor (AG):</b> " + (acceptors.length ? esc(acceptors.slice(0, 18).join(", ")) + (acceptors.length > 18 ? " ... (toplam " + acceptors.length + ")" : "") : "Yok") + "</div>";
-      setFb("Motif ve splice taraması tamamlandı.", hitTotal + " motif eşleşmesi bulundu.");
+      setFb("Motif ve splice taraması tamamlandı.", hitTotal + " motif eşleşmesi | " + donors.length + " donor (GT/GU) | " + acceptors.length + " acceptor (AG)");
     }, "Motif & splice taraması gizlendi.");
   }
 
-  function applyPreset(key) {
-    if (!requireRegisteredUser("Hızlı Örnek Şablonları")) return;
-    clearAllResultHighlights();
-    if (key === "missense") {
-      selectModule("Mutasyon & Zincir", null);
-      el("speciesSelect").value = "homo_sapiens";
-      el("geneInput").value = "TP53";
-      el("tagInput").value = "TP53-Missense";
-      el("posInput").value = 5;
-      el("changeType").value = "Nokta Mutasyon";
-      el("newVal").value = "C";
-      el("seqInput").value = ">TP53_exon_ornek\nATGGAGGAGCCGCAGTCAGATCCTAGC";
-      el("customDataInput").value = "12.4, 13.1, 12.8, 13.5, 19.8";
-      el("noteInput").value = "2. kodon GAG (Glu) -> GCG (Ala) missense değişimi ve ifade verisi.";
-      analyzeSeq();
-      showMutant();
-      analyzeCustomData();
-      setFb("TP53 Missense örneği yüklendi ve analiz edildi.", "Dizi, mutant kodon ve veri grafiği hazır.");
-    } else if (key === "nonsense") {
-      selectModule("Mutasyon & Zincir", null);
-      el("speciesSelect").value = "homo_sapiens";
-      el("geneInput").value = "BRCA1";
-      el("tagInput").value = "BRCA1-STOP";
-      el("posInput").value = 4;
-      el("changeType").value = "Nokta Mutasyon";
-      el("newVal").value = "T";
-      el("seqInput").value = ">BRCA1_fragman\nATGGAGGAGCCGCAGTCAGATCCTAGC";
-      el("customDataInput").value = "8.2, 8.5, 7.9, 8.1";
-      el("noteInput").value = "2. kodon GAG (Glu) -> UAG (STOP) erken sonlanma testi.";
-      showMutant();
-      setFb("Erken STOP örneği yüklendi.", "Nonsense mutasyon analizi çalıştırıldı.");
-    } else if (key === "plant") {
-      selectModule("Bitki / Eksplant", null);
-      el("speciesSelect").value = "arabidopsis_thaliana";
-      el("geneInput").value = "WUSCHEL";
-      el("tagInput").value = "Eksplant-BAP1";
-      el("seqInput").value = ">WUS_ornek\nATGGAGCCGCCACAGCATCAGCATCAT";
-      el("customDataInput").value = "4.2, 4.8, 5.1, 4.9, 5.4";
-      el("noteInput").value = "Yüzey sterilizasyonu sonrası MS + 1.0 mg/L BAP kallus/sürgün gözlemi.";
-      analyzeCustomData();
-      runSim();
-      setFb("Bitki eksplant örneği yüklendi.", "Besiyeri ve hormon kontrol listesi hazır.");
-    } else if (key === "protocol") {
-      selectModule("Lab Protokol Kalkani", null);
-      el("speciesSelect").value = "homo_sapiens";
-      el("geneInput").value = "GAPDH";
-      el("tagInput").value = "qPCR-Sapma";
-      el("seqInput").value = ">GAPDH_amplikon\nATGGGGAAGGTGAAGGTCGGAGTCAAC";
-      el("customDataInput").value = "18.1, 18.3, 18.2, 22.9, 18.4";
-      el("noteInput").value = "Bağlanma (annealing) sıcaklığı +2.5 °C sapma sonrası Ct değerleri.";
-      analyzeCustomData();
-      runSim();
-      setFb("Protokol sapması örneği yüklendi.", "Ct verisindeki sapma adayı işaretlendi.");
-    }
-  }
-
-  function renderDynamicParams(mode) {
-    var box = el("dynamicParamsRow");
+  function buildDynamicParams(mode) {
+    var row = el("dynamicParamsRow");
     var title = el("dynTitle");
-    if (!box) return;
+    if (!row) return;
     var list = moduleParamsConfig[mode] || [];
-    title.textContent = mode.toUpperCase() + " — MODÜLE ÖZEL PARAMETRELER";
+    if (title) title.textContent = mode.toUpperCase() + " — MODÜLE ÖZEL PARAMETRELER";
     var html = "";
     for (var i = 0; i < list.length; i++) {
-      var p = list[i];
-      html += "<div><label for='" + p.id + "'>" + esc(p.label) + "</label>";
-      if (p.type === "select") {
-        html += "<select id='" + p.id + "'>";
-        for (var j = 0; j < p.options.length; j++) {
-          html += "<option value='" + esc(p.options[j]) + "'>" + esc(p.options[j]) + "</option>";
+      var item = list[i];
+      html += "<div><label for='" + item.id + "'>" + esc(item.label) + "</label>";
+      if (item.type === "select") {
+        html += "<select id='" + item.id + "'>";
+        for (var j = 0; j < item.options.length; j++) {
+          html += "<option value='" + esc(item.options[j]) + "'>" + esc(item.options[j]) + "</option>";
         }
         html += "</select>";
       } else {
-        html += "<input id='" + p.id + "' type='" + p.type + "' value='" + esc(p.value || "") + "'>";
+        html += "<input id='" + item.id + "' type='" + item.type + "' value='" + esc(item.value) + "'>";
       }
       html += "</div>";
     }
-    box.innerHTML = html;
+    row.innerHTML = html;
   }
 
   function getDynamicSummary() {
@@ -4890,31 +4789,77 @@ td { color: var(--ink); }
     return parts.join(" | ");
   }
 
-  function selectModule(mode, btn) {
-    currentMode = mode;
-    var all = document.querySelectorAll(".option-btn");
-    for (var i = 0; i < all.length; i++) all[i].classList.remove("active");
-    if (btn) {
-      btn.classList.add("active");
-    } else {
-      var target = document.querySelector('.option-btn[data-mode="' + mode + '"]');
-      if (target) target.classList.add("active");
+  function setDynamicParamsFromSummary(summary) {
+    if (!currentMode || !summary) return;
+    var list = moduleParamsConfig[currentMode] || [];
+    var chunks = summary.split(" | ");
+    for (var i = 0; i < chunks.length; i++) {
+      var idx = chunks[i].indexOf(": ");
+      if (idx === -1) continue;
+      var lbl = chunks[i].slice(0, idx);
+      var val = chunks[i].slice(idx + 2);
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].label === lbl && el(list[j].id)) el(list[j].id).value = val;
+      }
     }
-    el("workspace").style.display = "block";
-    el("wsTitle").textContent = "ÇALIŞMA ALANI: " + mode.toUpperCase();
-    el("selectedStatus").textContent = "Modül: " + mode;
-    renderDynamicParams(mode);
-
-    if (isGuestSession) {
-      setFb(GUEST_RESTRICTION_MSG, mode + " modülü seçildi. Analiz ve kayıt işlemleri için kayıt olmanız gerekiyor.");
-    } else {
-      setFb(mode + " seçildi.", "Adım 2: İlgili parametreleri düzenle veya analiz araçlarını çalıştır.");
-    }
-    logIt("Modül açıldı: " + mode);
   }
 
-  function parseFastaInput(rawText) {
-    var lines = String(rawText || "").split(/\r?\n/);
+  function applyPreset(kind) {
+    if (!requireRegisteredUser("Hızlı Örnek Seçimi")) return;
+    if (kind === "missense") {
+      selectModule("Mutasyon & Zincir", null);
+      el("geneInput").value = "TP53";
+      el("posInput").value = "5";
+      el("changeType").value = "Nokta Mutasyon";
+      el("newVal").value = "G";
+      el("seqInput").value = ">TP53_fragman\nATGGAGGAGCCGCAGTCAGATCCTAGC";
+      el("customDataInput").value = "12.4, 13.1, 12.8, 19.5";
+      el("noteInput").value = "TP53 kodon/baz 5 nokta mutasyon ve ölçüm kontrolü.";
+      setFb("TP53 Missense örneği yüklendi.");
+    } else if (kind === "nonsense") {
+      selectModule("Mutasyon & Zincir", null);
+      el("geneInput").value = "STOP_TEST";
+      el("posInput").value = "4";
+      el("changeType").value = "Nokta Mutasyon";
+      el("newVal").value = "A";
+      el("seqInput").value = "ATGGTAGAGCCGCAGTCAGATCCTAGC";
+      el("customDataInput").value = "9.8, 10.1, 10.0";
+      el("noteInput").value = "Erken STOP kodon oluşum testi.";
+      setFb("Erken STOP örneği yüklendi.");
+    } else if (kind === "plant") {
+      selectModule("Bitki / Eksplant", null);
+      el("speciesSelect").value = "arabidopsis_thaliana";
+      el("geneInput").value = "ARR1";
+      el("customDataInput").value = "4.2, 4.8, 5.1, 4.6";
+      el("noteInput").value = "MS ortamında sürgün rejenerasyonu gözlemi.";
+      setFb("Bitki MS + BAP/NAA örneği yüklendi.");
+    } else if (kind === "protocol") {
+      selectModule("Lab Protokol Kalkani", null);
+      el("geneInput").value = "PROT_01";
+      el("customDataInput").value = "98.2, 97.9, 98.5, 89.1";
+      el("noteInput").value = "İnkübasyon sıcaklığı sapması ve paralel örnek kontrolü.";
+      setFb("Protokol Sapması örneği yüklendi.");
+    }
+  }
+
+  function selectModule(mode, btn) {
+    currentMode = mode;
+    buildDynamicParams(mode);
+    var btns = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.remove("active");
+      if (btns[i].getAttribute("data-mode") === mode) btns[i].classList.add("active");
+    }
+    if (btn) btn.classList.add("active");
+    el("workspace").style.display = "block";
+    el("wsTitle").textContent = mode.toUpperCase() + " — ÇALIŞMA ALANI";
+    el("selectedStatus").textContent = "Modül: " + mode;
+    setFb(mode + " seçildi.", "Modüle özel parametreler hazırlandı.");
+    logIt("Modül seçildi: " + mode);
+  }
+
+  function parseFastaInput(raw) {
+    var lines = String(raw || "").trim().split(/\r?\n/);
     var header = "";
     var seqParts = [];
     for (var i = 0; i < lines.length; i++) {
@@ -4923,526 +4868,460 @@ td { color: var(--ink); }
       if (line.charAt(0) === ">") {
         if (!header) header = line.slice(1).trim();
       } else {
-        seqParts.push(line.replace(/\s+/g, "").toUpperCase());
+        seqParts.push(line.toUpperCase().replace(/\s+/g, ""));
       }
     }
     return { header: header, seq: seqParts.join("") };
   }
 
-  function extractCandidateGeneSymbol(rawText) {
-    var txt = String(rawText || "").trim();
-    if (!txt) return "";
-    var tokens = txt.split(/[^A-Za-z0-9_-]+/);
+  function extractCandidateGeneSymbol(labelText) {
+    var clean = String(labelText || "").trim();
+    if (!clean) return "";
+    var tokens = clean.split(/[\s|;:,/\\]+/);
     for (var i = 0; i < tokens.length; i++) {
-      var t = tokens[i].toUpperCase();
-      if (/^[A-Z][A-Z0-9-]{1,14}$/.test(t) && !/^(FASTA|ORNEK|FRAGMAN|EXON|CDS|MRNA|DNA|RNA|SEQ|SATIR)$/.test(t)) {
+      var t = tokens[i].replace(/[^A-Za-z0-9_-]/g, "").toUpperCase();
+      if (/^[A-Z][A-Z0-9_-]{1,14}$/.test(t) && t.indexOf("SATIR") !== 0 && t.indexOf("ORNEK") !== 0) {
         return t;
       }
     }
     return "";
   }
 
-  function getSeq() {
-    var resolved = resolveEffectiveSeqInput();
-    if (resolved.header && el("geneInput") && !el("geneInput").value.trim()) {
-      el("geneInput").value = resolved.header.slice(0, 24);
-    }
-    return resolved.seq;
-  }
-
-  function reverseComplementDNA(dnaSeq) {
-    var map = { A: "T", T: "A", G: "C", C: "G" };
-    var out = "";
-    for (var i = dnaSeq.length - 1; i >= 0; i--) {
-      out += map[dnaSeq[i]] || dnaSeq[i];
-    }
-    return out;
-  }
-
-  function translateRNA(rnaSeq, startIndex) {
-    var codons = [], aas = [];
-    for (var i = startIndex || 0; i + 2 < rnaSeq.length; i += 3) {
-      var c = rnaSeq.slice(i, i + 3);
-      codons.push(c);
+  function translateRNA(rna) {
+    var aas = [];
+    for (var i = 0; i + 2 < rna.length; i += 3) {
+      var c = rna.slice(i, i + 3);
       aas.push(CODON_TABLE[c] || "?");
     }
-    return { codons: codons, aas: aas };
+    return aas;
   }
 
   function findORFInFrame(seq, frameOffset) {
     var rna = seq.replace(/T/g, "U");
     var startIdx = -1;
     for (var i = frameOffset; i + 2 < rna.length; i += 3) {
-      if (rna.slice(i, i + 3) === "AUG") { startIdx = i; break; }
+      if (rna.slice(i, i + 3) === "AUG") {
+        startIdx = i;
+        break;
+      }
     }
     if (startIdx === -1) return null;
+
     var stopIdx = -1;
-    var orfAAs = [];
-    for (var j = startIdx; j + 2 < rna.length; j += 3) {
-      var codon = rna.slice(j, j + 3);
-      var aa = CODON_TABLE[codon] || "?";
-      orfAAs.push(aa);
-      if (aa === "STOP") { stopIdx = j; break; }
+    for (var j = startIdx + 3; j + 2 < rna.length; j += 3) {
+      var cod = rna.slice(j, j + 3);
+      if (cod === "UAA" || cod === "UAG" || cod === "UGA") {
+        stopIdx = j;
+        break;
+      }
     }
+    var endCodonPos = stopIdx !== -1 ? (stopIdx + 3) : (startIdx + Math.floor((rna.length - startIdx) / 3) * 3);
+    var orfRna = rna.slice(startIdx, endCodonPos);
+    var aas = translateRNA(orfRna);
+    var hasStop = stopIdx !== -1 && aas.length > 0 && aas[aas.length - 1] === "STOP";
+    var aaCount = hasStop ? (aas.length - 1) : aas.length;
     return {
+      frame: frameOffset + 1,
       startBase: startIdx + 1,
-      stopBase: stopIdx !== -1 ? (stopIdx + 3) : -1,
-      aaCount: stopIdx !== -1 ? (orfAAs.length - 1) : orfAAs.length,
-      peptide: orfAAs.join("-")
+      stopBase: stopIdx !== -1 ? (stopIdx + 1) : -1,
+      hasStop: hasStop,
+      aaCount: aaCount,
+      aas: aas
     };
-  }
-
-  function scanSixFrames() {
-    if (!requireRegisteredUser("6-Çerçeve ORF Taraması")) return;
-    var resolved = resolveEffectiveSeqInput();
-    var seq = resolved.seq;
-    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("6-çerçeve taraması için geçerli DNA veya RNA dizisi gir ya da dosya yükle.");
-      return;
-    }
-    var sig = resolved.sourceLabel + "|" + seq;
-    toggleResultBox("seqBox", "scanSixFrames", sig, function() {
-      var dna = seq.replace(/U/g, "T");
-      var rev = reverseComplementDNA(dna);
-      var candidates = [
-        { label: "+1 İleri", orf: findORFInFrame(dna, 0) },
-        { label: "+2 İleri", orf: findORFInFrame(dna, 1) },
-        { label: "+3 İleri", orf: findORFInFrame(dna, 2) },
-        { label: "-1 Ters Komplement", orf: findORFInFrame(rev, 0) },
-        { label: "-2 Ters Komplement", orf: findORFInFrame(rev, 1) },
-        { label: "-3 Ters Komplement", orf: findORFInFrame(rev, 2) }
-      ];
-      var bestIdx = -1, bestLen = -1;
-      for (var i = 0; i < candidates.length; i++) {
-        if (candidates[i].orf && candidates[i].orf.aaCount > bestLen) {
-          bestLen = candidates[i].orf.aaCount;
-          bestIdx = i;
-        }
-      }
-      var rows = "";
-      for (var j = 0; j < candidates.length; j++) {
-        var item = candidates[j];
-        var cls = (j === bestIdx) ? " class='best-row'" : "";
-        if (!item.orf) {
-          rows += "<tr><td>" + item.label + "</td><td>AUG yok</td><td>-</td><td>0</td><td>-</td></tr>";
-        } else {
-          rows += "<tr" + cls + "><td>" + item.label + (j === bestIdx ? " ★" : "") + "</td><td>#" + item.orf.startBase + "</td><td>" +
-            (item.orf.stopBase !== -1 ? ("#" + item.orf.stopBase) : "Bulunmadı") + "</td><td>" + item.orf.aaCount + " aa</td><td>" + esc(item.orf.peptide) + "</td></tr>";
-        }
-      }
-      var srcBadge = resolved.sourceLabel
-        ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
-        : "";
-      el("seqBox").innerHTML = "<strong>6-ÇERÇEVE (FORWARD + REVERSE) ORF TARAMASI (" + seq.length + " nt)</strong>" +
-        srcBadge +
-        "<table><tr><th>Çerçeve</th><th>Başlangıç</th><th>Bitiş</th><th>Uzunluk</th><th>Peptit Zinciri</th></tr>" + rows + "</table>";
-      setFb("6 okuma çerçevesi tarandı.", bestIdx !== -1 ? ("En uzun ORF: " + candidates[bestIdx].label) : "ORF bulunamadı.");
-    }, "6-çerçeve ORF sonucu gizlendi.");
-  }
-
-  function findAllORFs() {
-    if (!requireRegisteredUser("Tüm ORF Taraması")) return;
-    var resolved = resolveEffectiveSeqInput();
-    var seq = resolved.seq;
-    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("ORF taraması için geçerli DNA veya RNA dizisi gir ya da dosya yükle.");
-      return;
-    }
-    var sig = resolved.sourceLabel + "|" + seq;
-    toggleResultBox("seqBox", "findAllORFs", sig, function() {
-      var rna = seq.replace(/T/g, "U");
-      var list = [];
-      for (var frame = 0; frame < 3; frame++) {
-        var i = frame;
-        while (i + 2 < rna.length) {
-          if (rna.slice(i, i + 3) === "AUG") {
-            var aas = [], stopPos = -1, j = i;
-            for (; j + 2 < rna.length; j += 3) {
-              var aa = CODON_TABLE[rna.slice(j, j + 3)] || "?";
-              aas.push(aa);
-              if (aa === "STOP") { stopPos = j + 3; break; }
-            }
-            list.push({
-              frame: frame + 1,
-              start: i + 1,
-              end: stopPos !== -1 ? stopPos : (j),
-              hasStop: stopPos !== -1,
-              aaLen: stopPos !== -1 ? (aas.length - 1) : aas.length,
-              pep: aas.join("-")
-            });
-            i = stopPos !== -1 ? stopPos : (i + 3);
-          } else {
-            i += 3;
-          }
-        }
-      }
-      var srcBadge = resolved.sourceLabel
-        ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
-        : "";
-      if (!list.length) {
-        el("seqBox").innerHTML = "<strong>TÜM ORF TARAMASI:</strong>" + srcBadge + " Bu dizide başlangıç kodonu (AUG) bulunmadı.";
-        setFb("ORF bulunamadı.");
-        return;
-      }
-      var rows = "";
-      for (var k = 0; k < list.length; k++) {
-        var o = list[k];
-        rows += "<tr><td>Çerçeve +" + o.frame + "</td><td>#" + o.start + " - #" + o.end + "</td><td>" +
-          (o.hasStop ? "<span class='badge'>Tam ORF</span>" : "<span class='badge warn'>STOP Yok</span>") +
-          "</td><td>" + o.aaLen + " aa</td><td>" + esc(o.pep) + "</td></tr>";
-      }
-      el("seqBox").innerHTML = "<strong>BULUNAN TÜM ORF ADAYLARI (" + list.length + " Adet)</strong>" +
-        srcBadge +
-        "<table><tr><th>Çerçeve</th><th>Aralık</th><th>Durum</th><th>Uzunluk</th><th>Peptit</th></tr>" + rows + "</table>";
-      setFb(list.length + " ORF adayı bulundu.");
-    }, "Tüm ORF listesi gizlendi.");
   }
 
   function analyzeSeq() {
     if (!requireRegisteredUser("Dizi, ORF & Peptit Analizi")) return;
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
-    if (!seq) { setFb("Dizi boş — metin kutusuna dizi gir veya dizi içeren dosya yükle."); return; }
-    if (!/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçersiz dizi: yalnızca DNA (A,T,G,C) veya RNA (A,U,G,C) kullan.");
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçerli bir DNA veya RNA dizisi gir ya da dizi içeren dosya yükle.");
       return;
     }
     var sig = resolved.sourceLabel + "|" + seq;
     toggleResultBox("seqBox", "analyzeSeq", sig, function() {
-      var isRNA = seq.indexOf("U") !== -1;
-      var a = 0, tu = 0, g = 0, c = 0;
-      for (var i = 0; i < seq.length; i++) {
-        if (seq[i] === "A") a++;
-        else if (seq[i] === "T" || seq[i] === "U") tu++;
-        else if (seq[i] === "G") g++;
-        else if (seq[i] === "C") c++;
-      }
-      var gcPct = ((g + c) / seq.length * 100).toFixed(1);
-      var tm = !isRNA ? (seq.length < 14 ? (2 * (a + tu) + 4 * (g + c)).toFixed(1) : (64.9 + 41 * (g + c - 16.4) / seq.length).toFixed(1)) + " °C" : "RNA";
+      var counts = { A:0, T:0, U:0, G:0, C:0 };
+      for (var i = 0; i < seq.length; i++) counts[seq[i]]++;
+      var gc = (((counts.G + counts.C) / seq.length) * 100).toFixed(1);
       var rna = seq.replace(/T/g, "U");
-      var tr = translateRNA(rna, 0);
-      var orf = findORFInFrame(seq, 0);
+      var aas = translateRNA(rna);
+      var stopPos = [];
       var chips = "";
-      var showLimit = Math.min(tr.codons.length, 100);
-      for (var k = 0; k < showLimit; k++) {
-        var isStop = tr.aas[k] === "STOP";
-        chips += "<span class='codon-chip" + (isStop ? " stop-c" : "") + "'>" + tr.codons[k] + "→" + tr.aas[k] + "</span>";
+      for (var j = 0; j < aas.length; j++) {
+        var cod = rna.slice(j * 3, j * 3 + 3);
+        var isStop = aas[j] === "STOP";
+        if (isStop) stopPos.push("#" + (j + 1) + " (" + cod + ")");
+        chips += "<span class='codon-chip" + (isStop ? " stop-c" : "") + "'>" + cod + "→" + aas[j] + "</span>";
       }
-      if (tr.codons.length > showLimit) {
-        chips += "<span class='small-note'> ... (+" + (tr.codons.length - showLimit) + " kodon)</span>";
-      }
+      var orf1 = findORFInFrame(seq, 0);
+      var orfInfo = orf1
+        ? ("Çerçeve-1 ORF: Başlangıç AUG #" + orf1.startBase + " | " + (orf1.stopBase !== -1 ? ("Bitiş STOP #" + orf1.stopBase) : "STOP yok") + " | Uzunluk: " + orf1.aaCount + " aa")
+        : "Çerçeve-1 ORF: Başlangıç AUG bulunamadı";
+
       var srcBadge = resolved.sourceLabel
         ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
         : "";
+      var headerLine = resolved.header ? ("<div><b>Başlık:</b> " + esc(resolved.header) + "</div>") : "";
+
       el("seqBox").innerHTML =
-        "<strong>TÜR:</strong> " + (isRNA ? "RNA" : "DNA") + " | <strong>UZUNLUK:</strong> " + seq.length + " nt" +
-        srcBadge +
-        "<table><tr><th>A</th><th>" + (isRNA ? "U" : "T") + "</th><th>G</th><th>C</th><th>GC%</th><th>Tm</th></tr>" +
-        "<tr><td>" + a + "</td><td>" + tu + "</td><td>" + g + "</td><td>" + c + "</td><td>%" + gcPct + "</td><td>" + tm + "</td></tr></table>" +
-        "<div style='margin-top:6px'><b>Peptit Özeti:</b> " + summarizePeptide(tr.aas) + "</div>" +
-        "<div style='margin-top:4px'><b>ORF (Çerçeve 1):</b> " + (orf ? ("AUG #" + orf.startBase + " → " + (orf.stopBase !== -1 ? ("STOP #" + orf.stopBase) : "STOP yok") + " (" + orf.aaCount + " aa)") : "AUG bulunmadı") + "</div>" +
-        buildSeqStrip(seq) +
-        "<div style='margin-top:6px'><b>Kodonlar:</b><br>" + chips + "</div>";
-      setFb("Dizi, ORF ve peptit analizi tamamlandı.", "GC oranı %" + gcPct + " | " + summarizePeptide(tr.aas));
-      logIt("Dizi analiz edildi (" + seq.length + " nt).");
-    }, "Dizi, ORF & peptit sonucu gizlendi.");
+        "<strong>DİZİ, ORF &amp; PEPTİT ANALİZİ (" + seq.length + " baz)</strong>" +
+        srcBadge + headerLine +
+        "<div style='margin-top:4px'>A:" + counts.A + " | T:" + counts.T + " | U:" + counts.U + " | G:" + counts.G + " | C:" + counts.C + " | <b>GC%: %" + gc + "</b></div>" +
+        "<div style='margin-top:4px'><b>" + esc(orfInfo) + "</b></div>" +
+        "<div style='margin-top:4px'><b>Peptit Özeti:</b> " + esc(summarizePeptide(aas)) + "</div>" +
+        "<div style='margin-top:4px'><b>STOP Kodon:</b> " + (stopPos.length ? esc(stopPos.join(", ")) : "Yok") + "</div>" +
+        "<div style='margin-top:6px'>" + (chips || "Tam kodon (3'lü) yok.") + "</div>" +
+        buildSeqStrip(seq);
+      setFb("Dizi, ORF ve peptit analiz edildi.", "GC%: %" + gc + " | " + aas.length + " kodon");
+    }, "Dizi, ORF & peptit analizi gizlendi.");
   }
 
-  function complementSeq() {
-    if (!requireRegisteredUser("Komplementer & mRNA Dönüşümü")) return;
+  function scanSixFrames() {
+    if (!requireRegisteredUser("6-Çerçeve ORF Tarama")) return;
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
     if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA veya RNA dizisi gir ya da dizi içeren dosya yükle.");
+      setFb("6-çerçeve tarama için geçerli bir DNA veya RNA dizisi gir ya da dosya yükle.");
       return;
     }
     var sig = resolved.sourceLabel + "|" + seq;
-    toggleResultBox("seqBox", "complementSeq", sig, function() {
-      var dna = seq.replace(/U/g, "T");
-      var map = { A: "T", T: "A", G: "C", C: "G" };
-      var comp = "";
-      for (var i = 0; i < dna.length; i++) comp += map[dna[i]];
-      var revComp = comp.split("").reverse().join("");
-      var mrna = dna.replace(/T/g, "U");
+    toggleResultBox("seqBox", "scanSixFrames", sig, function() {
+      var compMap = { A:"T", T:"A", U:"A", G:"C", C:"G" };
+      var revComp = "";
+      for (var i = seq.length - 1; i >= 0; i--) revComp += (compMap[seq[i]] || "N");
+
+      var frames = [
+        { name: "+1 (5'→3')", s: seq },
+        { name: "+2 (5'→3')", s: seq.slice(1) },
+        { name: "+3 (5'→3')", s: seq.slice(2) },
+        { name: "-1 (RevComp)", s: revComp },
+        { name: "-2 (RevComp)", s: revComp.slice(1) },
+        { name: "-3 (RevComp)", s: revComp.slice(2) }
+      ];
+
+      var rows = "";
+      var bestIdx = -1;
+      var bestLen = -1;
+      var foundList = [];
+
+      for (var f = 0; f < frames.length; f++) {
+        var rna = frames[f].s.replace(/T/g, "U");
+        var st = -1;
+        for (var k = 0; k + 2 < rna.length; k += 3) {
+          if (rna.slice(k, k + 3) === "AUG") { st = k; break; }
+        }
+        if (st === -1) {
+          rows += "<tr><td>" + esc(frames[f].name) + "</td><td>AUG yok</td><td>-</td><td>0 aa</td><td>-</td></tr>";
+          continue;
+        }
+        var sp = -1;
+        for (var m = st + 3; m + 2 < rna.length; m += 3) {
+          var cd = rna.slice(m, m + 3);
+          if (cd === "UAA" || cd === "UAG" || cd === "UGA") { sp = m; break; }
+        }
+        var endPos = sp !== -1 ? (sp + 3) : (st + Math.floor((rna.length - st) / 3) * 3);
+        var aaCnt = Math.floor((endPos - st) / 3) - (sp !== -1 ? 1 : 0);
+        if (aaCnt > bestLen) { bestLen = aaCnt; bestIdx = f; }
+        foundList.push(frames[f].name + " (" + aaCnt + " aa)");
+        rows +=
+          "<tr id='sfRow_" + f + "'><td><b>" + esc(frames[f].name) + "</b></td>" +
+          "<td>#" + (st + 1) + " (AUG)</td>" +
+          "<td>" + (sp !== -1 ? ("#" + (sp + 1) + " (STOP)") : "STOP yok") + "</td>" +
+          "<td><b>" + aaCnt + " aa</b></td>" +
+          "<td>" + (sp !== -1 ? "<span class='badge'>Kapalı ORF</span>" : "<span class='badge warn'>Açık</span>") + "</td></tr>";
+      }
+
       var srcBadge = resolved.sourceLabel
         ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
         : "";
+
       el("seqBox").innerHTML =
-        srcBadge +
-        "<strong>5'→3' KODLAYAN:</strong> " + esc(dna) + "<br>" +
-        "<strong>3'→5' KOMPLEMENTER:</strong> " + esc(comp) + "<br>" +
-        "<strong>5'→3' TERS KOMPLEMENT:</strong> " + esc(revComp) + "<br>" +
-        "<strong>mRNA TRANSKRİPTİ:</strong> " + esc(mrna);
-      setFb("Komplementer ve mRNA üretildi.", "5'→3' ters komplement ve mRNA zinciri hazır.");
-    }, "Komplementer & mRNA sonucu gizlendi.");
+        "<strong>6-ÇERÇEVE ORF TARAMASI</strong>" + srcBadge +
+        "<table><tr><th>Çerçeve</th><th>Başlangıç</th><th>Bitiş</th><th>Uzunluk</th><th>Durum</th></tr>" + rows + "</table>" +
+        "<div style='margin-top:6px'><b>En Uzun Aday:</b> " + (bestIdx !== -1 ? (esc(frames[bestIdx].name) + " — " + bestLen + " aa") : "AUG bulunamadı") + "</div>";
+
+      if (bestIdx !== -1 && el("sfRow_" + bestIdx)) el("sfRow_" + bestIdx).classList.add("best-row");
+      setFb("6-çerçeve ORF taraması tamamlandı.", foundList.length ? ("Bulunan: " + foundList.join(", ")) : "Başlangıç AUG bulunamadı.");
+    }, "6-çerçeve ORF taraması gizlendi.");
+  }
+
+  function findAllORFs() {
+    if (!requireRegisteredUser("Tüm ORF'ler Tarama")) return;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("ORF taraması için geçerli bir DNA veya RNA dizisi gir ya da dosya yükle.");
+      return;
+    }
+    var sig = resolved.sourceLabel + "|" + seq;
+    toggleResultBox("seqBox", "findAllORFs", sig, function() {
+      var rna = seq.replace(/T/g, "U");
+      var orfs = [];
+      for (var frame = 0; frame < 3; frame++) {
+        for (var i = frame; i + 2 < rna.length; i += 3) {
+          if (rna.slice(i, i + 3) === "AUG") {
+            var stopPos = -1;
+            for (var j = i + 3; j + 2 < rna.length; j += 3) {
+              var cod = rna.slice(j, j + 3);
+              if (cod === "UAA" || cod === "UAG" || cod === "UGA") {
+                stopPos = j;
+                break;
+              }
+            }
+            var endIdx = stopPos !== -1 ? (stopPos + 3) : (i + Math.floor((rna.length - i) / 3) * 3);
+            var aaLen = Math.floor((endIdx - i) / 3) - (stopPos !== -1 ? 1 : 0);
+            orfs.push({
+              frame: frame + 1,
+              start: i + 1,
+              stop: stopPos !== -1 ? (stopPos + 1) : null,
+              aaLen: aaLen,
+              closed: stopPos !== -1
+            });
+          }
+        }
+      }
+
+      if (!orfs.length) {
+        el("seqBox").innerHTML = "<strong>TÜM ORF'LER (ÇERÇEVE +1 / +2 / +3):</strong> Dizi içinde başlangıç (ATG/AUG) kodonu bulunamadı.";
+        setFb("ORF bulunamadı.");
+        return;
+      }
+
+      orfs.sort(function(a, b) { return b.aaLen - a.aaLen; });
+      var rows = "";
+      for (var k = 0; k < orfs.length; k++) {
+        var o = orfs[k];
+        rows +=
+          "<tr" + (k === 0 ? " class='best-row'" : "") + "><td>+" + o.frame + "</td>" +
+          "<td>#" + o.start + " (AUG)</td>" +
+          "<td>" + (o.stop ? ("#" + o.stop + " (STOP)") : "STOP yok") + "</td>" +
+          "<td><b>" + o.aaLen + " aa</b></td>" +
+          "<td>" + (o.closed ? "<span class='badge'>Kapalı ORF</span>" : "<span class='badge warn'>STOP Yok</span>") + "</td></tr>";
+      }
+
+      var srcBadge = resolved.sourceLabel
+        ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
+        : "";
+
+      el("seqBox").innerHTML =
+        "<strong>TÜM ORF ADAYLARI (" + orfs.length + " Adet — En Uzun Üstte)</strong>" + srcBadge +
+        "<table><tr><th>Çerçeve</th><th>Başlangıç</th><th>Bitiş</th><th>Peptit</th><th>Durum</th></tr>" + rows + "</table>";
+      setFb(orfs.length + " ORF adayı listelendi.", "En uzun ORF: +" + orfs[0].frame + " çerçevede " + orfs[0].aaLen + " aa");
+    }, "Tüm ORF'ler listesi gizlendi.");
+  }
+
+  function mutateSeq(seq, pos1, type, val) {
+    var idx = pos1 - 1;
+    var cleanVal = String(val || "").toUpperCase().replace(/[^ATUGC]/g, "");
+    if (type === "Nokta Mutasyon") {
+      if (!cleanVal || idx < 0 || idx >= seq.length) return null;
+      return seq.slice(0, idx) + cleanVal[0] + seq.slice(idx + 1);
+    }
+    if (type === "Ekleme (Insertion)") {
+      if (!cleanVal || idx < 0 || idx > seq.length) return null;
+      return seq.slice(0, idx) + cleanVal + seq.slice(idx);
+    }
+    if (type === "Silme (Deletion)") {
+      if (idx < 0 || idx >= seq.length) return null;
+      var delLen = cleanVal.length > 0 ? Math.min(cleanVal.length, seq.length - idx) : 1;
+      return seq.slice(0, idx) + seq.slice(idx + delLen);
+    }
+    if (type === "Knockout") {
+      return "TAG" + seq.slice(3);
+    }
+    if (type === "Asiri Ifade") {
+      var unit = seq.slice(0, Math.min(seq.length, 9));
+      return unit + unit + seq;
+    }
+    return seq;
   }
 
   function showMutant() {
     if (!requireRegisteredUser("Mutant & AA Analizi")) return;
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
-    var pos = Number(el("posInput").value);
-    var cType = el("changeType").value;
-    var rawInsert = (el("newVal").value || "").toUpperCase().replace(/[^ATUGC]/g, "");
-    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Önce geçerli DNA veya RNA dizisi gir ya da dizi içeren dosya yükle.");
+    var pos = parseInt(el("posInput").value, 10);
+    var type = el("changeType").value;
+    var val = el("newVal").value;
+
+    if (!seq || !/^[ATUGC]+$/.test(seq)) {
+      setFb("Önce geçerli bir DNA/RNA dizisi gir veya dizi içeren dosya yükle.");
       return;
     }
-    if (!pos || pos < 1 || pos > seq.length) {
-      setFb("Pozisyon 1 ile " + seq.length + " arasında olmalı.");
+    var mut = mutateSeq(seq, pos, type, val);
+    if (mut === null) {
+      setFb("Pozisyon veya yeni baz değeri geçersiz.");
       return;
     }
 
-    var sig = resolved.sourceLabel + "|" + seq + "|" + pos + "|" + cType + "|" + rawInsert;
+    var sig = resolved.sourceLabel + "|" + seq + "|" + pos + "|" + type + "|" + val;
     toggleResultBox("seqBox", "showMutant", sig, function() {
-      var isRNA = seq.indexOf("U") !== -1;
-      var mutSeq = "";
-      var mutHighlight = "";
-      var opLabel = "";
-      var isFrameshift = false;
-
-      if (cType === "Ekleme (Insertion)") {
-        var ins = rawInsert || (isRNA ? "U" : "G");
-        if (!isRNA) ins = ins.replace(/U/g, "T"); else ins = ins.replace(/T/g, "U");
-        mutSeq = seq.slice(0, pos) + ins + seq.slice(pos);
-        mutHighlight = esc(seq.slice(0, pos)) + "<span class='mut-mark'>+" + esc(ins) + "</span>" + esc(seq.slice(pos));
-        opLabel = "Ekleme (+" + ins.length + " nt @ #" + pos + ")";
-        isFrameshift = (ins.length % 3 !== 0);
-      } else if (cType === "Silme (Deletion)") {
-        var delCount = Math.min(Math.max(1, rawInsert.length || 1), seq.length - pos + 1);
-        var deletedPart = seq.slice(pos - 1, pos - 1 + delCount);
-        mutSeq = seq.slice(0, pos - 1) + seq.slice(pos - 1 + delCount);
-        mutHighlight = esc(seq.slice(0, pos - 1)) + "<span class='mut-mark'>-" + esc(deletedPart) + "</span>" + esc(seq.slice(pos - 1 + delCount));
-        opLabel = "Silme (-" + delCount + " nt: " + deletedPart + " @ #" + pos + ")";
-        isFrameshift = (delCount % 3 !== 0);
-      } else {
-        var nb = (rawInsert.charAt(0) || (isRNA ? "U" : "G"));
-        if (!isRNA && nb === "U") nb = "T";
-        if (isRNA && nb === "T") nb = "U";
-        mutSeq = seq.slice(0, pos - 1) + nb + seq.slice(pos);
-        mutHighlight = esc(seq.slice(0, pos - 1)) + "<span class='mut-mark'>" + esc(nb) + "</span>" + esc(seq.slice(pos));
-        opLabel = "Nokta Mutasyon (#" + pos + ": " + seq[pos - 1] + " → " + nb + ")";
-      }
-
-      var wtTr = translateRNA(seq.replace(/T/g, "U"), 0);
-      var mtTr = translateRNA(mutSeq.replace(/T/g, "U"), 0);
-
-      var codonIdx = Math.floor((pos - 1) / 3);
-      var wtCodon = wtTr.codons[codonIdx] || "-";
-      var mtCodon = mtTr.codons[codonIdx] || "-";
-      var wtAA = wtTr.aas[codonIdx] || "-";
-      var mtAA = mtTr.aas[codonIdx] || "-";
-
-      var effect = "Okuma çerçevesi dışında / eksik kodon";
-      var badgeCls = "badge";
-      if (isFrameshift) {
-        effect = "Frameshift (Çerçeve Kayması) — " + codonIdx + ". kodondan itibaren tüm zincir kaydı";
-        badgeCls = "badge stop";
-      } else if (cType === "Ekleme (Insertion)" || cType === "Silme (Deletion)") {
-        effect = "In-Frame Indel (3'ün katı baz değişimi — okuma çerçevesi korundu)";
-        badgeCls = "badge warn";
-      } else if (wtCodon !== "-" && mtCodon !== "-") {
-        if (wtAA === mtAA) {
-          effect = "Sessiz (Silent) Mutasyon — Amino asit değişmedi";
-        } else if (mtAA === "STOP") {
-          effect = "Anlamsız (Nonsense) Mutasyon — Erken STOP kodonu!";
-          badgeCls = "badge stop";
-        } else {
-          effect = "Yanlış Anlamlı (Missense) Mutasyon — Protein yapısı değişebilir";
-          badgeCls = "badge warn";
+      var wtAA = translateRNA(seq.replace(/T/g, "U"));
+      var mutAA = translateRNA(mut.replace(/T/g, "U"));
+      var maxLen = Math.max(wtAA.length, mutAA.length);
+      var diffs = [];
+      var earlyStopAA = -1;
+      for (var i = 0; i < maxLen; i++) {
+        var w = wtAA[i] || "-";
+        var m = mutAA[i] || "-";
+        if (w !== m) {
+          diffs.push("#" + (i + 1) + ": " + w + "→" + m);
+          if (m === "STOP" && earlyStopAA === -1) earlyStopAA = i + 1;
         }
       }
+
+      var isFrameshift = (type === "Ekleme (Insertion)" || type === "Silme (Deletion)") &&
+        (Math.abs(mut.length - seq.length) % 3 !== 0);
+
+      var mutBadge = isFrameshift
+        ? " <span class='badge stop'>FRAMESHIFT</span>"
+        : (earlyStopAA !== -1 ? " <span class='badge stop'>ERKEN STOP (AA #" + earlyStopAA + ")</span>" : (diffs.length ? " <span class='badge warn'>AA DEĞİŞİMİ</span>" : " <span class='badge'>SESSİZ / NÖTR</span>"));
 
       var srcBadge = resolved.sourceLabel
         ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
         : "";
 
+      var highlightedMut = "";
+      for (var k = 0; k < mut.length; k++) {
+        var isChangedBase = (type === "Nokta Mutasyon" && k === pos - 1) ||
+          (type === "Ekleme (Insertion)" && k >= pos - 1 && k < pos - 1 + Math.max(1, String(val || "").replace(/[^ATUGC]/g, "").length)) ||
+          (type === "Knockout" && k < 3);
+        highlightedMut += isChangedBase ? ("<span class='mut-mark'>" + esc(mut[k]) + "</span>") : esc(mut[k]);
+      }
+
       el("seqBox").innerHTML =
-        "<strong>İŞLEM:</strong> " + esc(opLabel) + " <span class='" + badgeCls + "'>" + esc(effect) + "</span><br>" +
+        "<strong>YABAN TİP vs. MUTANT (" + esc(type) + ")</strong>" + mutBadge +
         srcBadge +
-        "<strong>ORİJİNAL (" + seq.length + " nt):</strong> " + esc(seq) + "<br>" +
-        "<strong>MUTANT (" + mutSeq.length + " nt):</strong> " + mutHighlight + "<br>" +
-        "<strong>HEDEF KODON #" + (codonIdx + 1) + ":</strong> " + wtCodon + " (" + wtAA + ") → " + mtCodon + " (" + mtAA + ")<br>" +
-        "<strong>ORİJİNAL PEPTİT:</strong> " + esc(wtTr.aas.join("-") || "-") + "<br>" +
-        "<strong>MUTANT PEPTİT:</strong> " + esc(mtTr.aas.join("-") || "-");
-      setFb("Mutasyon ve frameshift analizi tamamlandı.", effect);
-      logIt("Mutasyon incelendi: " + opLabel);
-    }, "Mutant & AA sonucu gizlendi.");
-  }
-
-  function fetchGene() {
-    if (!requireRegisteredUser("Canlı Gen Verisi Sorgulama")) return;
-    var ctx = getActiveUploadedContext();
-    var rawInput = (el("geneInput").value || "").trim();
-    if (!rawInput && ctx && ctx.item && ctx.item.label) {
-      rawInput = ctx.item.label;
-      el("geneInput").value = extractCandidateGeneSymbol(rawInput) || rawInput.slice(0, 24);
-    }
-    var g = extractCandidateGeneSymbol(rawInput) || rawInput.toUpperCase();
-    var sp = el("speciesSelect").value;
-    if (!g) { setFb("Gen sembolü boş — örneğin TP53, BRCA1, INS yaz."); return; }
-
-    var sig = sp + "|" + g;
-    var box = el("liveBox");
-    var stateKey = "liveBox::fetchGene";
-    if (box && box.style.display !== "none" && box.classList.contains("has-result") && boxToggleState[stateKey] === sig) {
-      box.classList.remove("has-result");
-      box.style.display = "none";
-      delete boxToggleState[stateKey];
-      setFb("Canlı gen verisi gizlendi.", "Tekrar basarsan yeniden açılır.");
-      return;
-    }
-
-    el("liveBox").innerHTML = "<strong>" + esc(g) + "</strong> (" + esc(sp) + ") için canlı Ensembl verisi çekiliyor...";
-    markResultBox("liveBox");
-    boxToggleState[stateKey] = sig;
-    setFb("Canlı gen verisi isteniyor...", "Ensembl REST API sorgulanıyor: " + g);
-
-    fetch("https://rest.ensembl.org/xrefs/symbol/" + encodeURIComponent(sp) + "/" + encodeURIComponent(g) + "?content-type=application/json")
-      .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function(list) {
-        if (!Array.isArray(list) || !list.length) throw new Error("Gen bulunamadı");
-        return fetch("https://rest.ensembl.org/lookup/id/" + encodeURIComponent(list[0].id) + "?content-type=application/json");
-      })
-      .then(function(r2) { if (!r2.ok) throw new Error("HTTP " + r2.status); return r2.json(); })
-      .then(function(info) {
-        var lenBp = (info.end && info.start) ? (Number(info.end) - Number(info.start) + 1).toLocaleString("tr-TR") + " bp" : "-";
-        el("liveBox").innerHTML =
-          "<strong>CANLI ENSEMBL GEN VERİSİ: " + esc(info.display_name || g) + "</strong>" +
-          "<table><tr><th>Ensembl ID</th><th>Biyotip</th><th>Kromozom Konumu</th><th>Gen Uzunluğu</th></tr>" +
-          "<tr><td>" + esc(info.id || "-") + "</td><td>" + esc(info.biotype || "-") + "</td><td>Chr " + esc(info.seq_region_name || "-") + ":" + esc(info.start || "-") + "-" + esc(info.end || "-") + "</td><td>" + esc(lenBp) + "</td></tr></table>" +
-          "<div style='margin-top:6px'><strong>Tanım:</strong> " + esc(info.description || "Tanım yok") + "</div>";
-        setFb(g + " canlı gen verisi getirildi.", "Kromozom " + (info.seq_region_name || "-") + " konumu doğrulandı.");
-        logIt("Ensembl verisi alındı: " + g);
-      })
-      .catch(function(err) {
-        el("liveBox").innerHTML = "<strong>Canlı veri uyarısı (" + esc(g) + "):</strong> " + esc(err.message) +
-          "<br><span class='small-note'>İpucu: Canlı sorgu için geçerli bir resmi gen sembolü (ör. TP53, BRCA1, EGFR, INS, WUSCHEL) kullanın.</span>";
-        setFb("Canlı veri alınamadı (" + err.message + ")");
-      });
+        "<div style='margin-top:6px'><b>Dizi Uzunluğu:</b> " + seq.length + " nt → " + mut.length + " nt (" + (mut.length - seq.length >= 0 ? "+" : "") + (mut.length - seq.length) + " baz)</div>" +
+        "<div><b>Yaban Tip:</b> " + esc(seq) + "</div>" +
+        "<div><b>Mutant:</b> " + highlightedMut + "</div>" +
+        "<div style='margin-top:6px'><b>WT Peptit:</b> " + esc(wtAA.join("-") || "-") + "</div>" +
+        "<div><b>Mutant Peptit:</b> " + esc(mutAA.join("-") || "-") + "</div>" +
+        "<div style='margin-top:4px'><b>Mutant Peptit Özeti:</b> " + esc(summarizePeptide(mutAA)) + "</div>" +
+        "<div style='margin-top:4px'><b>AA Farkları:</b> " + (diffs.length ? esc(diffs.join(", ")) : "Fark yok") + "</div>";
+      setFb("Mutant ve amino asit zinciri karşılaştırıldı.", diffs.length ? ("AA farkı: " + diffs.join(", ")) : "Amino asit zinciri değişmedi.");
+    }, "Mutant & AA karşılaştırması gizlendi.");
   }
 
   function runSim() {
-    if (!requireRegisteredUser("Simülasyon Çalıştırma")) return;
-    if (!currentMode) { setFb("Önce üstten bir modül seç."); return; }
-    var ctx = getActiveUploadedContext();
-    var g = (el("geneInput").value || (ctx && ctx.item.label) || "TP53").trim().toUpperCase();
-    var tag = (el("tagInput").value || (ctx && ctx.file.name) || "").trim();
-    var sp = el("speciesSelect").value;
-    var ct = el("changeType").value;
-    var pos = el("posInput").value || "1";
+    if (!requireRegisteredUser("Simülasyon")) return;
+    if (!currentMode) { setFb("Önce bir modül seç."); return; }
+    var gene = (el("geneInput").value || "GEN").trim().toUpperCase();
+    var type = el("changeType").value;
+    var pos = el("posInput").value;
     var dyn = getDynamicSummary();
-    var insight = buildModuleBiologicalInsight(currentMode);
+    var bioInsight = buildModuleBiologicalInsight(currentMode);
+    var steps = modeStepsMap[currentMode] || ["Adım 1 tamamlandı.", "Adım 2 tamamlandı."];
 
-    var sig = currentMode + "|" + g + "|" + tag + "|" + sp + "|" + ct + "|" + pos + "|" + dyn;
+    var sig = currentMode + "|" + gene + "|" + type + "|" + pos + "|" + dyn;
     toggleResultBox("resultBox", "runSim", sig, function() {
-      var steps = modeStepsMap[currentMode] || [];
-      var html = "<strong>MODÜL:</strong> " + esc(currentMode) + (tag ? (" <span class='badge'>" + esc(tag) + "</span>") : "") +
-        "<br><strong>TÜR / GEN:</strong> " + esc(sp) + " | " + esc(g) + " | " + esc(ct) + " (#" + esc(pos) + ")" +
-        "<br><strong>PARAMETRELER:</strong> " + esc(dyn || "-") +
-        (insight ? ("<br><strong>BİYOLOJİK YORUM:</strong> <span style='color:#6ee7b7'>" + esc(insight) + "</span>") : "") +
-        "<div style='margin-top:8px'><strong>KONTROL LİSTESİ:</strong></div>";
+      var listHtml = "";
       for (var i = 0; i < steps.length; i++) {
-        html += "<label class='chk-row'><input type='checkbox' onchange='onStepCheck()'> <span>" + esc(steps[i]) + "</span></label>";
+        listHtml += "<label class='chk-row'><input type='checkbox'><span>" + esc(steps[i]) + "</span></label>";
       }
-      el("resultBox").innerHTML = html;
-      setFb("Simülasyon tamamlandı.", insight || (currentMode + " kontrol listesi oluşturuldu."));
-      logIt("Simülasyon çalıştırıldı: " + currentMode + " / " + g);
+
+      el("resultBox").innerHTML =
+        "<strong>" + esc(currentMode) + " — " + esc(gene) + " (" + esc(type) + " @ " + esc(pos) + ")</strong>" +
+        (dyn ? "<div class='small-note' style='margin-top:4px'>" + esc(dyn) + "</div>" : "") +
+        (bioInsight ? "<div style='margin-top:6px'><span class='badge'>Biyolojik Yorum: " + esc(bioInsight) + "</span></div>" : "") +
+        "<div style='margin-top:8px'>" + listHtml + "</div>";
+      setFb(currentMode + " simülasyonu hazır.", gene + " için kontrol listesi oluşturuldu.");
+      logIt(currentMode + " simülasyonu çalıştırıldı: " + gene);
     }, "Simülasyon kontrol listesi gizlendi.");
   }
 
-  function onStepCheck() {
-    var boxes = document.querySelectorAll("#resultBox input[type='checkbox']");
-    var done = 0;
-    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) done++;
-    setFb("Kontrol adımı: " + done + "/" + boxes.length, "İlerleme: %" + Math.round((done / (boxes.length || 1)) * 100));
-  }
-
-  function saveStorage() {
-    if (!hasVerifiedAccountSession()) return;
-    try {
-      var plain = JSON.stringify(records);
-      var cipher = encryptPayload(plain, activeSessionKey);
-      localStorage.setItem(getUserVaultKey(), cipher);
-    } catch (e) {}
-    refreshStats();
-  }
-
-  function loadStorage() {
-    if (!hasVerifiedAccountSession()) {
-      records = [];
-      drawRecs();
-      return;
+  function fetchGene() {
+    if (!requireRegisteredUser("Canlı Gen Verisi")) return;
+    var rawInput = (el("geneInput").value || "").trim();
+    var ctx = getActiveUploadedContext();
+    var g = extractCandidateGeneSymbol(rawInput) || rawInput.toUpperCase();
+    if (!g && ctx && ctx.item && ctx.item.label) {
+      g = extractCandidateGeneSymbol(ctx.item.label) || ctx.item.label.toUpperCase();
     }
-    try {
-      var raw = localStorage.getItem(getUserVaultKey());
-      if (raw) {
-        var decrypted = decryptPayload(raw, activeSessionKey);
-        var arr = JSON.parse(decrypted);
-        if (Array.isArray(arr)) records = arr;
+    if (!g) { setFb("Gen sembolü gir."); return; }
+    if (el("geneInput")) el("geneInput").value = g;
+    var sp = el("speciesSelect").value;
+    var url = "https://rest.ensembl.org/xrefs/symbol/" + encodeURIComponent(sp) + "/" + encodeURIComponent(g) + "?content-type=application/json";
+
+    markResultBox("liveBox");
+    el("liveBox").innerHTML = "<strong>" + esc(g) + "</strong> aranıyor...";
+    setFb(g + " için Ensembl sorgusu başlatıldı.");
+
+    fetch(url).then(function(res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data) {
+      if (!Array.isArray(data) || !data.length) {
+        el("liveBox").innerHTML = "<strong>" + esc(g) + "</strong>: Kayıt bulunamadı.";
+        setFb(g + " bulunamadı.");
+        return;
       }
-    } catch (e) {
-      records = [];
-    }
-    drawRecs();
-  }
-
-  function updateEditUI() {
-    if (editingIndex !== null) {
-      el("saveBtn").textContent = "GÜNCELLE (#" + (editingIndex + 1) + ")";
-      el("cancelEditBtn").style.display = "inline-block";
-    } else {
-      el("saveBtn").textContent = "KAYDA EKLE";
-      el("cancelEditBtn").style.display = "none";
-    }
+      var top = data[0];
+      el("liveBox").innerHTML =
+        "<strong>" + esc(g) + " (" + esc(sp) + ")</strong>" +
+        "<br><b>ID:</b> " + esc(top.id || "-") +
+        "<br><b>Açıklama:</b> " + esc(top.description || "Tanım yok");
+      setFb(g + " canlı verisi alındı.", (top.id || g) + " bulundu.");
+      logIt("Canlı gen verisi alındı: " + g);
+    }).catch(function(err) {
+      el("liveBox").innerHTML = "<strong>" + esc(g) + "</strong>: Veri alınamadı (" + esc(err.message) + ").";
+      setFb("Canlı veri alınamadı.");
+    });
   }
 
   function saveRec() {
-    if (!requireRegisteredUser("Kayda Ekleme")) return;
-    if (!currentMode) { setFb("Önce üstten bir modül seç."); return; }
-    var ctx = getActiveUploadedContext();
-    var resolvedSeq = resolveEffectiveSeqInput();
-    var resolvedNum = resolveEffectiveNumericData();
-
-    var g = (el("geneInput").value || (ctx && ctx.item.label) || "TP53").trim().toUpperCase();
-    var item = {
+    if (!requireRegisteredUser("Kayda Ekle")) return;
+    if (!currentMode) { setFb("Önce bir modül seç."); return; }
+    var gene = (el("geneInput").value || "GEN").trim().toUpperCase();
+    var tag = (el("tagInput").value || "").trim();
+    var type = el("changeType").value;
+    var pos = el("posInput").value;
+    var rec = {
       time: new Date().toLocaleString("tr-TR"),
       mode: currentMode,
-      tag: (el("tagInput").value || (ctx && ctx.file.name) || "").trim(),
+      tag: tag,
       species: el("speciesSelect").value,
-      variant: g + " (" + el("changeType").value + " #" + (el("posInput").value || "1") + ")",
+      variant: gene + " (" + type + " @ " + pos + ")",
       params: getDynamicSummary(),
-      customData: resolvedNum.rawText,
-      seq: resolvedSeq.seq,
-      note: (el("noteInput").value || (ctx && ctx.item.note) || "").trim()
+      customData: el("customDataInput").value.trim(),
+      seq: el("seqInput").value.trim(),
+      note: el("noteInput").value.trim()
     };
     if (editingIndex !== null && records[editingIndex]) {
-      records[editingIndex] = item;
-      setFb("Kayıt #" + (editingIndex + 1) + " güncellendi.", "Kişisel şifreli kasa güncellendi.");
+      records[editingIndex] = rec;
       editingIndex = null;
+      updateEditUI();
+      setFb("Kayıt güncellendi.", rec.variant + " güncellendi.");
     } else {
-      records.push(item);
-      setFb("Kayıt kişisel kasaya eklendi (" + records.length + ").", g + " şifreli kasaya işlendi.");
+      records.push(rec);
+      setFb("Kayıt eklendi.", "Toplam kayıt: " + records.length);
     }
-    updateEditUI();
     saveStorage();
     drawRecs();
   }
 
   function editRec(idx) {
-    if (!requireRegisteredUser("Kayıt Düzenleme")) return;
+    if (!requireRegisteredUser("Kayıt Düzenle")) return;
     var r = records[idx];
     if (!r) return;
-    editingIndex = idx;
     selectModule(r.mode, null);
     el("speciesSelect").value = r.species || "homo_sapiens";
     el("tagInput").value = r.tag || "";
-    el("geneInput").value = (r.variant || "TP53").split(" ")[0];
-    el("seqInput").value = r.seq || "";
+    var m = String(r.variant || "").match(/^([^\s(]+)\s*\((.+)\s*@\s*([^)]+)\)/);
+    if (m) {
+      el("geneInput").value = m[1];
+      el("changeType").value = m[2];
+      el("posInput").value = m[3];
+    } else {
+      el("geneInput").value = r.variant || "GEN";
+    }
+    setDynamicParamsFromSummary(r.params || "");
     el("customDataInput").value = r.customData || "";
+    el("seqInput").value = r.seq || "";
     el("noteInput").value = r.note || "";
+    editingIndex = idx;
     updateEditUI();
-    setFb("Kayıt #" + (idx + 1) + " düzenleme için yüklendi.");
+    setFb("Kayıt #" + (idx + 1) + " düzenlemeye alındı.");
   }
 
   function cancelEdit() {
@@ -5451,190 +5330,191 @@ td { color: var(--ink); }
     setFb("Düzenleme iptal edildi.");
   }
 
+  function updateEditUI() {
+    el("saveBtn").textContent = editingIndex !== null ? "GÜNCELLE" : "KAYDA EKLE";
+    el("cancelEditBtn").style.display = editingIndex !== null ? "inline-block" : "none";
+  }
+
   function deleteRec(idx) {
-    if (!requireRegisteredUser("Kayıt Silme")) return;
+    if (!requireRegisteredUser("Kayıt Sil")) return;
     records.splice(idx, 1);
     if (editingIndex === idx) { editingIndex = null; updateEditUI(); }
     saveStorage();
     drawRecs();
-    setFb("Kayıt silindi (" + records.length + " kaldı).");
+    setFb("Kayıt silindi.");
   }
 
   function clearRecs() {
-    if (!requireRegisteredUser("Tüm Kayıtları Silme")) return;
-    if (!records.length) { setFb("Silinecek kayıt yok."); return; }
+    if (!requireRegisteredUser("Tüm Kayıtları Sil")) return;
     records = [];
     editingIndex = null;
     updateEditUI();
     saveStorage();
     drawRecs();
-    setFb("Kişisel kasadaki tüm kayıtlar silindi.");
+    setFb("Tüm kayıtlar silindi.");
   }
 
   function drawRecs() {
     refreshStats();
-    var listEl = el("recordsList");
-    var q = (el("filterInput") ? el("filterInput").value : "").trim().toLowerCase();
-    var cmpA = el("cmpA"), cmpB = el("cmpB");
-
-    if (cmpA && cmpB) {
-      var opts = "";
-      for (var c = 0; c < records.length; c++) {
-        opts += "<option value='" + c + "'>#" + (c + 1) + " " + esc(records[c].variant) + (records[c].tag ? (" [" + esc(records[c].tag) + "]") : "") + "</option>";
-      }
-      cmpA.innerHTML = opts;
-      cmpB.innerHTML = opts;
-      if (records.length > 1) cmpB.selectedIndex = 1;
-    }
+    var q = (el("filterInput") ? el("filterInput").value : "").toLowerCase().trim();
+    var list = el("recordsList");
+    var selA = el("cmpA");
+    var selB = el("cmpB");
+    if (!list) return;
 
     if (!records.length) {
-      listEl.textContent = isGuestSession
-        ? "Misafir modunda kayıt kasası kapalıdır — kendi kişisel kasanızı oluşturmak için kayıt olun."
+      list.innerHTML = isGuestSession
+        ? "Misafir modunda kayıt kasası kilitlidir — kayıt eklemek ve saklamak için hesap oluşturun."
         : "Henüz kayıt yok — analizden sonra KAYDA EKLE ile saklayabilirsin.";
+      if (selA) selA.innerHTML = "";
+      if (selB) selB.innerHTML = "";
       return;
     }
 
-    var html = "", shown = 0;
-    for (var i = records.length - 1; i >= 0; i--) {
-      var r = records[i];
-      var hay = [r.mode, r.tag, r.species, r.variant, r.params, r.customData, r.seq, r.note].join(" ").toLowerCase();
-      if (q && hay.indexOf(q) === -1) continue;
-      shown++;
-      html += "<div class='saved-item'><div class='saved-text'><strong>#" + (i + 1) + " [" + esc(r.time) + "] " + esc(r.mode) + "</strong>" +
-        (r.tag ? (" <span class='badge'>" + esc(r.tag) + "</span>") : "") +
-        "<br>Tür: " + esc(r.species) + " | Varyant: " + esc(r.variant) +
-        (r.params ? ("<br>Parametreler: " + esc(r.params)) : "") +
-        (r.customData ? ("<br>Veri: " + esc(r.customData)) : "") +
-        (r.seq ? ("<br>Dizi: " + esc(r.seq)) : "") +
-        (r.note ? ("<br>Not: " + esc(r.note)) : "") +
-        "</div><div class='item-actions'>" +
-        "<button type='button' class='secondary-btn del-btn' onclick='editRec(" + i + ")'>DÜZENLE</button>" +
-        "<button type='button' class='del-btn' onclick='deleteRec(" + i + ")'>SİL</button></div></div>";
+    var opts = "";
+    for (var k = 0; k < records.length; k++) {
+      opts += "<option value='" + k + "'>#" + (k + 1) + " - " + esc(records[k].variant) + "</option>";
     }
-    listEl.innerHTML = shown ? html : "Filtreye uyan kayıt bulunamadı.";
+    if (selA) selA.innerHTML = opts;
+    if (selB) {
+      selB.innerHTML = opts;
+      if (records.length > 1) selB.selectedIndex = 1;
+    }
+
+    var html = "";
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var hay = (r.mode + " " + (r.tag || "") + " " + r.variant + " " + (r.params || "") + " " + (r.note || "") + " " + (r.customData || "")).toLowerCase();
+      if (q && hay.indexOf(q) === -1) continue;
+      html +=
+        "<div class='saved-item'>" +
+          "<div class='saved-text'>" +
+            "<strong>#" + (i + 1) + " [" + esc(r.mode) + "]</strong>" +
+            (r.tag ? " <span class='badge'>" + esc(r.tag) + "</span>" : "") +
+            " — " + esc(r.variant) + " <span class='small-note'>(" + esc(r.time) + ")</span>" +
+            (r.params ? "<br><span class='small-note'>" + esc(r.params) + "</span>" : "") +
+            (r.customData ? "<br><b>Veri:</b> " + esc(r.customData) : "") +
+            (r.seq ? "<br><b>Dizi:</b> " + esc(r.seq) : "") +
+            (r.note ? "<br><b>Not:</b> " + esc(r.note) : "") +
+          "</div>" +
+          "<div class='item-actions'>" +
+            "<button type='button' class='secondary-btn del-btn' onclick='editRec(" + i + ")'>DÜZENLE</button>" +
+            "<button type='button' class='del-btn' onclick='deleteRec(" + i + ")'>SİL</button>" +
+          "</div>" +
+        "</div>";
+    }
+    list.innerHTML = html || "Eşleşen kayıt bulunamadı.";
   }
 
   function compareRecords() {
-    if (!requireRegisteredUser("Kayıt Karşılaştırma")) return;
-    if (records.length < 2) { setFb("Karşılaştırma için en az 2 kayıt gerekir."); return; }
-    var idxA = Number(el("cmpA").value);
-    var idxB = Number(el("cmpB").value);
-    var a = records[idxA], b = records[idxB];
-    if (!a || !b) return;
-
-    function row(label, va, vb) {
-      var diff = String(va || "-") !== String(vb || "-");
-      return "<tr><td><b>" + label + "</b></td><td" + (diff ? " class='diff-cell'" : "") + ">" + esc(va || "-") + "</td><td" + (diff ? " class='diff-cell'" : "") + ">" + esc(vb || "-") + "</td></tr>";
+    if (!requireRegisteredUser("Kayıt Karşılaştır")) return;
+    var a = records[parseInt(el("cmpA").value, 10)];
+    var b = records[parseInt(el("cmpB").value, 10)];
+    if (!a || !b) { setFb("Karşılaştırmak için en az iki kayıt gerekli."); return; }
+    var fields = [
+      ["Modül", a.mode, b.mode],
+      ["Etiket", a.tag || "-", b.tag || "-"],
+      ["Varyant", a.variant, b.variant],
+      ["Parametreler", a.params || "-", b.params || "-"],
+      ["Veri", a.customData || "-", b.customData || "-"],
+      ["Dizi", a.seq || "-", b.seq || "-"],
+      ["Not", a.note || "-", b.note || "-"]
+    ];
+    var rows = "";
+    for (var i = 0; i < fields.length; i++) {
+      var same = fields[i][1] === fields[i][2];
+      rows += "<tr><td><b>" + esc(fields[i][0]) + "</b></td><td" + (!same ? " class='diff-cell'" : "") + ">" + esc(fields[i][1]) + "</td><td" + (!same ? " class='diff-cell'" : "") + ">" + esc(fields[i][2]) + "</td></tr>";
     }
-
-    el("compareResult").innerHTML =
-      "<table><tr><th>Alan</th><th>Kayıt #" + (idxA + 1) + "</th><th>Kayıt #" + (idxB + 1) + "</th></tr>" +
-      row("Modül", a.mode, b.mode) +
-      row("Etiket", a.tag, b.tag) +
-      row("Tür", a.species, b.species) +
-      row("Varyant", a.variant, b.variant) +
-      row("Parametreler", a.params, b.params) +
-      row("Sayısal Veri", a.customData, b.customData) +
-      row("Dizi", a.seq, b.seq) +
-      row("Not", a.note, b.note) +
-      "</table>";
-    setFb("Kayıt #" + (idxA + 1) + " ve #" + (idxB + 1) + " karşılaştırıldı.");
+    el("compareResult").innerHTML = "<table><tr><th>Alan</th><th>Kayıt A</th><th>Kayıt B</th></tr>" + rows + "</table>";
+    markResultBox("recordsBox");
+    setFb("Kayıtlar karşılaştırıldı.");
   }
 
   function plotRecordsTrend() {
-    if (!requireRegisteredUser("Kayıt Trendi Grafiği")) return;
-    if (!records.length) { setFb("Trend çizmek için önce kayıt ekle."); return; }
+    if (!requireRegisteredUser("Kayıt Trendi")) return;
     var series = [];
     for (var i = 0; i < records.length; i++) {
       var nums = parseNumericSeries(records[i].customData || "");
       if (nums.length) {
-        var s = 0;
-        for (var j = 0; j < nums.length; j++) s += nums[j];
-        series.push(Number((s / nums.length).toFixed(3)));
+        var sum = 0;
+        for (var j = 0; j < nums.length; j++) sum += nums[j];
+        series.push(Number((sum / nums.length).toFixed(3)));
       }
     }
-    if (!series.length) { setFb("Kayıtlarda sayısal ölçüm verisi bulunamadı."); return; }
-    var sum = 0;
-    for (var k = 0; k < series.length; k++) sum += series[k];
-    var mean = sum / series.length;
+    if (!series.length) {
+      setFb("Kayıtlarda sayısal ölçüm verisi bulunamadı.");
+      return;
+    }
+    var avg = series.reduce(function(acc, v) { return acc + v; }, 0) / series.length;
     el("compareResult").innerHTML =
-      "<strong>KAYITLAR ARASI SAYISAL TREND (" + series.length + " Kayıt Ortalaması)</strong>" +
-      buildDataChartSVG(series, mean);
-    setFb("Kayıtlar arası ortalama trend grafiği çizildi.");
+      "<div style='margin-top:6px'><b>Kayıt Ortalama Trendi (" + series.length + " Kayıt):</b></div>" +
+      buildDataChartSVG(series, avg);
+    markResultBox("recordsBox");
+    setFb("Kayıt ortalama trend grafiği çizildi.");
   }
 
-  function triggerDownload(content, filename, mimeType) {
-    var blob = new Blob([content], { type: mimeType });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function() {
-      URL.revokeObjectURL(url);
-      a.remove();
-    }, 100);
-  }
-
-  function downloadFASTA() {
-    if (!requireRegisteredUser("FASTA İndirme")) return;
-    var ctx = getActiveUploadedContext();
-    var resolved = resolveEffectiveSeqInput();
-    var seq = resolved.seq;
-    var g = (el("geneInput").value || (ctx && ctx.item.label) || "TP53").trim().toUpperCase();
-    var tag = (el("tagInput").value || (ctx && ctx.file.name) || "").trim();
-    if (!seq) { setFb("FASTA için dizi boş — dizi gir veya dosya yükle."); return; }
-    var fasta = ">" + g + (tag ? ("_" + tag) : "") + " | " + el("speciesSelect").value + "\n" + seq + "\n";
-    triggerDownload(fasta, g.toLowerCase() + ".fa", "text/plain;charset=utf-8");
-    setFb("FASTA (.fa) indirildi.");
+  function buildReportText() {
+    var lines = [
+      "BIOCASCAD v15.2 RAPORU",
+      "Tarih: " + new Date().toLocaleString("tr-TR"),
+      "Kullanıcı: " + (activeUser ? activeUser.name : "Misafir"),
+      "Modül: " + (currentMode || "Secilmedi"),
+      "Tür: " + el("speciesSelect").value,
+      "Gen / Kod: " + el("geneInput").value,
+      "Etiket: " + el("tagInput").value,
+      "Değişiklik: " + el("changeType").value + " @ " + el("posInput").value + " (" + el("newVal").value + ")",
+      "Parametreler: " + getDynamicSummary(),
+      "Veri: " + el("customDataInput").value,
+      "Dizi: " + el("seqInput").value,
+      "Not: " + el("noteInput").value,
+      "Kayıt Sayısı: " + records.length
+    ];
+    return lines.join("\n");
   }
 
   function downloadReport() {
     if (!requireRegisteredUser("Rapor İndirme")) return;
-    var lines = [
-      "BIOCASCAD v15.2 RAPORU",
-      "Hesap Sahibi: " + (activeUser ? activeUser.name : "-"),
-      "Tarih: " + new Date().toLocaleString("tr-TR"),
-      "Aktif Modül: " + (currentMode || "Yok"),
-      "Toplam Kayıt: " + records.length,
-      "----------------------------------------"
-    ];
-    for (var i = 0; i < records.length; i++) {
-      var r = records[i];
-      lines.push("#" + (i + 1) + " [" + r.time + "] " + r.mode + (r.tag ? (" [" + r.tag + "]") : ""));
-      lines.push("Tür/Varyant: " + r.species + " | " + r.variant);
-      if (r.params) lines.push("Parametreler: " + r.params);
-      if (r.customData) lines.push("Veri: " + r.customData);
-      if (r.seq) lines.push("Dizi: " + r.seq);
-      if (r.note) lines.push("Not: " + r.note);
-      lines.push("");
-    }
-    var txt = lines.join("\n");
+    var txt = buildReportText();
     el("reportArea").value = txt;
-    el("reportBox").style.display = "block";
     markResultBox("reportBox");
     triggerDownload(txt, "biocascade_rapor.txt", "text/plain;charset=utf-8");
-    setFb("Rapor oluşturuldu ve indirildi.");
+    setFb("Rapor (.TXT) indirildi.");
+  }
+
+  function downloadFASTA() {
+    if (!requireRegisteredUser("FASTA İndirme")) return;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
+    if (!seq) { setFb("FASTA için önce bir dizi gir veya dizi içeren dosya yükle."); return; }
+    var g = (el("geneInput").value || resolved.header || "DIZI").trim().replace(/\s+/g, "_");
+    var fa = ">" + g + "_" + (currentMode || "ANALIZ").replace(/\s+/g, "_") + "\n" + seq + "\n";
+    triggerDownload(fa, g.toLowerCase() + ".fa", "text/plain;charset=utf-8");
+    setFb("FASTA (.FA) dosyası indirildi.");
   }
 
   function downloadCSV() {
     if (!requireRegisteredUser("CSV İndirme")) return;
-    if (!records.length) { setFb("CSV için önce kayıt ekle."); return; }
-    var rows = ["No;Tarih;Modul;Etiket;Tur;Varyant;Parametreler;Sayisal_Veri;Dizi;Not"];
+    if (!records.length) { setFb("CSV için önce en az bir kayıt ekle."); return; }
+    var rows = ["Tarih;Modul;Etiket;Tur;Varyant;Parametreler;Veri;Dizi;Not"];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
-      var cols = [i + 1, r.time, r.mode, r.tag || "", r.species, r.variant, r.params || "", r.customData || "", r.seq || "", r.note || ""];
+      var cols = [r.time, r.mode, r.tag || "", r.species, r.variant, r.params || "", r.customData || "", r.seq || "", r.note || ""];
       rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
     }
-    triggerDownload("\uFEFF" + rows.join("\n"), "biocascade_veriler.csv", "text/csv;charset=utf-8");
-    setFb("CSV dosyası indirildi.");
+    triggerDownload("\uFEFF" + rows.join("\n"), "biocascade_kayitlar.csv", "text/csv;charset=utf-8");
+    setFb("Excel uyumlu CSV dosyası indirildi.");
   }
 
   function exportJSON() {
-    if (!requireRegisteredUser("Yedek Dışa Aktarma")) return;
-    triggerDownload(JSON.stringify(records, null, 2), "biocascade_yedek.json", "application/json");
-    setFb("JSON yedeği indirildi.");
+    if (!requireRegisteredUser("Yedek İndirme")) return;
+    var payload = JSON.stringify({
+      version: "v15.2",
+      owner: activeUser ? activeUser.name : "",
+      mode: currentMode,
+      records: records
+    }, null, 2);
+    triggerDownload(payload, "biocascade_yedek.json", "application/json");
+    setFb("Yedek (.JSON) indirildi.");
   }
 
   function triggerImport() {
@@ -5652,47 +5532,101 @@ td { color: var(--ink); }
     var reader = new FileReader();
     reader.onload = function(e) {
       try {
-        var parsed = JSON.parse(String(e.target.result || "[]"));
-        if (!Array.isArray(parsed)) throw new Error("Geçersiz JSON");
-        records = parsed;
+        var parsed = JSON.parse(e.target.result);
+        var list = Array.isArray(parsed) ? parsed : (parsed.records || []);
+        if (!Array.isArray(list)) throw new Error("Geçersiz JSON");
+        records = list;
         saveStorage();
         drawRecs();
-        setFb(records.length + " kayıt yedeği geri yüklendi.");
+        setFb(records.length + " kayıt içe aktarıldı.");
       } catch (err) {
-        setFb("JSON yükleme hatası: " + err.message);
+        setFb("JSON okunamadı: " + err.message);
       }
       input.value = "";
     };
     reader.readAsText(file);
   }
 
-  window.switchAuthTab = switchAuthTab;
-  window.openResetPasswordPanel = openResetPasswordPanel;
-  window.openNewPasswordPanel = openNewPasswordPanel;
-  window.requestPasswordReset = requestPasswordReset;
-  window.completePasswordUpdate = completePasswordUpdate;
-  window.evalPassStrength = evalPassStrength;
-  window.requestVerificationCode = requestVerificationCode;
-  window.handleUserLogin = handleUserLogin;
-  window.enterGuestMode = enterGuestMode;
-  window.openRegisterFromGuest = openRegisterFromGuest;
-  window.lockAppNow = lockAppNow;
-  window.togglePassVisibility = togglePassVisibility;
-  window.openGuideModal = openGuideModal;
-  window.closeGuideModal = closeGuideModal;
+  function triggerDownload(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function saveStorage() {
+    if (!hasVerifiedAccountSession() || !activeSessionKey) return;
+    try {
+      var raw = JSON.stringify(records);
+      var enc = encryptPayload(raw, activeSessionKey);
+      localStorage.setItem(getUserVaultKey(), enc);
+    } catch (e) {
+      logIt("Kayıt saklama uyarısı: " + e.message);
+    }
+  }
+
+  function loadStorage() {
+    if (!hasVerifiedAccountSession() || !activeSessionKey) {
+      records = [];
+      drawRecs();
+      return;
+    }
+    try {
+      var stored = localStorage.getItem(getUserVaultKey());
+      if (!stored) { records = []; drawRecs(); return; }
+      var dec = decryptPayload(stored, activeSessionKey);
+      var parsed = JSON.parse(dec);
+      records = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      records = [];
+    }
+    drawRecs();
+  }
+
+  window.selectModule = selectModule;
+  window.applyPreset = applyPreset;
+  window.calcDilution = calcDilution;
+  window.analyzeSeq = analyzeSeq;
+  window.scanSixFrames = scanSixFrames;
+  window.findAllORFs = findAllORFs;
+  window.scanSequenceMotifs = scanSequenceMotifs;
+  window.analyzeCustomData = analyzeCustomData;
+  window.showMutant = showMutant;
+  window.runSim = runSim;
   window.openHuman3DSim = openHuman3DSim;
   window.closeHuman3DSim = closeHuman3DSim;
+  window.zoomHuman3D = zoomHuman3D;
   window.focusHuman3DMarker = focusHuman3DMarker;
   window.resetHuman3DCamera = resetHuman3DCamera;
-  window.zoomHuman3D = zoomHuman3D;
   window.cycleHuman3DOrganOpacity = cycleHuman3DOrganOpacity;
   window.toggleHuman3DWireframe = toggleHuman3DWireframe;
   window.toggleHuman3DSpin = toggleHuman3DSpin;
   window.changeHuman3DGeneFromSelect = changeHuman3DGeneFromSelect;
-  window.selectModule = selectModule;
-  window.applyPreset = applyPreset;
+  window.fetchGene = fetchGene;
+  window.saveRec = saveRec;
+  window.editRec = editRec;
+  window.cancelEdit = cancelEdit;
+  window.deleteRec = deleteRec;
+  window.clearRecs = clearRecs;
+  window.drawRecs = drawRecs;
+  window.compareRecords = compareRecords;
+  window.plotRecordsTrend = plotRecordsTrend;
+  window.copyOutputs = copyOutputs;
+  window.clearWorkspaceFields = clearWorkspaceFields;
+  window.downloadReport = downloadReport;
+  window.downloadFASTA = downloadFASTA;
+  window.downloadCSV = downloadCSV;
+  window.exportJSON = exportJSON;
+  window.triggerImport = triggerImport;
+  window.importJSON = importJSON;
   window.triggerWorkFile = triggerWorkFile;
   window.handleWorkFile = handleWorkFile;
+  window.useUploadedItem = useUploadedItem;
   window.setActiveUploadedFile = setActiveUploadedFile;
   window.toggleUploadedFileBox = toggleUploadedFileBox;
   window.updateFileFilter = updateFileFilter;
@@ -5704,160 +5638,129 @@ td { color: var(--ink); }
   window.exportFilteredFileJSON = exportFilteredFileJSON;
   window.removeUploadedFile = removeUploadedFile;
   window.clearAllUploadedFiles = clearAllUploadedFiles;
-  window.useUploadedItem = useUploadedItem;
   window.analyzeUploadedPool = analyzeUploadedPool;
   window.analyzeUploadedBatchSeqs = analyzeUploadedBatchSeqs;
   window.compareUploadedRowsChart = compareUploadedRowsChart;
   window.saveUploadedToRecords = saveUploadedToRecords;
-  window.calcDilution = calcDilution;
-  window.analyzeSeq = analyzeSeq;
-  window.scanSixFrames = scanSixFrames;
-  window.findAllORFs = findAllORFs;
-  window.scanSequenceMotifs = scanSequenceMotifs;
-  window.complementSeq = complementSeq;
-  window.showMutant = showMutant;
-  window.analyzeCustomData = analyzeCustomData;
-  window.fetchGene = fetchGene;
-  window.copyOutputs = copyOutputs;
-  window.clearWorkspaceFields = clearWorkspaceFields;
-  window.runSim = runSim;
-  window.onStepCheck = onStepCheck;
-  window.saveRec = saveRec;
-  window.editRec = editRec;
-  window.cancelEdit = cancelEdit;
-  window.deleteRec = deleteRec;
-  window.clearRecs = clearRecs;
-  window.drawRecs = drawRecs;
-  window.compareRecords = compareRecords;
-  window.plotRecordsTrend = plotRecordsTrend;
-  window.downloadFASTA = downloadFASTA;
-  window.downloadReport = downloadReport;
-  window.downloadCSV = downloadCSV;
-  window.exportJSON = exportJSON;
-  window.triggerImport = triggerImport;
-  window.importJSON = importJSON;
+  window.switchAuthTab = switchAuthTab;
+  window.openResetPasswordPanel = openResetPasswordPanel;
+  window.requestPasswordReset = requestPasswordReset;
+  window.completePasswordUpdate = completePasswordUpdate;
+  window.evalPassStrength = evalPassStrength;
+  window.requestVerificationCode = requestVerificationCode;
+  window.handleUserLogin = handleUserLogin;
+  window.enterGuestMode = enterGuestMode;
+  window.openRegisterFromGuest = openRegisterFromGuest;
+  window.lockAppNow = lockAppNow;
+  window.togglePassVisibility = togglePassVisibility;
+  window.openGuideModal = openGuideModal;
+  window.closeGuideModal = closeGuideModal;
 
-  (function runBioDnaIntro() {
-    var overlay = el("bioIntroOverlay");
+  var introDismissed = false;
+  var introAnimId = null;
+
+  function finishBioIntro() {
+    if (introDismissed) return;
+    introDismissed = true;
+    if (introAnimId) cancelAnimationFrame(introAnimId);
+    var ov = el("bioIntroOverlay");
+    if (!ov) return;
+    ov.classList.add("intro-exit");
+    setTimeout(function() {
+      if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    }, 680);
+  }
+  window.finishBioIntro = finishBioIntro;
+
+  function startBioIntro() {
     var canvas = el("dnaCanvas");
     var bar = el("introProgressBar");
     var seqEl = el("introSeqText");
-    if (!overlay || !canvas) return;
-
+    if (!canvas) { finishBioIntro(); return; }
     var ctx = canvas.getContext("2d");
-    var startTime = performance.now();
-    var duration = 2000;
-    var animFrameId = null;
-    var done = false;
-
-    var basePairs = [
-      { l: "A", r: "T", c1: "#34d399", c2: "#38bdf8" },
-      { l: "T", r: "A", c1: "#38bdf8", c2: "#34d399" },
-      { l: "G", r: "C", c1: "#a7f3d0", c2: "#10b981" },
-      { l: "C", r: "G", c1: "#10b981", c2: "#a7f3d0" }
-    ];
+    var w = canvas.width, h = canvas.height;
+    var startT = performance.now();
+    var duration = 2300;
     var seqSamples = [
-      "5'-ATG GAG GAG CCG CAG TCA-3'",
-      "3'-TAC CTC CTC GGC GTC AGT-5'",
-      "KODON TARAMASI: Met-Glu-Glu-Pro-Gln",
-      "SİSTEM HAZIR • BIOCASCAD v15.2"
+      "5'-ATG GAG GAG CCG CAG TCA GAT-3'",
+      "5'-GCT AGC TTA CGG ATC GTA CCG-3'",
+      "5'-TAA GGC CTA ACG TCA TGA GCC-3'",
+      "BIOCASCAD v15.2 • HAZIR"
     ];
 
-    function finishBioIntro() {
-      if (done) return;
-      done = true;
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-      overlay.classList.add("intro-exit");
-      setTimeout(function() {
-        if (overlay && overlay.parentNode) overlay.style.display = "none";
-      }, 650);
-    }
-    window.finishBioIntro = finishBioIntro;
-
-    function drawFrame(now) {
-      if (done) return;
-      var elapsed = now - startTime;
-      var progress = Math.min(1, elapsed / duration);
-
-      if (bar) bar.style.width = (progress * 100).toFixed(1) + "%";
+    function frame(now) {
+      if (introDismissed) return;
+      var elapsed = now - startT;
+      var p = Math.min(1, elapsed / duration);
+      if (bar) bar.style.width = (p * 100).toFixed(1) + "%";
       if (seqEl) {
-        var idx = Math.min(seqSamples.length - 1, Math.floor(progress * seqSamples.length));
+        var idx = Math.min(seqSamples.length - 1, Math.floor(p * seqSamples.length));
         seqEl.textContent = seqSamples[idx];
       }
 
-      var w = canvas.width;
-      var h = canvas.height;
       ctx.clearRect(0, 0, w, h);
-
+      var t = elapsed * 0.0042;
       var cx = w / 2;
-      var cy = h / 2;
-      var pairsCount = 15;
-      var spacing = 22;
-      var amplitude = 62;
-      var phase = elapsed * 0.0052;
+      var rungs = 18;
+      var topY = 34, botY = h - 34;
 
-      for (var i = 0; i < pairsCount; i++) {
-        var offsetIndex = i - (pairsCount - 1) / 2;
-        var x = cx + offsetIndex * spacing;
-        var angle = phase + i * 0.48;
-        var sinVal = Math.sin(angle);
-        var cosVal = Math.cos(angle);
+      for (var i = 0; i <= rungs; i++) {
+        var frac = i / rungs;
+        var y = topY + frac * (botY - topY);
+        var phase = t + i * 0.42;
+        var amp = 78;
+        var x1 = cx + Math.sin(phase) * amp;
+        var x2 = cx + Math.sin(phase + Math.PI) * amp;
+        var z1 = Math.cos(phase);
+        var z2 = Math.cos(phase + Math.PI);
 
-        var y1 = cy + sinVal * amplitude;
-        var y2 = cy - sinVal * amplitude;
-        var bp = basePairs[i % basePairs.length];
-
-        var alpha = 0.35 + 0.65 * Math.abs(cosVal);
-        ctx.strokeStyle = "rgba(52, 211, 153, " + (alpha * 0.55).toFixed(2) + ")";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(110, 231, 183, 0.28)";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(x, y1);
-        ctx.lineTo(x, y2);
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
         ctx.stroke();
 
-        var r1 = 5.5 + cosVal * 2.2;
-        var r2 = 5.5 - cosVal * 2.2;
-
+        var r1 = 4.5 + (z1 + 1) * 2.2;
+        ctx.fillStyle = z1 >= 0 ? "#34d399" : "#059669";
         ctx.beginPath();
-        ctx.fillStyle = bp.c1;
-        ctx.arc(x, y1, Math.max(3, r1), 0, Math.PI * 2);
+        ctx.arc(x1, y, r1, 0, Math.PI * 2);
         ctx.fill();
 
+        var r2 = 4.5 + (z2 + 1) * 2.2;
+        ctx.fillStyle = z2 >= 0 ? "#67e8f9" : "#0284c7";
         ctx.beginPath();
-        ctx.fillStyle = bp.c2;
-        ctx.arc(x, y2, Math.max(3, r2), 0, Math.PI * 2);
+        ctx.arc(x2, y, r2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (progress < 1) {
-        animFrameId = requestAnimationFrame(drawFrame);
+      if (p < 1) {
+        introAnimId = requestAnimationFrame(frame);
       } else {
-        finishBioIntro();
+        setTimeout(finishBioIntro, 180);
       }
     }
-
-    animFrameId = requestAnimationFrame(drawFrame);
-  })();
+    introAnimId = requestAnimationFrame(frame);
+    setTimeout(finishBioIntro, duration + 600);
+  }
 
   window.addEventListener("DOMContentLoaded", function() {
+    startBioIntro();
+
     var storedVersion = null;
     try { storedVersion = localStorage.getItem(BUILD_VERSION_KEY); } catch (e) {}
 
-    if (storedVersion && storedVersion !== APP_BUILD_VERSION) {
-      clearTabSessionState();
-      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+    // İlk açılış veya yeni sürüm güncellemesi algılandığında tüm oturumları sıfırla ve giriş sayfasına düş
+    if (storedVersion !== APP_BUILD_VERSION) {
+      clearAllAuthAndSessions();
       try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
-      if (supabaseClient && supabaseClient.auth) {
-        supabaseClient.auth.signOut().catch(function() {});
-      }
-      if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
-      if (el("authOverlay")) el("authOverlay").style.display = "flex";
-      switchAuthTab("login");
-      showAuthMsg("ok", "Uygulama v" + APP_BUILD_VERSION + " sürümüne güncellendi. Güvenlik için tekrar giriş yapın.");
+      showLoginGate(
+        storedVersion
+          ? ("Yeni sürüm (v" + APP_BUILD_VERSION + ") yüklendi. Devam etmek için giriş yapın.")
+          : "Devam etmek için hesabınıza giriş yapın."
+      );
       return;
     }
-
-    try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
 
     var tabState = loadTabSessionState();
     if (tabState && tabState.buildVersion === APP_BUILD_VERSION) {
@@ -5865,55 +5768,13 @@ td { color: var(--ink); }
         enterGuestMode();
       } else if (tabState.mode === "user" && tabState.user && tabState.user.id) {
         openUserSession(tabState.user);
+      } else {
+        showLoginGate("");
       }
     } else {
-      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-      if (supabaseClient && supabaseClient.auth) {
-        supabaseClient.auth.signOut().catch(function() {});
-      }
-      if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
-      if (el("authOverlay")) el("authOverlay").style.display = "flex";
-      switchAuthTab("login");
+      clearAllAuthAndSessions();
+      showLoginGate("");
     }
-
-    if (supabaseClient && supabaseClient.auth) {
-      supabaseClient.auth.onAuthStateChange(function(event, session) {
-        if (manualLogoutInProgress) return;
-        if (event === "PASSWORD_RECOVERY") {
-          openNewPasswordPanel();
-          return;
-        }
-        if (event === "SIGNED_IN" && session && session.user && window.location.hash && window.location.hash.indexOf("access_token") !== -1) {
-          var su = session.user;
-          var emailLow = normalizeIdentifier(su.email || "");
-          var users = loadUsersDB();
-          var found = null;
-          for (var i = 0; i < users.length; i++) {
-            if (users[i].id === su.id) { found = users[i]; break; }
-          }
-          var uObj = found || {
-            id: su.id,
-            name: (su.user_metadata && su.user_metadata.full_name) || emailLow.split("@")[0],
-            channel: "email",
-            identifier: emailLow,
-            email: emailLow,
-            displayTarget: emailLow,
-            passHash: su.id,
-            createdAt: Date.now()
-          };
-          if (!found) {
-            users.push(uObj);
-            saveUsersDB(users);
-          }
-          openUserSession(uObj);
-          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
-        }
-      });
-    }
-
-    setInterval(function() {
-      checkLiveBuildUpdate(false);
-    }, 30000);
   });
 })();
 </script>
