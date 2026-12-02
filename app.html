@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v15.1 — Kişisel Hesap &amp; 3D İnsan Simülasyonu</title>
+<title>BIOCASCAD v15.2 — Kişisel Hesap &amp; 3D İnsan Simülasyonu</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -200,7 +200,7 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
 .human3d-modal-overlay.open { display: flex; }
 .human3d-modal-card {
   width: 100%;
-  max-width: 960px;
+  max-width: 980px;
   margin: auto;
   padding: 18px;
   background: rgba(10, 28, 21, 0.98);
@@ -211,7 +211,7 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
 }
 .human3d-layout {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1.4fr 1fr;
   gap: 14px;
   align-items: stretch;
 }
@@ -220,18 +220,19 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
 }
 .human3d-viewport-wrap {
   position: relative;
-  min-height: 410px;
+  height: 450px;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--border-strong);
-  background: radial-gradient(circle at 50% 35%, #0e3326 0%, #040d09 100%);
+  background: radial-gradient(circle at 50% 38%, #0d3629 0%, #030b08 100%);
   touch-action: none;
+  user-select: none;
   cursor: grab;
 }
 .human3d-viewport-wrap:active { cursor: grabbing; }
 #human3dCanvasHost {
   width: 100%;
-  height: 410px;
+  height: 100%;
   display: block;
 }
 .human3d-hud-top {
@@ -244,11 +245,12 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   align-items: center;
   gap: 8px;
   pointer-events: none;
+  z-index: 5;
 }
 .human3d-pill {
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(4, 15, 11, 0.82);
+  background: rgba(4, 15, 11, 0.85);
   border: 1px solid var(--border-strong);
   font-size: 10.5px;
   font-weight: 800;
@@ -257,7 +259,7 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
 .human3d-red-pill {
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(153, 27, 27, 0.88);
+  background: rgba(153, 27, 27, 0.9);
   border: 1px solid #f87171;
   font-size: 10.5px;
   font-weight: 800;
@@ -274,6 +276,35 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   box-shadow: 0 0 10px #ff2a3c;
   animation: pulseDot 1.1s infinite ease-in-out;
 }
+.human3d-zoom-stack {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 6;
+}
+.human3d-zoom-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: rgba(6, 22, 16, 0.92);
+  color: #ecfdf5;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.human3d-zoom-btn:hover {
+  background: rgba(16, 185, 129, 0.35);
+  border-color: #6ee7b7;
+}
 .human3d-controls-bar {
   position: absolute;
   bottom: 10px;
@@ -283,12 +314,13 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   flex-wrap: wrap;
   gap: 6px;
   justify-content: center;
+  z-index: 5;
 }
 .human3d-mini-btn {
   padding: 5px 10px;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
-  background: rgba(6, 20, 14, 0.88);
+  background: rgba(6, 20, 14, 0.9);
   color: #ecfdf5;
   font-size: 10.5px;
   font-weight: 800;
@@ -1295,8 +1327,12 @@ td { color: var(--ink); }
     <div class="human3d-layout">
       <div class="human3d-viewport-wrap" id="human3dViewport">
         <div class="human3d-hud-top">
-          <span class="human3d-pill">Sürükle: 360° Döndür • Tekerlek/Dokunmatik: Yakınlaştır</span>
+          <span class="human3d-pill" id="human3dZoomBadge">Zoom: 100% • Sürükle: 360°</span>
           <span class="human3d-red-pill"><span class="human3d-red-pulse"></span><span id="human3dRedBadge">ODAK NOKTASI</span></span>
+        </div>
+        <div class="human3d-zoom-stack">
+          <button type="button" class="human3d-zoom-btn" title="Yakınlaştır (+)" onclick="zoomHuman3D(-0.55)">+</button>
+          <button type="button" class="human3d-zoom-btn" title="Uzaklaştır (-)" onclick="zoomHuman3D(0.55)">−</button>
         </div>
         <div id="human3dCanvasHost"></div>
         <div class="human3d-controls-bar">
@@ -1310,7 +1346,7 @@ td { color: var(--ink); }
         <div>
           <div class="human3d-gene-banner">
             <div class="human3d-gene-title" id="human3dGeneName">GEN: TP53</div>
-            <div class="human3d-organ-tag" id="human3dOrganName">Odak Bölge: Çoklu Doku / Hücre Döngüsü Kontrolü</div>
+            <div class="human3d-organ-tag" id="human3dOrganName">Odak Bölge: Göğüs / Çoklu Doku</div>
             <div class="small-note" id="human3dLocusInfo" style="margin-top:6px;color:#d1fae5">Kromozom Konumu: 17p13.1</div>
           </div>
 
@@ -1318,7 +1354,7 @@ td { color: var(--ink); }
             <label for="human3dQuickGeneSelect">HIZLI GEN / HEDEF DOKU TESTİ</label>
             <select id="human3dQuickGeneSelect" onchange="changeHuman3DGeneFromSelect(this.value)">
               <option value="CURRENT">Mevcut Çalışma Geni (Otomatik)</option>
-              <option value="TP53">TP53 — Tümör Baskılayıcı (Çoklu Doku / Göğüs-Lenf)</option>
+              <option value="TP53">TP53 — Tümör Baskılayıcı (Göğüs / Çoklu Doku)</option>
               <option value="BRCA1">BRCA1 — Meme / Yumurtalık Dokusu</option>
               <option value="CFTR">CFTR — Akciğer / Solunum Epiteli</option>
               <option value="INS">INS — Pankreas (Beta Hücreleri)</option>
@@ -1352,7 +1388,7 @@ td { color: var(--ink); }
 <div class="guide-modal-overlay" id="guideModalOverlay" onclick="if(event.target===this) closeGuideModal()">
   <div class="guide-modal-card">
     <div class="guide-modal-head">
-      <h3 class="guide-modal-title">📘 BIOCASCAD v15.1 — HIZLI KULLANIM KILAVUZU</h3>
+      <h3 class="guide-modal-title">📘 BIOCASCAD v15.2 — HIZLI KULLANIM KILAVUZU</h3>
       <button type="button" class="secondary-btn del-btn" onclick="closeGuideModal()">✕ KAPAT</button>
     </div>
 
@@ -1369,7 +1405,7 @@ td { color: var(--ink); }
       <h4>2. Tüm Alanlar İçin Analiz Araçları &amp; 3D İnsan Simülasyonu</h4>
       <ul>
         <li><b>Mutasyon &amp; Frameshift:</b> Nokta mutasyonun yanı sıra <i>Ekleme (Insertion)</i> ve <i>Silme (Deletion)</i> modlarında çerçeve kayması ve erken STOP kodonlarını inceler.</li>
-        <li><b>3D İnsan Simülasyonu:</b> İncelenen genin birincil ifade edildiği veya fenotipik olarak öne çıktığı organ/doku bölgesini yarı saydam 3D insan modeli üzerinde kırmızı işaretçi ile gösterir.</li>
+        <li><b>3D İnsan Simülasyonu:</b> İncelenen genin birincil ifade edildiği veya fenotipik olarak öne çıktığı organ/doku bölgesini anatomik 3D insan modeli üzerinde kırmızı işaretçi ile gösterir.</li>
         <li><b>Veri &amp; İstatistik:</b> Tek seride ortalama, medyan, `%CV`, sapma adayları (`|z| ≥ 1.5`) ve grafik üretir; veride <code>/</code> veya <code>|</code> kullanırsanız iki grubu (Kontrol vs. Deney) <code>t</code> ve yaklaşık <code>p</code> değeriyle kıyaslar.</li>
         <li><b>Motif &amp; Splice Tarama:</b> Dizi içinde kısıtlama bölgelerini ve kanonik <code>GT/GU</code> – <code>AG</code> splice sınırlarını tarar.</li>
       </ul>
@@ -1401,7 +1437,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v15.1</h1>
+    <h1 class="auth-title">BIOCASCAD v15.2</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1519,7 +1555,7 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v15.1</span>
+        <span class="brand-tag">LAB SUITE v15.2</span>
       </div>
       <div class="header-sub">Dosya Tabanlı Analiz Motoru, Frameshift &amp; ORF, 3D İnsan Gen Simülasyonu, Motif &amp; Splice</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
@@ -1547,7 +1583,7 @@ td { color: var(--ink); }
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, 3D İnsan Simülasyonu ve şifreli kayıt kasası hazır (v15.1).</div>
+    <div>[OK] Kişisel hesap, 3D İnsan Simülasyonu ve şifreli kayıt kasası hazır (v15.2).</div>
   </div>
 
   <div class="grid" id="moduleGrid">
@@ -1749,13 +1785,13 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v15.1</span>
+    <span>BIOCASCAD v15.2</span>
   </div>
 </div>
 
 <script>
 (function() {
-  var APP_BUILD_VERSION = "15.1.0";
+  var APP_BUILD_VERSION = "15.2.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
   var TAB_SESSION_KEY = "biocascade_v150_tab_session";
 
@@ -1810,121 +1846,121 @@ td { color: var(--ink); }
     TP53: {
       organ: "Göğüs / Çoklu Doku (Hücre Döngüsü Kontrol Merkezi)",
       locus: "17p13.1",
-      pos: [0.06, 0.72, 0.14],
+      pos: [0.06, 0.72, 0.12],
       desc: "Tümör baskılayıcı p53 proteini DNA hasarına yanıt olarak hücre döngüsünü durdurur veya apoptozu başlatır. Kırmızı nokta birincil torasik/epitelyal odak bölgesini işaretler."
     },
     BRCA1: {
       organ: "Göğüs / Meme & Yumurtalık Dokusu",
       locus: "17q21.31",
-      pos: [-0.21, 0.76, 0.22],
+      pos: [-0.15, 0.77, 0.16],
       desc: "Çift zincir DNA kırıklarının homolog rekombinasyonla onarımında görev alır; özellikle meme ve over epitel dokularında klinik açıdan öne çıkar."
     },
     BRCA2: {
       organ: "Göğüs / Meme & Pankreas-Over Dokusu",
       locus: "13q13.1",
-      pos: [0.21, 0.76, 0.22],
+      pos: [0.15, 0.77, 0.16],
       desc: "RAD51 aracılı DNA onarım kompleksini düzenler; meme ve over dokusunda genomik kararlılığı korur."
     },
     CFTR: {
       organ: "Akciğer & Solunum Yolu Epiteli",
       locus: "7q31.2",
-      pos: [-0.19, 0.78, 0.08],
+      pos: [-0.14, 0.80, 0.04],
       desc: "Epitel hücre zarında klorür ve bikarbonat iyon kanalı olarak çalışır; akciğer hava yollarında mukus viskozitesini düzenler."
     },
     EGFR: {
       organ: "Akciğer & Epitelyal Büyüme Sinyal Ağı",
       locus: "7p11.2",
-      pos: [0.19, 0.78, 0.08],
+      pos: [0.14, 0.80, 0.04],
       desc: "Epidermal büyüme faktörü reseptörü; hücre çoğalması ve sağkalım yolaklarını tetikler."
     },
     KRAS: {
       organ: "Pankreas & Kolon-Akciğer Sinyal Yolağı",
       locus: "12p12.1",
-      pos: [-0.04, 0.34, 0.11],
+      pos: [-0.03, 0.42, 0.07],
       desc: "RAS/MAPK sinyal iletim anahtarıdır; pankreas duktal ve gastrointestinal epitel hücrelerinde sık incelenir."
     },
     INS: {
       organ: "Pankreas (Langerhans Adacıkları — Beta Hücreleri)",
       locus: "11p15.5",
-      pos: [-0.05, 0.35, 0.10],
+      pos: [-0.04, 0.43, 0.06],
       desc: "Kan glukoz düzeyini düşüren insülin hormonunu kodlar; endokrin pankreas beta hücrelerinde sentezlenir."
     },
     APOE: {
       organ: "Beyin (Serebral Korteks) & Karaciğer Lipid Metabolizması",
       locus: "19q13.32",
-      pos: [0.06, 1.48, 0.08],
+      pos: [0.05, 1.48, 0.05],
       desc: "Lipoprotein taşınımı ve sinaptik onarımda rol oynar; merkezi sinir sistemi ve hepatositlerde yüksek ifade gösterir."
     },
     APP: {
       organ: "Beyin (Serebral Korteks & Hipokampus)",
       locus: "21q21.3",
-      pos: [-0.07, 1.47, 0.10],
+      pos: [-0.05, 1.47, 0.06],
       desc: "Nöronal sinaps oluşumu ve plastisitede görev alan amiloid öncü proteini kodlar."
     },
     BDNF: {
       organ: "Beyin (Hipokampus & Prefrontal Korteks)",
       locus: "11p14.1",
-      pos: [0.0, 1.45, 0.05],
+      pos: [0.0, 1.45, 0.03],
       desc: "Nöronların sağkalımı, büyümesi ve sinaptik öğrenme süreçlerini destekleyen nörotrofik faktördür."
     },
     HBB: {
       organ: "Kemik İliği (Eritroid Öncül Hücreler)",
       locus: "11p15.4",
-      pos: [-0.26, -0.22, 0.03],
+      pos: [-0.17, -0.24, 0.01],
       desc: "Hemoglobin beta alt birimini kodlar; kemik iliğinde olgunlaşan kırmızı kan hücrelerinde oksijen taşınmasını sağlar."
     },
     ALB: {
       organ: "Karaciğer (Hepatositler)",
       locus: "4q13.3",
-      pos: [-0.16, 0.44, 0.12],
+      pos: [-0.11, 0.52, 0.08],
       desc: "Plazma onkotik basıncını koruyan ve hormon/ilaç taşıyan albümin proteinini karaciğerde sentezler."
     },
     CYP3A4: {
       organ: "Karaciğer & İnce Bağırsak (Ksenobiyotik Metabolizması)",
       locus: "7q22.1",
-      pos: [-0.14, 0.42, 0.13],
+      pos: [-0.10, 0.50, 0.09],
       desc: "İlaç ve toksin oksidasyonundan sorumlu başlıca sitokrom P450 enzimidir."
     },
     TSHR: {
       organ: "Tiroid Bezi (Boyun Ön Bölgesi)",
       locus: "14q31.1",
-      pos: [0.0, 1.13, 0.11],
+      pos: [0.0, 1.15, 0.08],
       desc: "Tiroid uyarıcı hormon reseptörü; T3 ve T4 metabolik hormonlarının üretimini düzenler."
     },
     TG: {
       organ: "Tiroid Bezi (Folliküler Hücreler)",
       locus: "8q24.22",
-      pos: [0.03, 1.13, 0.11],
+      pos: [0.02, 1.15, 0.08],
       desc: "Tiroid hormonlarının sentezi için öncül matriks görevi gören tiroglobulin proteinini kodlar."
     },
     MYH7: {
       organ: "Kalp Kası (Sol Ventrikül Miyokardı)",
       locus: "14q11.2",
-      pos: [0.08, 0.75, 0.15],
+      pos: [0.05, 0.76, 0.09],
       desc: "Kardiyak beta-miyozin ağır zincirini kodlar; kalp kası kasılma gücünde temel rol oynar."
     },
     DMD: {
       organ: "İskelet Kası & Miyokard Zarı",
       locus: "Xp21.2",
-      pos: [0.44, 0.56, 0.06],
+      pos: [0.38, 0.68, 0.02],
       desc: "Kas lifi zarını (sarkolemma) hücre içi iskelete bağlayan distrofin proteinini kodlar."
     },
     PKD1: {
       organ: "Böbrek (Renal Tübüler Epitel)",
       locus: "16p13.3",
-      pos: [-0.14, 0.30, -0.06],
+      pos: [-0.10, 0.36, -0.05],
       desc: "Böbrek tübül hücrelerinde mekanik akış algılaması ve tübüler mimarinin korunmasında görev alır."
     },
     GAPDH: {
       organ: "Sistemik Glikoliz Yolağı (Karaciğer / İskelet Kası)",
       locus: "12p13.31",
-      pos: [-0.12, 0.45, 0.12],
+      pos: [-0.09, 0.52, 0.08],
       desc: "Glikolizde görev alan temel metabolik enzimdir; referans (housekeeping) gen olarak yaygın kullanılır."
     },
     ACTB: {
       organ: "Hücre İskeleti (Sistemik / Kas-Bağ Dokusu)",
       locus: "7p22.1",
-      pos: [0.42, 0.62, 0.05],
+      pos: [0.36, 0.72, 0.02],
       desc: "Hücre biçimi, hareketi ve mekanik bütünlüğü sağlayan beta-aktin proteinini kodlar."
     }
   };
@@ -1942,15 +1978,18 @@ td { color: var(--ink); }
     markerBeam: null,
     animId: null,
     autoSpin: true,
-    rotY: 0.25,
-    rotX: 0.08,
-    camDist: 4.4,
-    targetLookAt: [0, 0.42, 0],
-    currentLookAt: [0, 0.42, 0],
-    currentMarkerPos: [0.06, 0.72, 0.14],
+    rotY: 0.22,
+    rotX: 0.06,
+    camDist: 4.1,
+    targetCamDist: 4.1,
+    targetLookAt: [0, 0.34, 0],
+    currentLookAt: [0, 0.34, 0],
+    currentMarkerPos: [0.06, 0.72, 0.12],
     isDragging: false,
     prevX: 0,
-    prevY: 0
+    prevY: 0,
+    pinchStartDist: 0,
+    pinchStartCamDist: 4.1
   };
 
   function resolveGeneAnatomyProfile(geneSymbol) {
@@ -1968,12 +2007,12 @@ td { color: var(--ink); }
     }
 
     var fallbackAnchors = [
-      { organ: "Beyin & Sinir Dokusu (Tahmini Odak)", pos: [0.04, 1.47, 0.09] },
-      { organ: "Akciğer & Torasik Epitel (Tahmini Odak)", pos: [-0.17, 0.77, 0.10] },
-      { organ: "Kalp & Vasküler Sistem (Tahmini Odak)", pos: [0.08, 0.74, 0.15] },
-      { organ: "Karaciğer & Metabolik Doku (Tahmini Odak)", pos: [-0.15, 0.43, 0.12] },
-      { organ: "Böbrek & Üriner Sistem (Tahmini Odak)", pos: [0.14, 0.30, -0.05] },
-      { organ: "Kemik İliği & Hematopoetik Doku (Tahmini Odak)", pos: [0.25, -0.24, 0.03] }
+      { organ: "Beyin & Sinir Dokusu (Tahmini Odak)", pos: [0.04, 1.47, 0.05] },
+      { organ: "Akciğer & Torasik Epitel (Tahmini Odak)", pos: [-0.14, 0.80, 0.04] },
+      { organ: "Kalp & Vasküler Sistem (Tahmini Odak)", pos: [0.05, 0.76, 0.09] },
+      { organ: "Karaciğer & Metabolik Doku (Tahmini Odak)", pos: [-0.11, 0.52, 0.08] },
+      { organ: "Böbrek & Üriner Sistem (Tahmini Odak)", pos: [0.10, 0.36, -0.05] },
+      { organ: "Kemik İliği & Hematopoetik Doku (Tahmini Odak)", pos: [0.17, -0.24, 0.01] }
     ];
     var hash = 0;
     for (var i = 0; i < clean.length; i++) {
@@ -2016,156 +2055,276 @@ td { color: var(--ink); }
     });
   }
 
+  function createLatheLimb(THREE, profilePairs, radialSegs, scaleX, scaleZ) {
+    var pts = [];
+    for (var i = 0; i < profilePairs.length; i++) {
+      pts.push(new THREE.Vector2(profilePairs[i][0], profilePairs[i][1]));
+    }
+    var geo = new THREE.LatheGeometry(pts, radialSegs || 32);
+    if (scaleX !== undefined || scaleZ !== undefined) {
+      geo.scale(scaleX || 1, 1, scaleZ || 1);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
   function buildHumanAnatomyScene(THREE) {
     var host = el("human3dCanvasHost");
     if (!host) return;
     host.innerHTML = "";
 
-    var w = host.clientWidth || 520;
-    var h = host.clientHeight || 410;
+    var w = host.clientWidth || 540;
+    var h = host.clientHeight || 450;
 
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 50);
-    camera.position.set(0, 0.55, 4.4);
+    var camera = new THREE.PerspectiveCamera(38, w / h, 0.08, 50);
+    camera.position.set(0, 0.45, 4.1);
 
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     host.appendChild(renderer.domElement);
 
-    var ambient = new THREE.AmbientLight(0xa7f3d0, 0.85);
+    var ambient = new THREE.AmbientLight(0x99f6e4, 0.72);
     scene.add(ambient);
 
-    var keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
-    keyLight.position.set(2.5, 4.0, 3.2);
+    var keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    keyLight.position.set(2.4, 3.8, 3.5);
     scene.add(keyLight);
 
-    var rimLight = new THREE.DirectionalLight(0x34d399, 0.7);
-    rimLight.position.set(-2.5, 1.2, -2.5);
+    var rimLight = new THREE.DirectionalLight(0x34d399, 0.85);
+    rimLight.position.set(-2.6, 1.5, -2.8);
     scene.add(rimLight);
 
-    var gridHelper = new THREE.GridHelper(2.8, 14, 0x10b981, 0x0b3324);
-    gridHelper.position.y = -1.18;
-    gridHelper.material.opacity = 0.35;
-    gridHelper.material.transparent = true;
-    scene.add(gridHelper);
+    var fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    fillLight.position.set(0, -2.5, 2.0);
+    scene.add(fillLight);
+
+    // Zemin Koordinat Halkaları (Bilimsel Tarama Platformu)
+    var ringPlatform1 = new THREE.Mesh(
+      new THREE.RingGeometry(0.65, 0.68, 48),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    ringPlatform1.rotation.x = -Math.PI / 2;
+    ringPlatform1.position.y = -1.24;
+    scene.add(ringPlatform1);
+
+    var ringPlatform2 = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 0.97, 48),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+    );
+    ringPlatform2.rotation.x = -Math.PI / 2;
+    ringPlatform2.position.y = -1.24;
+    scene.add(ringPlatform2);
 
     var bodyGroup = new THREE.Group();
     scene.add(bodyGroup);
 
-    var shellMat = new THREE.MeshPhongMaterial({
-      color: 0x34d399,
+    // Yarı saydam biyolojik hologram deri materyali
+    var skinMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2dd4bf,
       emissive: 0x064e3b,
-      emissiveIntensity: 0.35,
+      emissiveIntensity: 0.38,
+      roughness: 0.28,
+      metalness: 0.05,
       transparent: true,
-      opacity: 0.24,
-      shininess: 80,
-      depthWrite: false
+      opacity: 0.25,
+      depthWrite: false,
+      side: THREE.DoubleSide
     });
 
-    var wireMat = new THREE.MeshBasicMaterial({
+    var contourMat = new THREE.MeshBasicMaterial({
       color: 0x6ee7b7,
       wireframe: true,
       transparent: true,
-      opacity: 0.10
+      opacity: 0.06
     });
 
-    function addLimbPart(geo, x, y, z, rx, ry, rz) {
-      var mesh = new THREE.Mesh(geo, shellMat);
-      mesh.position.set(x, y, z);
+    function addAnatomicMesh(geo, x, y, z, rx, ry, rz) {
+      var mesh = new THREE.Mesh(geo, skinMat);
+      mesh.position.set(x || 0, y || 0, z || 0);
       if (rx || ry || rz) mesh.rotation.set(rx || 0, ry || 0, rz || 0);
       bodyGroup.add(mesh);
 
-      var wire = new THREE.Mesh(geo, wireMat);
+      var wire = new THREE.Mesh(geo, contourMat);
       wire.position.copy(mesh.position);
       wire.rotation.copy(mesh.rotation);
       bodyGroup.add(wire);
       return mesh;
     }
 
-    // Baş & Boyun
-    addLimbPart(new THREE.SphereGeometry(0.21, 24, 20), 0, 1.46, 0.02);
-    addLimbPart(new THREE.CylinderGeometry(0.085, 0.10, 0.18, 16), 0, 1.20, 0.01);
+    // 1. BAŞ & YÜZ-ÇENE PROFİLİ (Anatomik kafa ve çene kavisi)
+    var headGeo = createLatheLimb(THREE, [
+      [0.00, -0.22],
+      [0.055, -0.205], // Çene ucu
+      [0.095, -0.16],  // Alt çene
+      [0.125, -0.09],  // Elmacık / yanak
+      [0.145, -0.01],  // Şakak
+      [0.155,  0.07],  // Alın / kafatası genişliği
+      [0.142,  0.15],  // Üst kraniyum
+      [0.095,  0.205],
+      [0.00,   0.225]
+    ], 32, 0.90, 1.06);
+    addAnatomicMesh(headGeo, 0, 1.46, 0.01);
 
-    // Gövde (Üst Toraks & Karın/Pelvis)
-    var thoraxGeo = new THREE.CylinderGeometry(0.31, 0.24, 0.66, 24);
-    thoraxGeo.scale(1.12, 1.0, 0.68);
-    addLimbPart(thoraxGeo, 0, 0.78, 0);
+    // 2. BOYUN & OMUZ TRAPEZLERİNDEN PELVİSE GÖVDE (Doğal kas ve bel kavisi)
+    var torsoGeo = createLatheLimb(THREE, [
+      [0.00,  0.00],
+      [0.14,  0.02],   // Pelvis tabanı
+      [0.22,  0.10],   // Kalça genişliği
+      [0.23,  0.22],   // Üst kalça / iliak
+      [0.185, 0.38],   // Bel kavisi (daralma)
+      [0.215, 0.54],   // Alt kaburga kafesi
+      [0.265, 0.72],   // Göğüs kafesi / pektoral
+      [0.315, 0.88],   // Omuz genişliği
+      [0.24,  0.97],   // Trapez eğimi
+      [0.095, 1.04],   // Boyun tabanı
+      [0.076, 1.14],   // Orta boyun
+      [0.082, 1.24],   // Üst boyun
+      [0.00,  1.25]
+    ], 36, 1.08, 0.64);
+    addAnatomicMesh(torsoGeo, 0, 0.05, 0);
 
-    var abdomenGeo = new THREE.CylinderGeometry(0.24, 0.27, 0.56, 24);
-    abdomenGeo.scale(1.06, 1.0, 0.68);
-    addLimbPart(abdomenGeo, 0, 0.18, 0);
+    // 3. KOLLAR (Omuz deltoid -> Pazı -> Dirsek -> Önkol -> Bilek -> El)
+    function buildArm(side) {
+      // side: -1 (sağ kol), +1 (sol kol)
+      var shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 16), skinMat);
+      shoulder.position.set(side * 0.32, 0.93, 0);
+      bodyGroup.add(shoulder);
 
-    // Omuzlar & Kollar
-    addLimbPart(new THREE.SphereGeometry(0.10, 16, 14), -0.39, 1.03, 0);
-    addLimbPart(new THREE.SphereGeometry(0.10, 16, 14), 0.39, 1.03, 0);
-    addLimbPart(new THREE.CylinderGeometry(0.075, 0.062, 0.52, 14), -0.45, 0.72, 0.02, 0, 0, 0.11);
-    addLimbPart(new THREE.CylinderGeometry(0.075, 0.062, 0.52, 14), 0.45, 0.72, 0.02, 0, 0, -0.11);
-    addLimbPart(new THREE.CylinderGeometry(0.06, 0.048, 0.48, 14), -0.50, 0.24, 0.05, -0.08, 0, 0.06);
-    addLimbPart(new THREE.CylinderGeometry(0.06, 0.048, 0.48, 14), 0.50, 0.24, 0.05, -0.08, 0, -0.06);
+      var upperArmGeo = createLatheLimb(THREE, [
+        [0.00, -0.22],
+        [0.052, -0.20], // Dirsek
+        [0.064, -0.08], // Alt pazı
+        [0.074,  0.06], // Biseps/triseps
+        [0.080,  0.18], // Deltoid
+        [0.00,   0.21]
+      ], 20, 0.95, 1.02);
+      addAnatomicMesh(upperArmGeo, side * 0.365, 0.72, 0.01, 0.03, 0, side * -0.13);
 
-    // Bacaklar
-    addLimbPart(new THREE.CylinderGeometry(0.115, 0.088, 0.58, 16), -0.16, -0.36, 0, 0, 0, -0.03);
-    addLimbPart(new THREE.CylinderGeometry(0.115, 0.088, 0.58, 16), 0.16, -0.36, 0, 0, 0, 0.03);
-    addLimbPart(new THREE.CylinderGeometry(0.084, 0.062, 0.56, 16), -0.18, -0.90, -0.01);
-    addLimbPart(new THREE.CylinderGeometry(0.084, 0.062, 0.56, 16), 0.18, -0.90, -0.01);
+      var forearmGeo = createLatheLimb(THREE, [
+        [0.00, -0.22],
+        [0.034, -0.20], // El bileği
+        [0.044, -0.08], // Alt önkol
+        [0.056,  0.08], // Üst önkol kas kütlesi
+        [0.052,  0.20], // Dirsek eklemi
+        [0.00,   0.21]
+      ], 20, 0.92, 1.02);
+      addAnatomicMesh(forearmGeo, side * 0.425, 0.33, 0.045, -0.14, 0, side * -0.06);
 
-    // İç Organ Silüetleri (Yarı Saydam Referans Dokular)
+      // El
+      var handGeo = new THREE.SphereGeometry(0.045, 14, 12);
+      handGeo.scale(0.65, 1.65, 0.95);
+      addAnatomicMesh(handGeo, side * 0.445, 0.07, 0.08, -0.15, 0, side * -0.04);
+    }
+    buildArm(-1);
+    buildArm(1);
+
+    // 4. BACAKLAR (Kalça -> Uyluk -> Diz -> Baldır -> Ayak Bileği -> Ayak)
+    function buildLeg(side) {
+      var thighGeo = createLatheLimb(THREE, [
+        [0.00, -0.28],
+        [0.068, -0.26], // Diz eklemi
+        [0.084, -0.12], // Alt uyluk
+        [0.106,  0.08], // Orta uyluk (kuadriseps)
+        [0.122,  0.24], // Üst uyluk / kalça bağlantısı
+        [0.00,   0.27]
+      ], 24, 0.96, 1.04);
+      addAnatomicMesh(thighGeo, side * 0.135, -0.18, 0.01, 0, 0, side * 0.035);
+
+      var calfGeo = createLatheLimb(THREE, [
+        [0.00, -0.27],
+        [0.042, -0.25], // Ayak bileği
+        [0.048, -0.14], // Aşil bölgesi
+        [0.074,  0.06], // Baldır kası (gastroknemius)
+        [0.068,  0.23], // Diz altı
+        [0.00,   0.25]
+      ], 24, 0.94, 1.04);
+      addAnatomicMesh(calfGeo, side * 0.15, -0.71, -0.01, 0.02, 0, side * 0.01);
+
+      // Ayak
+      var footGeo = new THREE.BoxGeometry(0.085, 0.055, 0.21);
+      addAnatomicMesh(footGeo, side * 0.155, -1.01, 0.045);
+    }
+    buildLeg(-1);
+    buildLeg(1);
+
+    // 5. İÇ ORGAN & OMURGA HOLOGRAM KATMANI
     var organMat = new THREE.MeshPhongMaterial({
       color: 0x38bdf8,
-      emissive: 0x0c4a6e,
-      emissiveIntensity: 0.3,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.35,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.34,
       depthWrite: false
     });
 
-    function addOrganHint(geo, x, y, z) {
+    function addOrganMesh(geo, x, y, z, rx, ry, rz) {
       var om = new THREE.Mesh(geo, organMat);
-      om.position.set(x, y, z);
+      om.position.set(x || 0, y || 0, z || 0);
+      if (rx || ry || rz) om.rotation.set(rx || 0, ry || 0, rz || 0);
       bodyGroup.add(om);
+      return om;
     }
-    // Beyin
-    addOrganHint(new THREE.SphereGeometry(0.14, 16, 14), 0, 1.49, 0.01);
-    // Akciğerler
-    addOrganHint(new THREE.SphereGeometry(0.13, 14, 14), -0.16, 0.80, 0.02);
-    addOrganHint(new THREE.SphereGeometry(0.13, 14, 14), 0.16, 0.80, 0.02);
-    // Kalp
-    addOrganHint(new THREE.SphereGeometry(0.08, 14, 14), 0.06, 0.74, 0.09);
-    // Karaciğer
-    var liverGeo = new THREE.SphereGeometry(0.12, 14, 12);
-    liverGeo.scale(1.4, 0.75, 0.85);
-    addOrganHint(liverGeo, -0.11, 0.44, 0.06);
-    // Pankreas & Böbrekler
-    addOrganHint(new THREE.SphereGeometry(0.06, 12, 12), -0.13, 0.30, -0.05);
-    addOrganHint(new THREE.SphereGeometry(0.06, 12, 12), 0.13, 0.30, -0.05);
 
-    // KIRMIZI GEN ODAK İŞARETÇİSİ (Parlayan Çekirdek + Nabız Halkası + İşaret Çizgisi)
+    // Beyin (Sol & Sağ Hemisfer)
+    var hemiGeo = new THREE.SphereGeometry(0.105, 18, 16);
+    hemiGeo.scale(0.68, 0.92, 1.18);
+    addOrganMesh(hemiGeo, -0.042, 1.49, 0.01);
+    addOrganMesh(hemiGeo,  0.042, 1.49, 0.01);
+
+    // Omurga Hattı (Servikal -> Lomber)
+    var spineGeo = new THREE.CylinderGeometry(0.018, 0.024, 0.92, 12);
+    addOrganMesh(spineGeo, 0, 0.62, -0.085, 0.04, 0, 0);
+
+    // Akciğer Lobları
+    var lungGeo = new THREE.SphereGeometry(0.115, 18, 16);
+    lungGeo.scale(0.82, 1.45, 0.85);
+    addOrganMesh(lungGeo, -0.115, 0.79, 0.01, 0, 0, -0.08);
+    addOrganMesh(lungGeo,  0.115, 0.79, 0.01, 0, 0,  0.08);
+
+    // Kalp
+    var heartGeo = new THREE.SphereGeometry(0.068, 16, 14);
+    heartGeo.scale(0.88, 1.18, 0.92);
+    addOrganMesh(heartGeo, 0.042, 0.75, 0.065, 0.15, 0, -0.25);
+
+    // Karaciğer
+    var liverGeo = new THREE.SphereGeometry(0.105, 16, 14);
+    liverGeo.scale(1.35, 0.68, 0.85);
+    addOrganMesh(liverGeo, -0.085, 0.52, 0.055, 0, 0, 0.14);
+
+    // Pankreas & Böbrekler
+    var kidneyGeo = new THREE.SphereGeometry(0.048, 14, 12);
+    kidneyGeo.scale(0.75, 1.25, 0.72);
+    addOrganMesh(kidneyGeo, -0.095, 0.36, -0.045);
+    addOrganMesh(kidneyGeo,  0.095, 0.36, -0.045);
+
+    // 6. KIRMIZI GEN ODAK İŞARETÇİSİ
     var markerGroup = new THREE.Group();
     bodyGroup.add(markerGroup);
 
     var coreMat = new THREE.MeshBasicMaterial({ color: 0xff1e38 });
-    var markerCore = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 20), coreMat);
+    var markerCore = new THREE.Mesh(new THREE.SphereGeometry(0.036, 20, 20), coreMat);
     markerGroup.add(markerCore);
 
     var haloMat = new THREE.MeshBasicMaterial({
       color: 0xff4d63,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.62,
       side: THREE.DoubleSide
     });
-    var markerRing = new THREE.Mesh(new THREE.RingGeometry(0.072, 0.105, 32), haloMat);
+    var markerRing = new THREE.Mesh(new THREE.RingGeometry(0.052, 0.078, 32), haloMat);
     markerGroup.add(markerRing);
 
-    var beamGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.42, 8);
+    var beamGeo = new THREE.CylinderGeometry(0.004, 0.004, 0.34, 8);
     beamGeo.rotateZ(Math.PI / 2);
     var beamMat = new THREE.MeshBasicMaterial({
       color: 0xff6b7d,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.78
     });
     var markerBeam = new THREE.Mesh(beamGeo, beamMat);
-    markerBeam.position.set(0.22, 0, 0);
+    markerBeam.position.set(0.18, 0, 0);
     markerGroup.add(markerBeam);
 
     human3dState.scene = scene;
@@ -2178,14 +2337,32 @@ td { color: var(--ink); }
     human3dState.markerBeam = markerBeam;
     human3dState.initialized = true;
 
-    bindHuman3DControls(renderer.domElement);
+    bindHuman3DControls(el("human3dViewport"));
   }
 
-  function bindHuman3DControls(domEl) {
-    if (!domEl || domEl.dataset.bound === "1") return;
-    domEl.dataset.bound = "1";
+  function setHuman3DCamDistance(newDist) {
+    var clamped = Math.max(0.95, Math.min(6.2, newDist));
+    human3dState.targetCamDist = clamped;
+    human3dState.camDist = clamped;
+    if (human3dState.camera) {
+      human3dState.camera.position.z = clamped;
+    }
+    var pct = Math.round((4.1 / clamped) * 100);
+    if (el("human3dZoomBadge")) {
+      el("human3dZoomBadge").textContent = "Zoom: %" + pct + " • Sürükle: 360°";
+    }
+  }
 
-    domEl.addEventListener("pointerdown", function(e) {
+  function zoomHuman3D(delta) {
+    setHuman3DCamDistance(human3dState.camDist + delta);
+  }
+
+  function bindHuman3DControls(viewportEl) {
+    if (!viewportEl || viewportEl.dataset.bound === "1") return;
+    viewportEl.dataset.bound = "1";
+
+    viewportEl.addEventListener("mousedown", function(e) {
+      if (e.target && e.target.tagName === "BUTTON") return;
       human3dState.isDragging = true;
       human3dState.autoSpin = false;
       updateSpinButtonLabel();
@@ -2193,24 +2370,67 @@ td { color: var(--ink); }
       human3dState.prevY = e.clientY;
     });
 
-    window.addEventListener("pointermove", function(e) {
+    window.addEventListener("mousemove", function(e) {
       if (!human3dState.isDragging) return;
       var dx = e.clientX - human3dState.prevX;
       var dy = e.clientY - human3dState.prevY;
       human3dState.prevX = e.clientX;
       human3dState.prevY = e.clientY;
       human3dState.rotY += dx * 0.012;
-      human3dState.rotX = Math.max(-0.85, Math.min(0.85, human3dState.rotX + dy * 0.008));
+      human3dState.rotX = Math.max(-0.9, Math.min(0.9, human3dState.rotX + dy * 0.008));
     });
 
-    window.addEventListener("pointerup", function() {
+    window.addEventListener("mouseup", function() {
       human3dState.isDragging = false;
     });
 
-    domEl.addEventListener("wheel", function(e) {
+    // Fare tekerleği ile doğrudan yakınlaştırma / uzaklaştırma
+    viewportEl.addEventListener("wheel", function(e) {
       e.preventDefault();
-      human3dState.camDist = Math.max(1.55, Math.min(6.2, human3dState.camDist + e.deltaY * 0.003));
+      e.stopPropagation();
+      var step = e.deltaY > 0 ? 0.32 : -0.32;
+      setHuman3DCamDistance(human3dState.camDist + step);
     }, { passive: false });
+
+    // Dokunmatik ekran: 1 parmak döndürme, 2 parmak kıstırma (pinch-to-zoom)
+    viewportEl.addEventListener("touchstart", function(e) {
+      if (e.target && e.target.tagName === "BUTTON") return;
+      if (e.touches.length === 1) {
+        human3dState.isDragging = true;
+        human3dState.autoSpin = false;
+        updateSpinButtonLabel();
+        human3dState.prevX = e.touches[0].clientX;
+        human3dState.prevY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        human3dState.isDragging = false;
+        var dx = e.touches[0].clientX - e.touches[1].clientX;
+        var dy = e.touches[0].clientY - e.touches[1].clientY;
+        human3dState.pinchStartDist = Math.hypot(dx, dy) || 1;
+        human3dState.pinchStartCamDist = human3dState.camDist;
+      }
+    }, { passive: false });
+
+    viewportEl.addEventListener("touchmove", function(e) {
+      e.preventDefault();
+      if (e.touches.length === 1 && human3dState.isDragging) {
+        var dx = e.touches[0].clientX - human3dState.prevX;
+        var dy = e.touches[0].clientY - human3dState.prevY;
+        human3dState.prevX = e.touches[0].clientX;
+        human3dState.prevY = e.touches[0].clientY;
+        human3dState.rotY += dx * 0.013;
+        human3dState.rotX = Math.max(-0.9, Math.min(0.9, human3dState.rotX + dy * 0.009));
+      } else if (e.touches.length === 2) {
+        var dx2 = e.touches[0].clientX - e.touches[1].clientX;
+        var dy2 = e.touches[0].clientY - e.touches[1].clientY;
+        var currDist = Math.hypot(dx2, dy2) || 1;
+        var ratio = human3dState.pinchStartDist / currDist;
+        setHuman3DCamDistance(human3dState.pinchStartCamDist * ratio);
+      }
+    }, { passive: false });
+
+    viewportEl.addEventListener("touchend", function() {
+      human3dState.isDragging = false;
+    });
   }
 
   function updateSpinButtonLabel() {
@@ -2224,19 +2444,19 @@ td { color: var(--ink); }
   }
 
   function resetHuman3DCamera() {
-    human3dState.camDist = 4.4;
-    human3dState.rotX = 0.08;
-    human3dState.targetLookAt = [0, 0.42, 0];
+    setHuman3DCamDistance(4.1);
+    human3dState.rotX = 0.06;
+    human3dState.targetLookAt = [0, 0.34, 0];
   }
 
   function focusHuman3DMarker() {
     var p = human3dState.currentMarkerPos;
-    human3dState.camDist = 2.05;
-    human3dState.rotY = p[0] < 0 ? -0.35 : 0.35;
-    human3dState.rotX = 0.05;
+    setHuman3DCamDistance(1.65);
+    human3dState.rotY = p[0] < 0 ? -0.32 : 0.32;
+    human3dState.rotX = 0.04;
     human3dState.autoSpin = false;
     updateSpinButtonLabel();
-    human3dState.targetLookAt = [p[0] * 0.6, p[1], p[2] * 0.5];
+    human3dState.targetLookAt = [p[0] * 0.55, p[1], p[2] * 0.4];
   }
 
   function applyProfileToHuman3D(profile) {
@@ -2244,7 +2464,7 @@ td { color: var(--ink); }
     if (human3dState.markerGroup) {
       human3dState.markerGroup.position.set(profile.pos[0], profile.pos[1], profile.pos[2]);
       if (human3dState.markerBeam) {
-        human3dState.markerBeam.position.x = profile.pos[0] >= 0 ? 0.22 : -0.22;
+        human3dState.markerBeam.position.x = profile.pos[0] >= 0 ? 0.18 : -0.18;
       }
     }
 
@@ -2286,7 +2506,7 @@ td { color: var(--ink); }
 
     var t = (now || performance.now()) * 0.004;
     if (human3dState.autoSpin && !human3dState.isDragging) {
-      human3dState.rotY += 0.008;
+      human3dState.rotY += 0.007;
     }
 
     if (human3dState.bodyGroup) {
@@ -2294,26 +2514,24 @@ td { color: var(--ink); }
       human3dState.bodyGroup.rotation.x = human3dState.rotX;
     }
 
-    // Kırmızı nokta ve halkanın nabız animasyonu
     if (human3dState.markerCore && human3dState.markerRing) {
       var pulse = 1 + Math.sin(t * 2.2) * 0.24;
       human3dState.markerCore.scale.set(pulse, pulse, pulse);
       var ringScale = 1 + ((Math.sin(t * 2.2) + 1) * 0.45);
       human3dState.markerRing.scale.set(ringScale, ringScale, 1);
-      human3dState.markerRing.material.opacity = 0.72 - ((Math.sin(t * 2.2) + 1) * 0.25);
+      human3dState.markerRing.material.opacity = 0.75 - ((Math.sin(t * 2.2) + 1) * 0.26);
       if (human3dState.camera) {
         human3dState.markerRing.lookAt(human3dState.camera.position);
       }
     }
 
-    // Yumuşak kamera geçişi
     if (human3dState.camera) {
-      human3dState.currentLookAt[0] += (human3dState.targetLookAt[0] - human3dState.currentLookAt[0]) * 0.1;
-      human3dState.currentLookAt[1] += (human3dState.targetLookAt[1] - human3dState.currentLookAt[1]) * 0.1;
-      human3dState.currentLookAt[2] += (human3dState.targetLookAt[2] - human3dState.currentLookAt[2]) * 0.1;
+      human3dState.currentLookAt[0] += (human3dState.targetLookAt[0] - human3dState.currentLookAt[0]) * 0.14;
+      human3dState.currentLookAt[1] += (human3dState.targetLookAt[1] - human3dState.currentLookAt[1]) * 0.14;
+      human3dState.currentLookAt[2] += (human3dState.targetLookAt[2] - human3dState.currentLookAt[2]) * 0.14;
 
-      human3dState.camera.position.z += (human3dState.camDist - human3dState.camera.position.z) * 0.12;
-      human3dState.camera.position.y += ((human3dState.currentLookAt[1] + 0.15) - human3dState.camera.position.y) * 0.12;
+      human3dState.camera.position.z = human3dState.camDist;
+      human3dState.camera.position.y += ((human3dState.currentLookAt[1] + 0.10) - human3dState.camera.position.y) * 0.14;
       human3dState.camera.lookAt(
         human3dState.currentLookAt[0],
         human3dState.currentLookAt[1],
@@ -2350,8 +2568,8 @@ td { color: var(--ink); }
         buildHumanAnatomyScene(THREE);
       } else if (human3dState.renderer && el("human3dCanvasHost")) {
         var host = el("human3dCanvasHost");
-        var w = host.clientWidth || 520;
-        var h = host.clientHeight || 410;
+        var w = host.clientWidth || 540;
+        var h = host.clientHeight || 450;
         human3dState.camera.aspect = w / h;
         human3dState.camera.updateProjectionMatrix();
         human3dState.renderer.setSize(w, h);
@@ -4659,497 +4877,344 @@ td { color: var(--ink); }
       el("posInput").value = "1";
       el("newVal").value = "T";
       el("seqInput").value = "ATGACGGTCAACGGATTTGGTCGTATT";
-      el("customDataInput").value = "37.0, 37.1, 39.6, 37.0";
-      el("noteInput").value = "Sıcaklık sapması kontrolü";
+      el("customDataInput").value = "18.2, 18.4, 18.1, 24.9";
+      el("noteInput").value = "İnkübatör sıcaklık sapması sonrası analiz";
     }
-    setFb("Senaryo yüklendi: " + key.toUpperCase(), "Adım 3: DİZİ, ORF & PEPTİT veya İNSAN SİMÜLASYONU (3D) düğmesine bas.");
+    setFb("Hazır örnek yüklendi: " + key.toUpperCase());
   }
 
   function translateToAA(dnaOrRna) {
     var rna = dnaOrRna.replace(/T/g, "U");
-    var aas = [];
     var codons = [];
+    var aas = [];
     for (var i = 0; i + 2 < rna.length; i += 3) {
       var cod = rna.slice(i, i + 3);
+      var aa = CODON_TABLE[cod] || "?";
       codons.push(cod);
-      aas.push(CODON_TABLE[cod] || "?");
+      aas.push(aa);
+      if (aa === "STOP") break;
     }
-    return { codons: codons, aas: aas, remainder: rna.length % 3 };
+    return { codons: codons, aas: aas };
   }
 
-  function findFirstORF(dnaOrRna) {
-    return findORFInFrame(dnaOrRna, 0);
-  }
-
-  function analyzeSeq() {
-    if (!requireRegisteredUser("Dizi, ORF & Peptit Analizi")) return;
-    var resolved = resolveEffectiveSeqInput();
-    var seq = resolved.seq;
-    if (!seq) { setFb("Dizi gir veya dizi içeren bir dosya yükle."); return; }
-    if (!/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA veya RNA dizisi gir."); return;
+  function buildCodonChips(tr) {
+    var html = "";
+    for (var i = 0; i < tr.codons.length; i++) {
+      var isStop = tr.aas[i] === "STOP";
+      html += '<span class="codon-chip' + (isStop ? ' stop-c' : '') + '">' + esc(tr.codons[i]) + ' → ' + esc(tr.aas[i]) + '</span>';
     }
-    var sig = resolved.sourceLabel + "|" + seq;
-    toggleResultBox("seqBox", "analyzeSeq", sig, function() {
-      var c = { A:0, T:0, U:0, G:0, C:0 };
-      for (var i = 0; i < seq.length; i++) c[seq[i]]++;
-      var gc = ((c.G + c.C) / seq.length * 100).toFixed(2);
-      var type = seq.indexOf("U") !== -1 ? "RNA" : "DNA";
-      var tm = seq.length < 14
-        ? (2 * (c.A + c.T + c.U) + 4 * (c.G + c.C)).toFixed(1)
-        : (64.9 + 41 * ((c.G + c.C - 16.4) / seq.length)).toFixed(1);
-
-      var tr = translateToAA(seq);
-      var chips = "";
-      var chipLimit = Math.min(tr.codons.length, 60);
-      for (var k = 0; k < chipLimit; k++) {
-        var isStop = tr.aas[k] === "STOP";
-        chips += '<span class="codon-chip' + (isStop ? ' stop-c' : '') + '">' + (k+1) + ':' + tr.codons[k] + '→<b>' + tr.aas[k] + '</b></span>';
-      }
-      if (tr.codons.length > chipLimit) {
-        chips += '<span class="small-note"> ... (+' + (tr.codons.length - chipLimit) + ' kodon)</span>';
-      }
-
-      var orf = findFirstORF(seq);
-      var orfInfo = orf
-        ? ("AUG: #" + orf.startBase + " | " +
-           (orf.stopBase !== -1 ? ("STOP: #" + orf.stopBase) : "STOP yok") +
-           " | Polipeptit (" + orf.aaCount + " aa): " + orf.peptide)
-        : "AUG bulunamadı.";
-
-      var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
-      var fastaLine = resolved.header ? "<div style='margin-bottom:6px'><b>FASTA / Örnek:</b> &gt;" + esc(resolved.header) + "</div>" : "";
-
-      el("seqBox").innerHTML =
-        "<strong>DİZİ, KODON &amp; PEPTİT (" + type + ")</strong>" +
-        srcLine +
-        fastaLine +
-        buildSeqStrip(seq) +
-        "<table><tr><th>Uzunluk</th><th>GC</th><th>Tm</th><th>Bazlar</th></tr>" +
-        "<tr><td>" + seq.length + " nt</td><td>%" + gc + "</td><td>" + tm + " °C</td><td>A:" + c.A + " T:" + c.T + " U:" + c.U + " G:" + c.G + " C:" + c.C + "</td></tr></table>" +
-        "<div style='margin-top:8px'><b>Çerçeve-1 (" + tr.aas.length + " aa):</b> " + (tr.aas.join("-") || "-") +
-        (tr.remainder ? " <span class='small-note'>(+" + tr.remainder + " nt)</span>" : "") + "</div>" +
-        "<div style='margin-top:4px'><b>Peptit Özeti:</b> " + esc(summarizePeptide(tr.aas)) + "</div>" +
-        "<div style='margin-top:6px'><b>ORF:</b> " + esc(orfInfo) + "</div>" +
-        "<div style='margin-top:6px'>" + (chips || "") + "</div>" +
-        "<div style='margin-top:10px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 İNSAN SİMÜLASYONUNDA ODAĞI GÖSTER (3D)</button></div>";
-      setFb("Dizi ve peptit analizi tamamlandı.", seq.length + " nt | GC %" + gc + (resolved.sourceLabel ? (" — " + resolved.sourceLabel) : ""));
-    }, "Dizi, ORF & peptit sonucu gizlendi.");
-  }
-
-  function downloadFASTA() {
-    if (!requireRegisteredUser("FASTA (.FA) İndirme")) return;
-    var fObj = getActiveUploadedFile();
-    var manualRaw = (el("seqInput") && el("seqInput").value || "").trim();
-
-    if (!manualRaw && fObj && fObj.items && fObj.items.length > 1) {
-      var blocks = [];
-      for (var i = 0; i < fObj.items.length; i++) {
-        if (fObj.items[i].seq && /^[ATUGC]+$/.test(fObj.items[i].seq)) {
-          blocks.push(">" + fObj.items[i].label + "\n" + fObj.items[i].seq);
-        }
-      }
-      if (blocks.length) {
-        var base = fObj.name.replace(/\.[^.]+$/, "");
-        triggerDownload(blocks.join("\n") + "\n", base + "_coklu.fa", "text/plain;charset=utf-8");
-        setFb(blocks.length + " dizi çoklu FASTA (.fa) olarak indirildi.");
-        return;
-      }
-    }
-
-    var resolved = resolveEffectiveSeqInput();
-    if (!resolved.seq || !/^[ATUGC]+$/.test(resolved.seq)) {
-      setFb("Geçerli dizi gir veya dizi içeren dosya yükle.");
-      return;
-    }
-    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
-    var header = resolved.header || (gn + "_" + resolved.seq.length + "nt");
-    triggerDownload(">" + header + "\n" + resolved.seq + "\n", gn.toLowerCase() + ".fa", "text/plain;charset=utf-8");
-    setFb("FASTA dosyası indirildi.", gn + ".fa dışa aktarıldı.");
+    return html || "-";
   }
 
   function complementSeq() {
     if (!requireRegisteredUser("Komplementer & mRNA")) return;
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
-    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
-      setFb("Geçerli DNA/RNA dizisi gir veya dizi içeren bir dosya yükle."); return;
+    if (!seq) {
+      setFb("Dizi boş — dizi gir veya dizi içeren bir dosya yükle.");
+      return;
+    }
+    if (!/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçersiz baz tespit edildi veya DNA/RNA karışık.");
+      return;
     }
     var sig = resolved.sourceLabel + "|" + seq;
     toggleResultBox("seqBox", "complementSeq", sig, function() {
       var isRNA = seq.indexOf("U") !== -1;
-      var map = isRNA ? {A:"U",U:"A",G:"C",C:"G"} : {A:"T",T:"A",G:"C",C:"G"};
+      var compMap = isRNA ? {A:"U",U:"A",G:"C",C:"G"} : {A:"T",T:"A",G:"C",C:"G"};
       var comp = "";
-      for (var i = 0; i < seq.length; i++) comp += map[seq[i]];
-      var revComp = getReverseComplement(seq);
+      for (var i = 0; i < seq.length; i++) comp += compMap[seq[i]];
+      var revComp = comp.split("").reverse().join("");
+      var mrna = isRNA ? seq : seq.replace(/T/g, "U");
       var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
       el("seqBox").innerHTML =
+        "<strong>ZİNCİR DÖNÜŞÜMÜ (" + (isRNA ? "RNA" : "DNA") + ")</strong>" +
         srcLine +
-        "<b>5' → 3' Giriş:</b> " + seq +
-        "<br><b>3' → 5' Komplementer:</b> " + comp +
-        "<br><b>5' → 3' Ters Komplementer:</b> " + revComp +
-        "<br><b>mRNA:</b> " + seq.replace(/T/g, "U");
-      setFb("Komplementer diziler üretildi.", "Komplementer ve ters zincir hazır.");
-    }, "Komplementer & mRNA sonucu gizlendi.");
+        buildSeqStrip(seq) +
+        "<br><b>5'→3' Girilen:</b> " + esc(seq) +
+        "<br><b>3'→5' Komplementer:</b> " + esc(comp) +
+        "<br><b>5'→3' Ters Komplementer:</b> " + esc(revComp) +
+        "<br><b>mRNA Kopyası (5'→3'):</b> " + esc(mrna);
+      setFb("Komplementer ve mRNA zinciri çıkarıldı.");
+    }, "Zincir dönüşümü gizlendi.");
+  }
+
+  function analyzeSeq() {
+    if (!requireRegisteredUser("Dizi, ORF & Peptit")) return;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = resolved.seq;
+    if (!seq) {
+      setFb("Dizi boş — dizi gir veya dizi içeren bir dosya yükle.");
+      return;
+    }
+    if (!/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Geçersiz baz tespit edildi veya DNA (T) ile RNA (U) aynı dizide.");
+      return;
+    }
+    var sig = resolved.sourceLabel + "|" + seq;
+    toggleResultBox("seqBox", "analyzeSeq", sig, function() {
+      var isRNA = seq.indexOf("U") !== -1;
+      var a = (seq.match(/A/g) || []).length;
+      var tu = (seq.match(isRNA ? /U/g : /T/g) || []).length;
+      var g = (seq.match(/G/g) || []).length;
+      var c = (seq.match(/C/g) || []).length;
+      var gc = (((g + c) / seq.length) * 100).toFixed(1);
+      var tm = seq.length <= 14
+        ? (2 * (a + tu) + 4 * (g + c)).toFixed(1)
+        : (64.9 + 41 * ((g + c - 16.4) / seq.length)).toFixed(1);
+
+      var rna = seq.replace(/T/g, "U");
+      var atgPos = rna.indexOf("AUG");
+      var tr = translateToAA(seq);
+      var pepSummary = summarizePeptide(tr.aas);
+      var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
+
+      el("seqBox").innerHTML =
+        "<strong>DİZİ ANALİZİ (" + (isRNA ? "RNA" : "DNA") + ")</strong>" +
+        (resolved.header ? (" — <b>Başlık:</b> " + esc(resolved.header)) : "") +
+        srcLine +
+        buildSeqStrip(seq) +
+        "<table><tr><th>Uzunluk</th><th>A / " + (isRNA ? "U" : "T") + " / G / C</th><th>GC%</th><th>Tm (°C)</th><th>İlk AUG</th></tr>" +
+        "<tr><td>" + seq.length + " nt</td><td>" + a + " / " + tu + " / " + g + " / " + c + "</td><td>%" + gc + "</td><td>~" + tm + " °C</td><td>" + (atgPos !== -1 ? ("#" + (atgPos + 1)) : "Yok") + "</td></tr></table>" +
+        "<div style='margin-top:8px'><b>Peptit Özeti:</b> " + esc(pepSummary) + "</div>" +
+        "<div style='margin-top:6px'><b>Çerçeve-1 Kodonlar:</b><br>" + buildCodonChips(tr) + "</div>" +
+        "<div style='margin-top:10px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 İNSAN SİMÜLASYONUNDA ODAĞI GÖSTER (3D)</button></div>";
+      setFb("Dizi ve kodon analizi tamamlandı.", "GC %" + gc + " | " + tr.aas.length + " kodon okundu.");
+    }, "Dizi & ORF sonucu gizlendi.");
   }
 
   function showMutant() {
-    if (!requireRegisteredUser("Mutant & AA Analizi")) return;
+    if (!requireRegisteredUser("Mutant & AA Karşılaştırması")) return;
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
-    var typ = el("changeType").value;
-    var pos = parseInt(el("posInput").value, 10);
-    var nb = el("newVal").value.trim().toUpperCase();
-    var sig = resolved.sourceLabel + "|" + seq + "|" + typ + "|" + pos + "|" + nb;
+    var pos = Number(el("posInput").value);
+    var changeType = el("changeType").value;
+    var rawNew = el("newVal").value.trim().toUpperCase().replace(/[^ATUGC]/g, "");
 
-    if (typ !== "Nokta Mutasyon" && typ !== "Ekleme (Insertion)" && typ !== "Silme (Deletion)") {
-      toggleResultBox("seqBox", "showMutant", sig, function() {
-        el("seqBox").innerHTML = "<strong>" + esc(typ) + ":</strong> İfade / transkripsiyon düzeyinde etki.";
-        setFb(typ + " gösterildi.");
-      }, "Mutant sonucu gizlendi.");
-      return;
-    }
-    if (!seq || !/^[ATUGC]+$/.test(seq)) { setFb("Geçerli dizi gir veya dizi içeren dosya yükle."); return; }
-    if (isNaN(pos) || pos < 1 || pos > seq.length) { setFb("Pozisyon 1-" + seq.length + " arası olmalı."); return; }
-
-    if (typ === "Ekleme (Insertion)") {
-      if (!/^[ATUGC]+$/.test(nb)) { setFb("Eklenecek bazları gir (A, T, U, G veya C)."); return; }
-      toggleResultBox("seqBox", "showMutant", sig, function() {
-        var mutSeq = seq.slice(0, pos) + nb + seq.slice(pos);
-        var mutVisual = seq.slice(0, pos) + '<span class="mut-mark">+' + esc(nb) + '</span>' + seq.slice(pos);
-        var shift = nb.length % 3;
-        var fsLabel = shift === 0
-          ? '<span class="badge">In-Frame (+' + nb.length + ' nt — Çerçeve Korundu)</span>'
-          : '<span class="badge stop">Frameshift (+' + nb.length + ' nt — Çerçeve Kaydı)</span>';
-        var mutTr = translateToAA(mutSeq);
-        var earlyStopIdx = mutTr.aas.indexOf("STOP");
-        var stopNote = earlyStopIdx !== -1 ? (" | İlk STOP: Kodon #" + (earlyStopIdx + 1)) : " | Erken STOP yok";
-        var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
-
-        el("seqBox").innerHTML =
-          srcLine +
-          "<b>Referans (" + seq.length + " nt):</b> " + seq +
-          "<br><b>Ekleme Sonrası (" + mutSeq.length + " nt):</b> " + mutVisual +
-          "<br><b>Çerçeve Etkisi:</b> " + fsLabel + esc(stopNote) +
-          "<br><b>Yeni Çerçeve-1 AA:</b> " + esc(mutTr.aas.slice(0, 25).join("-") || "-");
-        setFb("Ekleme (Insertion) analizi tamamlandı.", "+" + nb + " @" + pos + " incelendi.");
-      }, "Mutant & AA sonucu gizlendi.");
+    if (!seq || pos < 1 || pos > seq.length) {
+      setFb("Dizi boş veya pozisyon dizi sınırları dışında.");
       return;
     }
 
-    if (typ === "Silme (Deletion)") {
-      var delLen = Math.max(1, parseInt(nb, 10) || 1);
-      if (pos - 1 + delLen > seq.length) delLen = seq.length - (pos - 1);
-      toggleResultBox("seqBox", "showMutant", sig, function() {
-        var deletedPart = seq.slice(pos - 1, pos - 1 + delLen);
-        var mutSeq = seq.slice(0, pos - 1) + seq.slice(pos - 1 + delLen);
-        var mutVisual = seq.slice(0, pos - 1) + '<span class="mut-mark">[-' + esc(deletedPart) + ']</span>' + seq.slice(pos - 1 + delLen);
-        var shift = delLen % 3;
-        var fsLabel = shift === 0
-          ? '<span class="badge">In-Frame (-' + delLen + ' nt — Çerçeve Korundu)</span>'
-          : '<span class="badge stop">Frameshift (-' + delLen + ' nt — Çerçeve Kaydı)</span>';
-        var mutTr = translateToAA(mutSeq);
-        var earlyStopIdx = mutTr.aas.indexOf("STOP");
-        var stopNote = earlyStopIdx !== -1 ? (" | İlk STOP: Kodon #" + (earlyStopIdx + 1)) : " | Erken STOP yok";
-        var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
-
-        el("seqBox").innerHTML =
-          srcLine +
-          "<b>Referans (" + seq.length + " nt):</b> " + seq +
-          "<br><b>Silme Sonrası (" + mutSeq.length + " nt):</b> " + mutVisual +
-          "<br><b>Çerçeve Etkisi:</b> " + fsLabel + esc(stopNote) +
-          "<br><b>Yeni Çerçeve-1 AA:</b> " + esc(mutTr.aas.slice(0, 25).join("-") || "-");
-        setFb("Silme (Deletion) analizi tamamlandı.", "-" + delLen + " nt @" + pos + " incelendi.");
-      }, "Mutant & AA sonucu gizlendi.");
-      return;
-    }
-
-    if (!/^[ATUGC]$/.test(nb)) { setFb("Yeni baz A, T, U, G veya C olmalı."); return; }
-
+    var sig = [resolved.sourceLabel, seq, pos, changeType, rawNew].join("|");
     toggleResultBox("seqBox", "showMutant", sig, function() {
-      var mutSeq = seq.slice(0, pos - 1) + nb + seq.slice(pos);
-      var mutVisual = seq.slice(0, pos - 1) + '<span class="mut-mark">' + nb + '</span>' + seq.slice(pos);
+      var isRNA = seq.indexOf("U") !== -1;
+      var oldBase = seq[pos - 1];
+      var mutSeq = seq;
+      var mutVisual = "";
+      var effectLabel = "";
+      var badgeClass = "badge";
 
-      var refTr = translateToAA(seq);
-      var mutTr = translateToAA(mutSeq);
-      var codonIdx = Math.floor((pos - 1) / 3);
-      var effectHtml = "";
+      if (changeType === "Ekleme (Insertion)") {
+        var ins = rawNew || (isRNA ? "G" : "G");
+        if (isRNA) ins = ins.replace(/T/g, "U");
+        else ins = ins.replace(/U/g, "T");
+        mutSeq = seq.slice(0, pos) + ins + seq.slice(pos);
+        mutVisual = esc(seq.slice(0, pos)) + '<span class="mut-mark">+' + esc(ins) + '</span>' + esc(seq.slice(pos));
+        effectLabel = (ins.length % 3 !== 0) ? "Frameshift (Çerçeve Kayması — Ekleme)" : "In-Frame Ekleme (+" + ins.length + " nt)";
+        if (ins.length % 3 !== 0) badgeClass = "badge stop";
+      } else if (changeType === "Silme (Deletion)") {
+        var delLen = Math.min(Math.max(1, rawNew.length || 1), seq.length - pos + 1);
+        var deletedPart = seq.slice(pos - 1, pos - 1 + delLen);
+        mutSeq = seq.slice(0, pos - 1) + seq.slice(pos - 1 + delLen);
+        mutVisual = esc(seq.slice(0, pos - 1)) + '<span class="mut-mark">[-' + esc(deletedPart) + ']</span>' + esc(seq.slice(pos - 1 + delLen));
+        effectLabel = (delLen % 3 !== 0) ? "Frameshift (Çerçeve Kayması — Silme)" : "In-Frame Silme (-" + delLen + " nt)";
+        if (delLen % 3 !== 0) badgeClass = "badge stop";
+      } else {
+        var nb = (rawNew && rawNew[0]) || "G";
+        if (isRNA && nb === "T") nb = "U";
+        if (!isRNA && nb === "U") nb = "T";
+        mutSeq = seq.slice(0, pos - 1) + nb + seq.slice(pos);
+        mutVisual = esc(seq.slice(0, pos - 1)) + '<span class="mut-mark">' + esc(nb) + '</span>' + esc(seq.slice(pos));
 
-      if (codonIdx < refTr.aas.length) {
-        var oldAA = refTr.aas[codonIdx];
-        var newAA = mutTr.aas[codonIdx];
-        var badgeClass = "badge";
-        var mutClass = "Sessiz (Silent)";
-        if (newAA === "STOP" && oldAA !== "STOP") {
-          badgeClass = "badge stop";
-          mutClass = "Anlamsız (Nonsense / Erken STOP)";
-        } else if (oldAA !== newAA) {
-          badgeClass = "badge warn";
-          mutClass = "Yanlış Anlamlı (Missense)";
-        }
-        effectHtml =
-          "<br><b>Kodon #" + (codonIdx + 1) + ":</b> " + refTr.codons[codonIdx] + " (" + oldAA + ") → " +
-          mutTr.codons[codonIdx] + " (" + newAA + ") <span class='" + badgeClass + "'>" + mutClass + "</span>";
+        var wt = translateToAA(seq);
+        var mt = translateToAA(mutSeq);
+        var cIdx = Math.floor((pos - 1) / 3);
+        var wtAA = wt.aas[cIdx] || "-";
+        var mtAA = mt.aas[cIdx] || "-";
+        if (wtAA === mtAA) { effectLabel = "Sessiz (Synonymous)"; }
+        else if (mtAA === "STOP") { effectLabel = "Anlamsız (Nonsense / Erken STOP)"; badgeClass = "badge stop"; }
+        else { effectLabel = "Yanlış Anlamlı (Missense)"; badgeClass = "badge warn"; }
       }
 
+      var wtFull = translateToAA(seq);
+      var mtFull = translateToAA(mutSeq);
       var srcLine = resolved.sourceLabel ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>" : "";
 
       el("seqBox").innerHTML =
+        "<strong>MUTANT &amp; FRAMESHIFT KARŞILAŞTIRMASI</strong> <span class=\"" + badgeClass + "\">" + esc(effectLabel) + "</span>" +
         srcLine +
-        "<b>Referans:</b> " + seq +
-        "<br><b>Mutant (" + seq[pos-1] + pos + nb + "):</b> " + mutVisual +
-        effectHtml;
-      setFb("Mutant etkisi hesaplandı.", seq[pos-1] + pos + nb + " değişimi incelendi.");
+        "<br><b>İşlem:</b> " + esc(changeType) + " | <b>Pozisyon:</b> #" + pos + " (Referans baz: " + esc(oldBase) + ")" +
+        "<br><b>Referans Dizi (" + seq.length + " nt):</b> " + esc(seq) +
+        "<br><b>Mutant Dizi (" + mutSeq.length + " nt):</b> " + mutVisual +
+        "<div style='margin-top:6px'><b>Referans Peptit (" + wtFull.aas.length + " kodon):</b> " + esc(wtFull.aas.join("-")) + "</div>" +
+        "<div><b>Mutant Peptit (" + mtFull.aas.length + " kodon):</b> " + esc(mtFull.aas.join("-")) + "</div>" +
+        "<div style='margin-top:10px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 İNSAN SİMÜLASYONUNDA ODAĞI GÖSTER (3D)</button></div>";
+      setFb("Mutant ve okuma çerçevesi karşılaştırıldı: " + effectLabel);
     }, "Mutant & AA sonucu gizlendi.");
   }
 
-  function extractCandidateGeneSymbol(rawLabel) {
-    var raw = String(rawLabel || "").trim();
+  function extractCandidateGeneSymbol(rawText) {
+    var raw = String(rawText || "").trim();
     if (!raw) return "";
-    var cleaned = raw
-      .replace(/^>+/g, "")
-      .replace(/^(kayıt|kayit|örnek|ornek|satır|satir|sample|row|item)[_\-\s#]*\d*$/i, "")
-      .replace(/(_exon\d+|_cds|_mrna|_utr\d*|_fragman|_fragment|_demo|_wt|_mut|_ctrl|_control|-\d+)$/i, "")
-      .trim();
-    var m = cleaned.match(/\b([A-Za-z][A-Za-z0-9]{1,11})\b/);
-    if (m && m[1]) {
-      var cand = m[1].toUpperCase();
-      if (!/^(KAYIT|ORNEK|SATIR|SAMPLE|ROW|ITEM|DEMO|TEST|DATA|VERI)$/.test(cand)) {
-        return cand;
-      }
+    var tokens = raw.split(/[\s,;:|/\\()\[\]]+/);
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i].replace(/^[^A-Za-z0-9_-]+|[^A-Za-z0-9_-]+$/g, "");
+      if (!tk || tk.length < 2 || tk.length > 20) continue;
+      if (/^[ATUGC]{6,}$/i.test(tk)) continue;
+      if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(tk)) return tk;
     }
     return "";
   }
 
-  function queryEnsemblSymbol(species, symbol) {
-    return fetch("https://rest.ensembl.org/lookup/symbol/" + encodeURIComponent(species) + "/" + encodeURIComponent(symbol) + "?content-type=application/json")
-      .then(function(r) {
-        if (!r.ok) return null;
-        return r.json();
-      })
-      .then(function(d) {
-        if (d && (d.id || d.display_name)) {
-          return { species: species, symbol: symbol, data: d };
-        }
-        return null;
-      })
-      .catch(function() { return null; });
-  }
-
-  function buildLocalFileGeneFallback(rawQuery, symbol, ctx, isOffline) {
-    var netBadge = isOffline
-      ? " <span class='badge warn'>Çevrimdışı / Ağ Yok — Yerel Mod</span>"
-      : " <span class='badge'>Yerel Özet</span>";
-    var lines = [
-      "<strong>YEREL VERİ ÖZETİ (Ensembl Kaydı Alınamadı)" + netBadge + "</strong>",
-      "<div><b>Sorgulanan Etiket:</b> " + esc(rawQuery || "-") + (symbol && symbol !== rawQuery ? (" | <b>Ayıklanan Kod:</b> " + esc(symbol)) : "") + "</div>"
-    ];
-    if (ctx && ctx.item) {
-      var it = ctx.item;
-      lines.push("<div><b>Aktif Dosya:</b> " + esc(ctx.file.name) + " (Satır #" + (ctx.rowIdx + 1) + ")</div>");
-      lines.push("<div><b>Dizi Uzunluğu:</b> " + (it.seq ? (it.seq.length + " nt") : "Yok") + " | <b>Sayısal Değer:</b> " + esc(it.values || "Yok") + "</div>");
-      if (it.note) lines.push("<div><b>Dosya Notu:</b> " + esc(it.note) + "</div>");
-    }
-    return lines.join("");
-  }
-
   function fetchGene() {
     if (!requireRegisteredUser("Canlı Gen Verisi")) return;
-    var primarySp = el("speciesSelect").value;
-    var ctx = getActiveUploadedContext();
-    var rawInput = (el("geneInput").value || (ctx && ctx.item.label) || "").trim();
-    if (!rawInput) { setFb("Gen sembolü gir veya dosya yükle."); return; }
+    var sp = el("speciesSelect").value;
+    var rawGn = el("geneInput").value.trim();
+    var gn = extractCandidateGeneSymbol(rawGn);
 
-    var candidate = extractCandidateGeneSymbol(rawInput) || rawInput.replace(/[^A-Za-z0-9_-]/g, "").toUpperCase();
-    var sig = primarySp + "|" + rawInput + "|" + candidate + "|" + (ctx ? (ctx.file.name + "#" + ctx.rowIdx) : "");
+    if (!gn) {
+      var ctx = getActiveUploadedContext();
+      if (ctx && ctx.item && ctx.item.label) {
+        gn = extractCandidateGeneSymbol(ctx.item.label);
+      }
+    }
 
+    if (!gn) {
+      setFb("Geçerli bir gen sembolü gir (örn. TP53, BRCA1, INS) veya gen kodu içeren bir satır seç.");
+      return;
+    }
+
+    var sig = sp + "|" + gn.toUpperCase();
     var box = el("liveBox");
     var stateKey = "liveBox::fetchGene";
     if (box && box.style.display !== "none" && box.classList.contains("has-result") && boxToggleState[stateKey] === sig) {
       box.classList.remove("has-result");
       box.style.display = "none";
       delete boxToggleState[stateKey];
-      setFb("Canlı gen verisi gizlendi.", "Tekrar basarsan sorgu yeniden açılır.");
+      setFb("Canlı gen verisi gizlendi.");
       return;
     }
 
-    boxToggleState[stateKey] = sig;
+    el("geneInput").value = gn;
+    el("liveBox").textContent = "Canlı gen verisi çekiliyor: " + gn + " (" + sp + ")...";
     markResultBox("liveBox");
+    boxToggleState[stateKey] = sig;
 
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      el("liveBox").innerHTML = buildLocalFileGeneFallback(rawInput, candidate, ctx, true);
-      setFb("Çevrimdışı mod: yerel özet gösterildi.", candidate + " için yerel veri özeti açıldı.");
-      return;
-    }
-
-    el("liveBox").innerHTML = "Sorgulanıyor: <b>" + esc(candidate || rawInput) + "</b> (" + esc(primarySp) + ")...";
-
-    var allSpecies = ["homo_sapiens", "mus_musculus", "arabidopsis_thaliana", "saccharomyces_cerevisiae"];
-    var orderedSpecies = [primarySp].concat(allSpecies.filter(function(s) { return s !== primarySp; }));
-
-    queryEnsemblSymbol(primarySp, candidate).then(function(hit) {
-      if (hit) return hit;
-      var chain = Promise.resolve(null);
-      for (var i = 1; i < orderedSpecies.length; i++) {
-        (function(sp) {
-          chain = chain.then(function(found) {
-            return found || queryEnsemblSymbol(sp, candidate);
-          });
-        })(orderedSpecies[i]);
+    var url = "https://rest.ensembl.org/xrefs/symbol/" + encodeURIComponent(sp) + "/" + encodeURIComponent(gn) + "?content-type=application/json";
+    fetch(url).then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(list) {
+      var geneObj = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].type === "gene") { geneObj = list[i]; break; }
       }
-      return chain;
-    }).then(function(foundHit) {
-      var batchSummaryHtml = "";
-      if (ctx && ctx.file && ctx.file.items.length > 1) {
-        var cands = [];
-        for (var j = 0; j < Math.min(ctx.file.items.length, 15); j++) {
-          var cSym = extractCandidateGeneSymbol(ctx.file.items[j].label);
-          if (cSym) cands.push("#" + (j + 1) + ":" + cSym);
-        }
-        if (cands.length) {
-          batchSummaryHtml = "<div class='small-note' style='margin-top:6px'><b>Dosyadaki Gen Adayları:</b> " + esc(cands.join(", ")) + "</div>";
-        }
-      }
-
-      if (foundHit && foundHit.data) {
-        var d = foundHit.data;
-        var spNote = foundHit.species !== primarySp ? (" <span class='badge warn'>Tür Eşleşmesi: " + esc(foundHit.species) + "</span>") : "";
-        el("liveBox").innerHTML =
-          "<strong>ENSEMBL GEN KAYDI: " + esc(d.display_name || foundHit.symbol) + "</strong>" + spNote +
-          "<br><b>Ensembl ID:</b> " + esc(d.id || "-") +
-          " | <b>Biyotip:</b> " + esc(d.biotype || "-") +
-          "<br><b>Konum:</b> Kromozom " + esc(d.seq_region_name || "-") + ":" + esc(d.start || "-") + "-" + esc(d.end || "-") +
-          " (Zincir: " + esc(d.strand || "-") + ")" +
-          "<br><b>Açıklama:</b> " + esc(d.description || "Açıklama mevcut değil") +
-          "<div style='margin-top:8px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 3D İNSAN VÜCUDUNDA ODAĞI GÖSTER</button></div>" +
-          batchSummaryHtml;
-        setFb("Ensembl gen verisi alındı: " + (d.display_name || foundHit.symbol), "Kromozom " + (d.seq_region_name || "-") + " konumu yüklendi.");
-      } else {
-        el("liveBox").innerHTML = buildLocalFileGeneFallback(rawInput, candidate, ctx, false) + batchSummaryHtml;
-        setFb("Ensembl kaydı bulunamadı — yerel veri özeti gösterildi.", candidate + " için yerel özet oluşturuldu.");
-      }
+      if (!geneObj) throw new Error("Gen bulunamadı");
+      return fetch("https://rest.ensembl.org/lookup/id/" + encodeURIComponent(geneObj.id) + "?content-type=application/json");
+    }).then(function(r2) {
+      if (!r2.ok) throw new Error("Detay alınamadı");
+      return r2.json();
+    }).then(function(d) {
+      el("liveBox").innerHTML =
+        "<strong>CANLI ENSEMBL VERİSİ: " + esc(d.display_name || gn) + "</strong><br>" +
+        "<b>ID:</b> " + esc(d.id || "-") + " | <b>Biyotip:</b> " + esc(d.biotype || "-") + "<br>" +
+        "<b>Konum:</b> Chr " + esc(d.seq_region_name || "-") + ":" + esc(d.start || "-") + "-" + esc(d.end || "-") + " (" + (d.strand === 1 ? "+" : "-") + ")<br>" +
+        "<b>Açıklama:</b> " + esc(d.description || "-") +
+        "<div style='margin-top:10px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 3D İNSAN VÜCUDUNDA ODAĞI GÖSTER</button></div>";
+      markResultBox("liveBox");
+      setFb("Canlı gen verisi alındı: " + (d.display_name || gn));
+    }).catch(function(err) {
+      delete boxToggleState[stateKey];
+      el("liveBox").textContent = "Canlı gen verisi alınamadı (" + err.message + "). Sembolü (ör. TP53, BRCA1) veya seçili tür bilgisini kontrol edin.";
+      setFb("Canlı gen sorgusu tamamlanamadı.");
     });
   }
 
   function runSim() {
     if (!requireRegisteredUser("Simülasyon Çalıştırma")) return;
-    if (!currentMode) selectModule("Insan / Memeli", null);
-    var gn = (el("geneInput").value || "TP53").trim().toUpperCase();
+    if (!currentMode) { setFb("Önce modül seç."); return; }
     var sp = el("speciesSelect").value;
-    var typ = el("changeType").value;
-    var pos = el("posInput").value || "1";
-    var nb = (el("newVal").value || "G").trim().toUpperCase();
+    var ctx = getActiveUploadedContext();
+    var gn = el("geneInput").value.trim() || (ctx && ctx.item.label) || "TP53";
+    var ch = el("changeType").value;
     var dyn = getDynamicSummary();
-    var insight = buildModuleBiologicalInsight(currentMode);
+    var bioInsight = buildModuleBiologicalInsight(currentMode);
+    var resolvedSeq = resolveEffectiveSeqInput();
+    var resolvedData = resolveEffectiveNumericData();
     var steps = modeStepsMap[currentMode] || [];
-    var sig = currentMode + "|" + sp + "|" + gn + "|" + typ + "|" + pos + "|" + nb + "|" + dyn;
 
+    var sig = [currentMode, sp, gn, ch, dyn, resolvedSeq.seq, resolvedData.rawText].join("|");
     toggleResultBox("resultBox", "runSim", sig, function() {
-      var chkHtml = "";
+      var html = "<strong>SİMÜLASYON RAPORU — " + esc(currentMode.toUpperCase()) + "</strong><br>" +
+        "<b>Tür:</b> " + esc(sp) + " | <b>Gen / Örnek:</b> " + esc(gn) + " | <b>Değişiklik:</b> " + esc(ch);
+      if (dyn) html += "<br><b>Modül Parametreleri:</b> " + esc(dyn);
+      if (bioInsight) html += "<br><b>Biyolojik Yorum:</b> " + esc(bioInsight);
+      if (resolvedSeq.sourceLabel) html += "<br><b>Aktif Dizi Kaynağı:</b> " + esc(resolvedSeq.sourceLabel) + " (" + resolvedSeq.seq.length + " nt)";
+      if (resolvedData.sourceLabel) html += "<br><b>Aktif Sayısal Veri:</b> " + esc(resolvedData.sourceLabel) + " (N=" + resolvedData.nums.length + ")";
+
+      html += "<div style='margin-top:8px'><b>Kontrol Listesi:</b></div>";
       for (var i = 0; i < steps.length; i++) {
-        chkHtml += '<label class="chk-row"><input type="checkbox"> <span>' + esc(steps[i]) + '</span></label>';
+        html += '<label class="chk-row"><input type="checkbox"><span>' + esc(steps[i]) + '</span></label>';
       }
-      el("resultBox").innerHTML =
-        "<strong>SİMÜLASYON RAPORU — " + esc(currentMode.toUpperCase()) + "</strong>" +
-        "<br><b>Tür / Gen:</b> " + esc(sp) + " / <b>" + esc(gn) + "</b> | <b>Değişiklik:</b> " + esc(typ) + " (@" + esc(pos) + " → " + esc(nb) + ")" +
-        (dyn ? ("<br><b>Parametreler:</b> " + esc(dyn)) : "") +
-        (insight ? ("<div style='margin-top:6px;padding:7px 10px;border-radius:8px;background:rgba(16,185,129,0.14);border:1px solid var(--border-strong)'><b>Biyolojik Değerlendirme:</b> " + esc(insight) + "</div>") : "") +
-        "<div style='margin-top:8px'><b>Doğrulama Kontrol Listesi:</b>" + chkHtml + "</div>" +
-        "<div style='margin-top:8px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 3D İNSAN VÜCUDUNDA ODAĞI GÖSTER</button></div>";
-      setFb("Simülasyon tamamlandı: " + gn, currentMode + " kontrol listesi hazır.");
-      logIt("Simülasyon çalıştırıldı: " + currentMode + " / " + gn);
-    }, "Simülasyon sonucu gizlendi.");
-  }
-
-  function saveStorage() {
-    if (!hasVerifiedAccountSession()) return;
-    try {
-      var cipher = encryptPayload(JSON.stringify(records), activeSessionKey);
-      localStorage.setItem(getUserVaultKey(), cipher);
-    } catch (e) {}
-  }
-
-  function loadStorage() {
-    if (!hasVerifiedAccountSession()) {
-      records = [];
-      drawRecs();
-      return;
-    }
-    try {
-      var raw = localStorage.getItem(getUserVaultKey());
-      if (raw) {
-        var plain = decryptPayload(raw, activeSessionKey);
-        var parsed = JSON.parse(plain);
-        if (Array.isArray(parsed)) records = parsed;
-      }
-    } catch (e) {
-      records = [];
-    }
-    drawRecs();
+      html += "<div style='margin-top:10px'><button type='button' class='human3d-btn' onclick='openHuman3DSim()'>🧍 3D İNSAN VÜCUDUNDA ODAĞI GÖSTER</button></div>";
+      el("resultBox").innerHTML = html;
+      setFb("Simülasyon hazır: " + gn + " (" + currentMode + ")", "Kontrol listesi oluşturuldu.");
+      logIt("Simülasyon: " + gn + " | " + currentMode);
+    }, "Simülasyon raporu gizlendi.");
   }
 
   function updateEditUI() {
-    var saveBtn = el("saveBtn");
-    var cancelBtn = el("cancelEditBtn");
-    if (!saveBtn || !cancelBtn) return;
-    if (editingIndex !== null) {
-      saveBtn.innerHTML = 'GÜNCELLE<span class="guest-lock-tag">KAYIT</span>';
-      cancelBtn.style.display = "inline-block";
-    } else {
-      saveBtn.innerHTML = 'KAYDA EKLE<span class="guest-lock-tag">KAYIT</span>';
-      cancelBtn.style.display = "none";
-    }
+    el("saveBtn").textContent = editingIndex !== null ? "GÜNCELLE" : "KAYDA EKLE";
+    el("cancelEditBtn").style.display = editingIndex !== null ? "inline-block" : "none";
   }
 
   function saveRec() {
-    if (!requireRegisteredUser("Kayda Ekle")) return;
-    if (!currentMode) selectModule("Insan / Memeli", null);
-    var gn = (el("geneInput").value || "GEN").trim().toUpperCase();
-    var typ = el("changeType").value;
+    if (!requireRegisteredUser("Kayda Ekleme")) return;
+    if (!currentMode) { setFb("Önce modül seç."); return; }
     var resolvedSeq = resolveEffectiveSeqInput();
-    var resolvedNum = resolveEffectiveNumericData();
-
+    var resolvedData = resolveEffectiveNumericData();
+    var ctx = getActiveUploadedContext();
     var item = {
       time: new Date().toLocaleString("tr-TR"),
       mode: currentMode,
-      tag: (el("tagInput").value || "").trim(),
+      tag: el("tagInput").value.trim() || (ctx ? ctx.file.name : ""),
       species: el("speciesSelect").value,
-      variant: gn + " [" + typ + "]",
+      variant: (el("geneInput").value.trim() || (ctx && ctx.item.label) || "TP53") + " [" + el("changeType").value + "]",
       params: getDynamicSummary(),
-      customData: resolvedNum.rawText,
+      customData: resolvedData.rawText,
       seq: resolvedSeq.seq,
-      note: (el("noteInput").value || "").trim()
+      note: el("noteInput").value.trim()
     };
-
     if (editingIndex !== null && records[editingIndex]) {
       records[editingIndex] = item;
       editingIndex = null;
       updateEditUI();
-      setFb("Kayıt güncellendi.");
+      setFb("Kayıt güncellendi (şifreli kasaya kaydedildi).");
     } else {
       records.push(item);
-      setFb("Kayıt kişisel şifreli kasaya eklendi.");
+      setFb("Yeni kayıt şifreli kişisel kasaya eklendi.");
     }
     saveStorage();
     drawRecs();
-    refreshStats();
   }
 
-  function editRec(idx) {
-    if (!requireRegisteredUser("Kayıt Düzenle")) return;
-    var r = records[idx];
+  function editRec(i) {
+    if (!requireRegisteredUser("Kayıt Düzenleme")) return;
+    var r = records[i];
     if (!r) return;
-    selectModule(r.mode || "Insan / Memeli", null);
-    editingIndex = idx;
-    updateEditUI();
-    if (r.species) el("speciesSelect").value = r.species;
-    el("geneInput").value = (r.variant || "TP53").split(" ")[0];
+    selectModule(r.mode, null);
+    applyParamsSummary(r.mode, r.params);
+    el("speciesSelect").value = r.species || "homo_sapiens";
+    el("geneInput").value = r.variant.split(" [")[0] || "TP53";
     el("tagInput").value = r.tag || "";
     el("seqInput").value = r.seq || "";
     el("customDataInput").value = r.customData || "";
     el("noteInput").value = r.note || "";
-    applyParamsSummary(r.mode, r.params);
-    setFb("Kayıt #" + (idx + 1) + " düzenleme için yüklendi.");
+    editingIndex = i;
+    updateEditUI();
+    setFb("Kayıt #" + (i + 1) + " düzenlemeye alındı.");
   }
 
   function cancelEdit() {
@@ -5158,111 +5223,134 @@ td { color: var(--ink); }
     setFb("Düzenleme iptal edildi.");
   }
 
-  function deleteRec(idx) {
-    if (!requireRegisteredUser("Kayıt Sil")) return;
-    records.splice(idx, 1);
-    if (editingIndex === idx) {
-      editingIndex = null;
-      updateEditUI();
-    }
+  function delRec(i) {
+    if (!requireRegisteredUser("Kayıt Silme")) return;
+    records.splice(i, 1);
     saveStorage();
     drawRecs();
-    refreshStats();
     setFb("Kayıt silindi.");
   }
 
   function clearRecs() {
-    if (!requireRegisteredUser("Tüm Kayıtları Sil")) return;
-    if (!records.length) { setFb("Silinecek kayıt yok."); return; }
+    if (!requireRegisteredUser("Tüm Kayıtları Silme")) return;
     records = [];
-    editingIndex = null;
-    updateEditUI();
     saveStorage();
     drawRecs();
-    refreshStats();
-    setFb("Tüm kişisel kayıtlar silindi.");
+    setFb("Kişisel kasadaki tüm kayıtlar silindi.");
   }
 
-  function drawRecs() {
-    var listEl = el("recordsList");
-    var cmpA = el("cmpA");
-    var cmpB = el("cmpB");
-    if (!listEl) return;
-
-    var q = (el("filterInput") && el("filterInput").value || "").trim().toLowerCase();
-    var html = "";
+  function updateCompareSelectors() {
+    var sA = el("cmpA"), sB = el("cmpB");
+    if (!sA || !sB) return;
     var opts = "";
-
     for (var i = 0; i < records.length; i++) {
-      var r = records[i];
-      opts += '<option value="' + i + '">#' + (i + 1) + ' — ' + esc(r.variant) + (r.tag ? (' (' + esc(r.tag) + ')') : '') + '</option>';
-      if (q) {
-        var hay = (r.mode + " " + r.variant + " " + r.tag + " " + r.note + " " + r.seq).toLowerCase();
-        if (hay.indexOf(q) === -1) continue;
-      }
-      html +=
-        '<div class="saved-item">' +
-          '<div class="saved-text">' +
-            '<b>#' + (i + 1) + ' ' + esc(r.variant) + '</b> <span class="badge">' + esc(r.mode) + '</span>' +
-            (r.tag ? (' <span class="badge warn">' + esc(r.tag) + '</span>') : '') +
-            '<div class="small-note">' + esc(r.time) + (r.params ? (' | ' + esc(r.params)) : '') + '</div>' +
-            (r.customData ? ('<div><b>Veri:</b> ' + esc(r.customData) + '</div>') : '') +
-            (r.note ? ('<div><b>Not:</b> ' + esc(r.note) + '</div>') : '') +
-          '</div>' +
-          '<div class="item-actions">' +
-            '<button type="button" class="secondary-btn del-btn" onclick="editRec(' + i + ')">DÜZENLE</button>' +
-            '<button type="button" class="del-btn" onclick="deleteRec(' + i + ')">SİL</button>' +
-          '</div>' +
-        '</div>';
+      opts += '<option value="' + i + '">#' + (i + 1) + ' - ' + esc(records[i].variant) + '</option>';
     }
-
-    listEl.innerHTML = html || (records.length ? "Aramayla eşleşen kayıt bulunamadı." : "Henüz kayıt yok — analizden sonra KAYDA EKLE ile saklayabilirsin.");
-    if (cmpA && cmpB) {
-      cmpA.innerHTML = opts;
-      cmpB.innerHTML = opts;
-      if (records.length > 1) cmpB.selectedIndex = 1;
-    }
-    refreshStats();
+    sA.innerHTML = opts;
+    sB.innerHTML = opts;
+    if (records.length > 1) sB.selectedIndex = 1;
   }
 
   function compareRecords() {
     if (!requireRegisteredUser("Kayıt Karşılaştırma")) return;
-    if (records.length < 2) { setFb("Karşılaştırma için en az 2 kayıt gerekir."); return; }
+    if (records.length < 2) { setFb("Karşılaştırmak için en az 2 kayıt gerekir."); return; }
     var a = records[Number(el("cmpA").value)];
     var b = records[Number(el("cmpB").value)];
     if (!a || !b) return;
-    el("compareResult").innerHTML =
-      '<table><tr><th>Alan</th><th>Kayıt A</th><th>Kayıt B</th></tr>' +
-      '<tr><td>Varyant</td><td class="' + (a.variant !== b.variant ? 'diff-cell' : '') + '">' + esc(a.variant) + '</td><td class="' + (a.variant !== b.variant ? 'diff-cell' : '') + '">' + esc(b.variant) + '</td></tr>' +
-      '<tr><td>Modül</td><td>' + esc(a.mode) + '</td><td>' + esc(b.mode) + '</td></tr>' +
-      '<tr><td>Parametreler</td><td class="' + (a.params !== b.params ? 'diff-cell' : '') + '">' + esc(a.params || '-') + '</td><td class="' + (a.params !== b.params ? 'diff-cell' : '') + '">' + esc(b.params || '-') + '</td></tr>' +
-      '<tr><td>Veri</td><td class="' + (a.customData !== b.customData ? 'diff-cell' : '') + '">' + esc(a.customData || '-') + '</td><td class="' + (a.customData !== b.customData ? 'diff-cell' : '') + '">' + esc(b.customData || '-') + '</td></tr>' +
-      '<tr><td>Dizi</td><td class="' + (a.seq !== b.seq ? 'diff-cell' : '') + '">' + esc(a.seq || '-') + '</td><td class="' + (a.seq !== b.seq ? 'diff-cell' : '') + '">' + esc(b.seq || '-') + '</td></tr></table>';
-    setFb("İki kayıt karşılaştırıldı.");
+    var rows = [
+      ["Modül", a.mode, b.mode],
+      ["Etiket", a.tag || "-", b.tag || "-"],
+      ["Varyant", a.variant, b.variant],
+      ["Parametreler", a.params || "-", b.params || "-"],
+      ["Veri", a.customData || "-", b.customData || "-"]
+    ];
+    var html = "<table><tr><th>Alan</th><th>Kayıt A</th><th>Kayıt B</th></tr>";
+    for (var i = 0; i < rows.length; i++) {
+      var diff = rows[i][1] !== rows[i][2];
+      html += "<tr><td><b>" + esc(rows[i][0]) + "</b></td><td class='" + (diff ? "diff-cell" : "") + "'>" + esc(rows[i][1]) + "</td><td class='" + (diff ? "diff-cell" : "") + "'>" + esc(rows[i][2]) + "</td></tr>";
+    }
+    html += "</table>";
+    el("compareResult").innerHTML = html;
+    setFb("Kayıtlar karşılaştırıldı.");
   }
 
   function plotRecordsTrend() {
-    if (!requireRegisteredUser("Kayıt Trendi Grafiği")) return;
-    var means = [];
+    if (!requireRegisteredUser("Kayıt Trend Grafiği")) return;
+    var vals = [];
     for (var i = 0; i < records.length; i++) {
+      if (!records[i].customData) continue;
       var nums = parseNumericSeries(records[i].customData);
-      if (nums.length) {
-        var s = 0;
-        for (var j = 0; j < nums.length; j++) s += nums[j];
-        means.push(Number((s / nums.length).toFixed(3)));
-      }
+      if (!nums.length) continue;
+      var s = 0;
+      for (var j = 0; j < nums.length; j++) s += nums[j];
+      vals.push(Number((s / nums.length).toFixed(2)));
     }
-    if (!means.length) { setFb("Sayısal ölçüm verisi içeren kayıt bulunamadı."); return; }
-    var sum = 0;
-    for (var k = 0; k < means.length; k++) sum += means[k];
+    if (!vals.length) {
+      setFb("Sayısal ölçüm verisi içeren kayıt bulunamadı.");
+      return;
+    }
+    var total = 0;
+    for (var k = 0; k < vals.length; k++) total += vals[k];
+    var avg = total / vals.length;
     el("compareResult").innerHTML =
-      "<strong>KAYIT ORTALAMALARI TRENDİ (" + means.length + " Kayıt)</strong>" +
-      buildDataChartSVG(means, sum / means.length);
-    setFb("Kayıt trend grafiği oluşturuldu.");
+      "<strong>KAYITLAR ARASI ORTALAMA TREND (" + vals.length + " Kayıt)</strong>" +
+      buildDataChartSVG(vals, avg);
+    setFb("Kayıt trend grafiği çizildi.");
   }
 
-  function triggerDownload(content, filename, mimeType) {
-    var blob = new Blob([content], { type: mimeType });
+  function drawRecs() {
+    refreshStats();
+    updateCompareSelectors();
+    var list = el("recordsList");
+    var q = (el("filterInput") ? el("filterInput").value : "").toLowerCase();
+    var html = "";
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var hay = (r.mode + " " + r.variant + " " + (r.tag || "") + " " + (r.note || "")).toLowerCase();
+      if (q && hay.indexOf(q) === -1) continue;
+      html += '<div class="saved-item"><div class="saved-text"><strong>#' + (i + 1) + ' ' + esc(r.variant) + '</strong> (' + esc(r.mode) + ')<br>' +
+        (r.params ? ('Parametreler: ' + esc(r.params) + '<br>') : '') +
+        (r.customData ? ('Veri: ' + esc(r.customData) + '<br>') : '') +
+        'Not: ' + esc(r.note || '-') + '</div>' +
+        '<div class="item-actions"><button type="button" class="secondary-btn del-btn" onclick="editRec(' + i + ')">DÜZENLE</button>' +
+        '<button type="button" class="del-btn" onclick="delRec(' + i + ')">SİL</button></div></div>';
+    }
+    list.innerHTML = html || (isGuestSession
+      ? "Misafir modunda kişisel kasa kapalıdır — kayıt eklemek ve görüntülemek için kayıt olun."
+      : "Henüz kayıt yok — analizden sonra KAYDA EKLE ile saklayabilirsin.");
+  }
+
+  function saveStorage() {
+    if (!hasVerifiedAccountSession() || !activeUser || !activeSessionKey) return;
+    try {
+      var jsonStr = JSON.stringify(records);
+      var encStr = encryptPayload(jsonStr, activeSessionKey);
+      localStorage.setItem(getUserVaultKey(), encStr);
+    } catch (e) {}
+  }
+
+  function loadStorage() {
+    if (!hasVerifiedAccountSession() || !activeUser || !activeSessionKey) {
+      records = [];
+      drawRecs();
+      return;
+    }
+    try {
+      var raw = localStorage.getItem(getUserVaultKey());
+      if (raw) {
+        var dec = decryptPayload(raw, activeSessionKey);
+        records = JSON.parse(dec) || [];
+      } else {
+        records = [];
+      }
+    } catch (e) {
+      records = [];
+    }
+    drawRecs();
+  }
+
+  function triggerDownload(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -5270,189 +5358,78 @@ td { color: var(--ink); }
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadFASTA() {
+    if (!requireRegisteredUser("FASTA İndirme")) return;
+    var resolved = resolveEffectiveSeqInput();
+    if (!resolved.seq) { setFb("İndirilecek dizi yok."); return; }
+    var gn = el("geneInput").value.trim() || resolved.header || "BIOCASCADE_SEQ";
+    triggerDownload(">" + gn + "\n" + resolved.seq + "\n", gn + ".fa", "text/plain;charset=utf-8");
+    setFb("FASTA indirildi.");
   }
 
   function downloadReport() {
-    if (!requireRegisteredUser("Rapor (.TXT) İndirme")) return;
-    var lines = [
-      "BIOCASCAD v15.1 ANALİZ RAPORU",
-      "Tarih: " + new Date().toLocaleString("tr-TR"),
-      "Modül: " + (currentMode || "Seçilmedi"),
-      "Tür / Gen: " + el("speciesSelect").value + " / " + el("geneInput").value,
-      "Parametreler: " + getDynamicSummary(),
-      "Dizi: " + (resolveEffectiveSeqInput().seq || "-"),
-      "Veri: " + (resolveEffectiveNumericData().rawText || "-"),
-      "Not: " + (el("noteInput").value || "-")
-    ];
-    var txt = lines.join("\n");
-    if (el("reportBox") && el("reportArea")) {
-      el("reportBox").style.display = "block";
-      el("reportArea").value = txt;
+    if (!requireRegisteredUser("Rapor İndirme")) return;
+    if (!records.length) { setFb("Rapor için en az bir kayıt gerekir."); return; }
+    var lines = ["BIOCASCAD RAPORU — KULLANICI: " + (activeUser ? activeUser.name : "-")];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      lines.push((i + 1) + ". " + r.variant + " | " + r.mode + " | Veri: " + (r.customData || "-") + " | Not: " + (r.note || "-"));
     }
-    triggerDownload(txt, "biocascad_rapor.txt", "text/plain;charset=utf-8");
-    setFb("Rapor indirildi ve önizlemeye açıldı.");
+    var txt = lines.join("\n");
+    el("reportBox").style.display = "block";
+    el("reportArea").value = txt;
+    triggerDownload(txt, "biocascade_rapor.txt", "text/plain;charset=utf-8");
+    setFb("Rapor indirildi.");
   }
 
   function downloadCSV() {
-    if (!requireRegisteredUser("Excel (.CSV) İndirme")) return;
-    if (!records.length) { setFb("Dışa aktarılacak kayıt yok."); return; }
-    var rows = ["No;Tarih;Modul;Etiket;Tur;Varyant;Parametreler;Veri;Dizi;Not"];
+    if (!requireRegisteredUser("CSV İndirme")) return;
+    if (!records.length) { setFb("CSV için kayıt yok."); return; }
+    var rows = ["No;Zaman;Modul;Varyant;Parametreler;Veri;Not"];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
-      var cols = [i + 1, r.time, r.mode, r.tag, r.species, r.variant, r.params, r.customData, r.seq, r.note];
-      rows.push(cols.map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(";"));
+      var cols = [i + 1, r.time, r.mode, r.variant, r.params || "", r.customData || "", r.note || ""];
+      rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
     }
-    triggerDownload("\uFEFF" + rows.join("\n"), "biocascad_kayitlar.csv", "text/csv;charset=utf-8");
-    setFb("Kayıtlar CSV olarak indirildi.");
+    triggerDownload("\uFEFF" + rows.join("\n"), "biocascade_kayitlar.csv", "text/csv;charset=utf-8");
+    setFb("CSV indirildi.");
   }
 
   function exportJSON() {
-    if (!requireRegisteredUser("Yedek (.JSON) İndirme")) return;
-    triggerDownload(JSON.stringify(records, null, 2), "biocascad_yedek.json", "application/json");
-    setFb("Yedek JSON dosyası indirildi.");
+    if (!requireRegisteredUser("JSON Yedekleme")) return;
+    triggerDownload(JSON.stringify(records, null, 2), "biocascade_yedek.json", "application/json");
+    setFb("JSON yedeği indirildi.");
   }
 
   function triggerImport() {
-    if (!requireRegisteredUser("Yedek Yükle")) return;
+    if (!requireRegisteredUser("Yedek Yükleme")) return;
     el("jsonFileInput").click();
   }
 
   function importJSON(input) {
-    if (!requireRegisteredUser("Yedek Yükle")) { input.value = ""; return; }
+    if (!requireRegisteredUser("Yedek Yükleme")) {
+      input.value = "";
+      return;
+    }
     var file = input.files && input.files[0];
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function(e) {
       try {
-        var arr = JSON.parse(String(e.target.result || "[]"));
-        if (!Array.isArray(arr)) throw new Error("Geçersiz biçim");
-        records = records.concat(arr);
-        saveStorage();
-        drawRecs();
-        setFb(arr.length + " kayıt yedekten geri yüklendi.");
-      } catch (err) {
-        setFb("Yedek dosyası okunamadı: " + err.message);
-      }
+        var parsed = JSON.parse(e.target.result);
+        if (Array.isArray(parsed)) {
+          records = parsed;
+          saveStorage();
+          drawRecs();
+          setFb("Yedek yüklendi ve kişisel kasa ile şifrelendi (" + records.length + " kayıt).");
+        }
+      } catch (err) { setFb("JSON okunamadı."); }
       input.value = "";
     };
     reader.readAsText(file);
-  }
-
-  /* =========================================================
-     DNA DOUBLE HELIX INTRO ANIMASYONU & BAŞLATMA AKIŞI
-     ========================================================= */
-  var introDone = false;
-  var introAnimId = null;
-
-  function finishBioIntro() {
-    if (introDone) return;
-    introDone = true;
-    if (introAnimId) cancelAnimationFrame(introAnimId);
-    var ov = el("bioIntroOverlay");
-    if (ov) {
-      ov.classList.add("intro-exit");
-      setTimeout(function() { ov.style.display = "none"; }, 680);
-    }
-  }
-
-  function runBioIntro() {
-    var canvas = el("dnaCanvas");
-    var bar = el("introProgressBar");
-    var seqEl = el("introSeqText");
-    if (!canvas) { finishBioIntro(); return; }
-    var ctx = canvas.getContext("2d");
-    var start = performance.now();
-    var duration = 2200;
-    var seqs = [
-      "5'-ATG GAG GAG CCG CAG TCA-3'",
-      "3'-TAC CTC CTC GGC GTC AGT-5'",
-      "ORF +1: Met-Glu-Glu-Pro-Gln-Ser",
-      "3D GENOMİK ANALİZ HAZIR"
-    ];
-
-    function frame(now) {
-      if (introDone) return;
-      var elapsed = now - start;
-      var pct = Math.min(100, (elapsed / duration) * 100);
-      if (bar) bar.style.width = pct + "%";
-      if (seqEl) seqEl.textContent = seqs[Math.min(seqs.length - 1, Math.floor((pct / 100) * seqs.length))];
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      var cx = canvas.width / 2;
-      var cy = canvas.height / 2;
-      var t = now * 0.004;
-
-      for (var i = -10; i <= 10; i++) {
-        var x = cx + i * 16;
-        var phase = t + i * 0.38;
-        var y1 = cy + Math.sin(phase) * 52;
-        var y2 = cy - Math.sin(phase) * 52;
-        var z1 = Math.cos(phase);
-
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.28)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(x, y1);
-        ctx.lineTo(x, y2);
-        ctx.stroke();
-
-        ctx.fillStyle = z1 >= 0 ? "#34d399" : "#059669";
-        ctx.beginPath();
-        ctx.arc(x, y1, z1 >= 0 ? 5 : 3.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = z1 < 0 ? "#6ee7b7" : "#0ea5e9";
-        ctx.beginPath();
-        ctx.arc(x, y2, z1 < 0 ? 5 : 3.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (elapsed >= duration) {
-        finishBioIntro();
-      } else {
-        introAnimId = requestAnimationFrame(frame);
-      }
-    }
-    introAnimId = requestAnimationFrame(frame);
-  }
-
-  async function initAppAuthState() {
-    var prevBuild = null;
-    try { prevBuild = localStorage.getItem(BUILD_VERSION_KEY); } catch (e) {}
-    if (prevBuild && prevBuild !== APP_BUILD_VERSION) {
-      clearTabSessionState();
-      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-      if (supabaseClient && supabaseClient.auth) {
-        try { await supabaseClient.auth.signOut(); } catch (e) {}
-      }
-    }
-    try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
-
-    if (window.location.hash && window.location.hash.indexOf("type=recovery") !== -1) {
-      openNewPasswordPanel();
-      return;
-    }
-
-    if (supabaseClient && supabaseClient.auth) {
-      supabaseClient.auth.onAuthStateChange(function(event) {
-        if (event === "PASSWORD_RECOVERY") {
-          openNewPasswordPanel();
-        }
-      });
-    }
-
-    var tabState = loadTabSessionState();
-    if (tabState && tabState.buildVersion === APP_BUILD_VERSION) {
-      if (tabState.mode === "guest") {
-        enterGuestMode();
-        return;
-      }
-      if (tabState.mode === "user" && tabState.user) {
-        openUserSession(tabState.user);
-        return;
-      }
-    }
   }
 
   window.openGuideModal = openGuideModal;
@@ -5463,7 +5440,7 @@ td { color: var(--ink); }
   window.resetHuman3DCamera = resetHuman3DCamera;
   window.toggleHuman3DSpin = toggleHuman3DSpin;
   window.changeHuman3DGeneFromSelect = changeHuman3DGeneFromSelect;
-  window.finishBioIntro = finishBioIntro;
+  window.zoomHuman3D = zoomHuman3D;
   window.switchAuthTab = switchAuthTab;
   window.openResetPasswordPanel = openResetPasswordPanel;
   window.requestPasswordReset = requestPasswordReset;
@@ -5477,12 +5454,11 @@ td { color: var(--ink); }
   window.togglePassVisibility = togglePassVisibility;
   window.selectModule = selectModule;
   window.applyPreset = applyPreset;
+  window.calcDilution = calcDilution;
   window.triggerWorkFile = triggerWorkFile;
   window.handleWorkFile = handleWorkFile;
   window.toggleUploadedFileBox = toggleUploadedFileBox;
   window.setActiveUploadedFile = setActiveUploadedFile;
-  window.removeUploadedFile = removeUploadedFile;
-  window.clearAllUploadedFiles = clearAllUploadedFiles;
   window.updateFileFilter = updateFileFilter;
   window.updateFileSort = updateFileSort;
   window.toggleFileOutlierFilter = toggleFileOutlierFilter;
@@ -5490,31 +5466,32 @@ td { color: var(--ink); }
   window.exportFilteredFileCSV = exportFilteredFileCSV;
   window.exportFilteredFileFASTA = exportFilteredFileFASTA;
   window.exportFilteredFileJSON = exportFilteredFileJSON;
-  window.useUploadedItem = useUploadedItem;
+  window.removeUploadedFile = removeUploadedFile;
+  window.clearAllUploadedFiles = clearAllUploadedFiles;
   window.analyzeUploadedPool = analyzeUploadedPool;
   window.analyzeUploadedBatchSeqs = analyzeUploadedBatchSeqs;
   window.compareUploadedRowsChart = compareUploadedRowsChart;
   window.saveUploadedToRecords = saveUploadedToRecords;
-  window.calcDilution = calcDilution;
+  window.useUploadedItem = useUploadedItem;
   window.analyzeSeq = analyzeSeq;
   window.analyzeCustomData = analyzeCustomData;
+  window.scanSequenceMotifs = scanSequenceMotifs;
+  window.scanSixFrames = scanSixFrames;
+  window.findAllORFs = findAllORFs;
+  window.complementSeq = complementSeq;
   window.showMutant = showMutant;
+  window.fetchGene = fetchGene;
   window.runSim = runSim;
+  window.copyOutputs = copyOutputs;
+  window.clearWorkspaceFields = clearWorkspaceFields;
   window.saveRec = saveRec;
   window.editRec = editRec;
   window.cancelEdit = cancelEdit;
-  window.deleteRec = deleteRec;
+  window.delRec = delRec;
   window.clearRecs = clearRecs;
-  window.drawRecs = drawRecs;
   window.compareRecords = compareRecords;
   window.plotRecordsTrend = plotRecordsTrend;
-  window.scanSixFrames = scanSixFrames;
-  window.findAllORFs = findAllORFs;
-  window.scanSequenceMotifs = scanSequenceMotifs;
-  window.complementSeq = complementSeq;
-  window.fetchGene = fetchGene;
-  window.copyOutputs = copyOutputs;
-  window.clearWorkspaceFields = clearWorkspaceFields;
+  window.drawRecs = drawRecs;
   window.downloadFASTA = downloadFASTA;
   window.downloadReport = downloadReport;
   window.downloadCSV = downloadCSV;
@@ -5522,8 +5499,169 @@ td { color: var(--ink); }
   window.triggerImport = triggerImport;
   window.importJSON = importJSON;
 
-  runBioIntro();
-  initAppAuthState();
+  if (supabaseClient && supabaseClient.auth && typeof supabaseClient.auth.onAuthStateChange === "function") {
+    supabaseClient.auth.onAuthStateChange(function(event, session) {
+      if (event === "PASSWORD_RECOVERY") {
+        openNewPasswordPanel();
+        return;
+      }
+
+      if (manualLogoutInProgress) return;
+
+      if (event === "SIGNED_IN" && session && session.user) {
+        var supaUser = session.user;
+        var normId = normalizeIdentifier(supaUser.email || "");
+        var users = loadUsersDB();
+        var found = null;
+        for (var i = 0; i < users.length; i++) {
+          if (users[i].id === supaUser.id) { found = users[i]; break; }
+        }
+        var userObj = {
+          id: supaUser.id,
+          name: found ? found.name : ((supaUser.user_metadata && supaUser.user_metadata.full_name) || (normId ? normId.split("@")[0] : "Kullanıcı")),
+          channel: "email",
+          identifier: normId,
+          email: normId,
+          displayTarget: normId,
+          passHash: found ? found.passHash : ("SUPABASE_" + supaUser.id),
+          createdAt: found ? found.createdAt : Date.now()
+        };
+        if (!found) {
+          users.push(userObj);
+          saveUsersDB(users);
+        }
+        if (!activeUser || activeUser.id !== userObj.id) {
+          openUserSession(userObj);
+          setFb("E-posta doğrulaması tamamlandı. Kişisel oturum açıldı.");
+        }
+      }
+    });
+  }
+
+  (async function bootAuthGuard() {
+    var storedBuild = null;
+    try { storedBuild = localStorage.getItem(BUILD_VERSION_KEY); } catch (e) {}
+
+    if (storedBuild !== APP_BUILD_VERSION) {
+      manualLogoutInProgress = true;
+      clearTabSessionState();
+      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+      if (supabaseClient && supabaseClient.auth) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      try { localStorage.setItem(BUILD_VERSION_KEY, APP_BUILD_VERSION); } catch (e) {}
+      manualLogoutInProgress = false;
+
+      if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+      if (el("authOverlay")) el("authOverlay").style.display = "flex";
+      switchAuthTab("login");
+      return;
+    }
+
+    var tabState = loadTabSessionState();
+    if (tabState && tabState.buildVersion === APP_BUILD_VERSION) {
+      if (tabState.mode === "user" && tabState.user && tabState.user.id) {
+        openUserSession(tabState.user);
+        return;
+      }
+      if (tabState.mode === "guest") {
+        enterGuestMode();
+        return;
+      }
+    }
+
+    if (el("mainAppContainer")) el("mainAppContainer").style.display = "none";
+    if (el("authOverlay")) el("authOverlay").style.display = "flex";
+    switchAuthTab("login");
+  })();
+})();
+</script>
+
+<script>
+(function() {
+  var overlay = document.getElementById("bioIntroOverlay");
+  var canvas = document.getElementById("dnaCanvas");
+  var seqEl = document.getElementById("introSeqText");
+  var barEl = document.getElementById("introProgressBar");
+  if (!overlay || !canvas) return;
+
+  var ctx = canvas.getContext("2d");
+  var animId = null;
+  var closed = false;
+  var startTime = performance.now();
+  var duration = 2200;
+
+  var seqSamples = [
+    "5'-ATG GAG GAG CCG CAG TCA-3'",
+    "3'-TAC CTC CTC GGC GTC AGT-5'",
+    "KODON TARAMA: MET - GLU - GLU - PRO",
+    "BIOCASCAD ÇEKİRDEĞİ BAŞLATILDI"
+  ];
+
+  window.finishBioIntro = function() {
+    if (closed) return;
+    closed = true;
+    if (animId) cancelAnimationFrame(animId);
+    overlay.classList.add("intro-exit");
+    setTimeout(function() {
+      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }, 680);
+  };
+
+  function drawHelix(now) {
+    if (closed) return;
+    var elapsed = now - startTime;
+    var pct = Math.min(100, (elapsed / duration) * 100);
+    if (barEl) barEl.style.width = pct.toFixed(1) + "%";
+
+    var seqIdx = Math.min(seqSamples.length - 1, Math.floor((pct / 100) * seqSamples.length));
+    if (seqEl) seqEl.textContent = seqSamples[seqIdx];
+
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    var t = elapsed * 0.0045;
+    var pairs = 15;
+    var spacing = (w - 90) / (pairs - 1);
+    var cy = h / 2;
+    var amp = 52;
+
+    for (var i = 0; i < pairs; i++) {
+      var x = 45 + i * spacing;
+      var phase = t + i * 0.48;
+      var y1 = cy + Math.sin(phase) * amp;
+      var y2 = cy - Math.sin(phase) * amp;
+      var depth = Math.cos(phase);
+
+      ctx.strokeStyle = depth > 0 ? "rgba(52, 211, 153, 0.45)" : "rgba(16, 185, 129, 0.2)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2);
+      ctx.stroke();
+
+      var r1 = depth > 0 ? 6.5 : 4.2;
+      ctx.fillStyle = depth > 0 ? "#6ee7b7" : "#059669";
+      ctx.beginPath();
+      ctx.arc(x, y1, r1, 0, Math.PI * 2);
+      ctx.fill();
+
+      var r2 = depth < 0 ? 6.5 : 4.2;
+      ctx.fillStyle = depth < 0 ? "#38bdf8" : "#0284c7";
+      ctx.beginPath();
+      ctx.arc(x, y2, r2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (elapsed >= duration) {
+      window.finishBioIntro();
+    } else {
+      animId = requestAnimationFrame(drawHelix);
+    }
+  }
+
+  animId = requestAnimationFrame(drawHelix);
 })();
 </script>
 </body>
