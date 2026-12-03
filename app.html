@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v15.2 — Kişisel Hesap &amp; 3D İnsan Simülasyonu</title>
+<title>BIOCASCAD v15.8 — Kişisel Hesap &amp; 3D İnsan Simülasyonu</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1307,9 +1307,92 @@ td { color: var(--ink); }
   font-weight: 700;
 }
 .small-note { color: var(--muted); font-size: 11px; }
+
+/* MODÜLE ÖZEL 3D SİMÜLASYON EKRANI */
+.bio3d-modal{display:none;position:fixed;inset:0;z-index:100060;background:rgba(2,10,8,.94);backdrop-filter:blur(12px);padding:12px;overflow:auto;align-items:center;justify-content:center}
+.bio3d-modal.open{display:flex}
+.bio3d-card{width:min(1120px,100%);margin:auto;background:linear-gradient(145deg,#0b2118,#101d27);border:1px solid rgba(52,211,153,.5);border-radius:18px;padding:16px;box-shadow:0 28px 80px rgba(0,0,0,.72);color:#ecfdf5}
+.bio3d-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bio3d-title{font-size:15px;font-weight:900;color:#6ee7b7;letter-spacing:.5px}
+.bio3d-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:14px}
+.bio3d-stage{height:500px;min-height:360px;position:relative;overflow:hidden;border:1px solid rgba(52,211,153,.35);border-radius:14px;background:radial-gradient(circle at 50% 40%,#203b36,#0a151b 72%);touch-action:none;cursor:grab}
+.bio3d-stage:active{cursor:grabbing}
+#bioModule3DCanvas{width:100%;height:100%;display:block}
+.bio3d-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}
+.bio3d-pill{padding:5px 9px;border-radius:99px;background:rgba(3,15,12,.8);border:1px solid rgba(110,231,183,.35);font-size:10px;color:#a7f3d0}
+.bio3d-zoom{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;gap:6px;z-index:3}
+.bio3d-zoom button{width:34px;height:34px;border-radius:9px;background:rgba(3,15,12,.85);border:1px solid rgba(110,231,183,.4);color:#fff;font-size:18px;font-weight:900}
+.bio3d-controls{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;z-index:3}
+.bio3d-controls button{padding:6px 10px;border-radius:8px;border:1px solid rgba(110,231,183,.4);background:rgba(3,15,12,.86);color:#d1fae5;font-size:10px;font-weight:800}
+.bio3d-info{padding:14px;border-radius:13px;background:rgba(5,17,14,.88);border:1px solid rgba(52,211,153,.25);font-size:12px;line-height:1.6}
+.bio3d-info h4{margin:0 0 8px;color:#6ee7b7;font-size:14px}
+.bio3d-note{margin-top:10px;padding:9px 10px;border-radius:9px;background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.25);color:#c9f8e2}
+.bio3d-open-btn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:9px 14px;border-radius:10px;border:1px solid #6ee7b7;background:linear-gradient(135deg,#065f46,#059669);color:#fff;font-weight:900;font-size:11px;cursor:pointer;box-shadow:0 5px 16px rgba(16,185,129,.2)}
+.bio3d-open-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+@media(max-width:760px){.bio3d-layout{grid-template-columns:1fr}.bio3d-stage{height:420px;min-height:340px}.bio3d-card{padding:11px}.bio3d-title{font-size:13px}}
+
+
+/* BIOCASCAD module identity previews */
+.option-btn{position:relative;overflow:hidden;min-height:116px;padding-left:82px}
+.module-preview{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,rgba(16,185,129,.24),rgba(15,23,42,.9));border:1px solid rgba(110,231,183,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px rgba(0,0,0,.18)}
+.option-btn.active .module-preview{background:linear-gradient(145deg,rgba(167,243,208,.28),rgba(6,95,70,.9));border-color:rgba(209,250,229,.6)}
+.module-preview::after{content:"";position:absolute;inset:5px;border:1px solid rgba(167,243,208,.18);border-radius:12px;pointer-events:none}
+.bio3d-extra-panel{margin-top:12px;padding:12px;border:1px solid rgba(52,211,153,.24);border-radius:12px;background:rgba(4,18,13,.68)}
+.bio3d-extra-title{font-size:11px;font-weight:900;letter-spacing:.5px;color:#a7f3d0;margin-bottom:8px}
+.bio3d-gene-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bio3d-gene-row input,.bio3d-gene-row select{min-width:0;width:100%;padding:9px;border-radius:8px;background:#071510;color:#ecfdf5;border:1px solid rgba(52,211,153,.35);font-size:11px}
+.bio3d-gene-search{width:100%;margin-top:8px;padding:9px;border-radius:8px;background:linear-gradient(135deg,#047857,#059669);color:#fff;border:1px solid rgba(110,231,183,.45);font-size:11px;font-weight:900;cursor:pointer}
+.bio3d-gene-result{margin-top:8px;padding:9px;border-radius:8px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);font-size:10.5px;line-height:1.55;color:#d1fae5;overflow-wrap:anywhere;white-space:pre-wrap;min-height:34px}
+.bio3d-gene-result a{color:#6ee7b7;text-decoration:underline}
+@media(max-width:600px){.option-btn{padding-left:76px;min-height:108px}.module-preview{left:12px;width:50px;height:50px}.bio3d-gene-row{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
+
+
+<div class="bio3d-modal" id="bioModule3DModal" onclick="if(event.target===this) closeBioModule3D()">
+  <div class="bio3d-card">
+    <div class="bio3d-head">
+      <div class="bio3d-title" id="bioModule3DTitle">BİYOLOJİK 3D SİMÜLASYON</div>
+      <button type="button" class="secondary-btn del-btn" onclick="closeBioModule3D()">✕ KAPAT</button>
+    </div>
+    <div class="bio3d-layout">
+      <div class="bio3d-stage" id="bioModule3DStage">
+        <div class="bio3d-hud"><span class="bio3d-pill">3D MODEL • SÜRÜKLE: DÖNDÜR</span><span class="bio3d-pill" id="bioModule3DStatus">MODEL HAZIRLANIYOR</span></div>
+        <div id="bioModule3DCanvas" aria-label="Etkileşimli 3D biyoloji modeli"></div>
+        <div class="bio3d-zoom">
+          <button type="button" onclick="zoomBioModule3D(-0.35)" aria-label="Yakınlaştır">+</button>
+          <button type="button" onclick="zoomBioModule3D(0.35)" aria-label="Uzaklaştır">−</button>
+        </div>
+        <div class="bio3d-controls">
+          <button type="button" onclick="resetBioModule3D()">↺ GÖRÜNÜMÜ SIFIRLA</button>
+          <button type="button" onclick="toggleBioModule3DRotation()" id="bioModule3DRotateBtn">⟳ OTOMATİK DÖNÜŞ: AÇIK</button>
+        </div>
+      </div>
+      <div class="bio3d-info">
+        <h4 id="bioModule3DHeading">Model bilgisi</h4>
+        <div id="bioModule3DVariantWrap" style="display:none;margin:0 0 10px">
+          <label for="bioModule3DVariant" style="display:block;margin-bottom:5px;color:#a7f3d0;font-size:10px;font-weight:800">MODEL / ORGANİZMA TÜRÜ</label>
+          <select id="bioModule3DVariant" onchange="changeBioModule3DVariant(this.value)" style="width:100%;padding:9px;border-radius:8px;background:#071510;color:#ecfdf5;border:1px solid rgba(52,211,153,.4)">
+            <option value="fungus">Mantar — Hif ve miselyum</option>
+          </select>
+        </div>
+        <div id="bioModule3DDescription">Seçilen modüle ait 3D model yükleniyor.</div>
+        <div class="bio3d-note" id="bioModule3DDetails">Modeli parmağınla veya fareyle sürükleyerek döndürebilir, yakınlaştırma düğmeleriyle inceleyebilirsin.</div>
+        <div class="bio3d-extra-panel" id="bio3dGeneLookup" style="display:none">
+          <div class="bio3d-extra-title">🔎 CANLI GEN KONUMU SORGULAMA</div>
+          <div class="bio3d-gene-row">
+            <input id="bio3dGeneSymbol" value="TP53" maxlength="40" placeholder="Gen sembolü (örn. TP53)" aria-label="Gen sembolü">
+            <select id="bio3dGeneSpecies" aria-label="Organizma"><option value="homo_sapiens">İnsan</option><option value="mus_musculus">Fare</option><option value="arabidopsis_thaliana">Arabidopsis</option><option value="saccharomyces_cerevisiae">Ekmek mayası</option></select>
+          </div>
+          <button class="bio3d-gene-search" type="button" onclick="lookupBioGeneLocation()">GEN KONUMUNU BUL</button>
+          <div class="bio3d-gene-result" id="bio3dGeneResult" aria-live="polite">Gen sembolünü girip sorgulayın. Sonuçlar Ensembl veri kaynağından alınır.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="guest-red-alert" id="guestRedAlert" role="alert">
   <div class="guest-red-alert-left">
@@ -1393,7 +1476,7 @@ td { color: var(--ink); }
 <div class="guide-modal-overlay" id="guideModalOverlay" onclick="if(event.target===this) closeGuideModal()">
   <div class="guide-modal-card">
     <div class="guide-modal-head">
-      <h3 class="guide-modal-title">📘 BIOCASCAD v15.2 — HIZLI KULLANIM KILAVUZU</h3>
+      <h3 class="guide-modal-title">📘 BIOCASCAD v15.8 — HIZLI KULLANIM KILAVUZU</h3>
       <button type="button" class="secondary-btn del-btn" onclick="closeGuideModal()">✕ KAPAT</button>
     </div>
 
@@ -1441,7 +1524,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v15.2</h1>
+    <h1 class="auth-title">BIOCASCAD v15.8</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1559,7 +1642,7 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v15.2</span>
+        <span class="brand-tag">LAB SUITE v15.8</span>
       </div>
       <div class="header-sub">Dosya Tabanlı Analiz Motoru, Frameshift &amp; ORF, 3D İnsan Gen Simülasyonu, Motif &amp; Splice</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
@@ -1583,35 +1666,35 @@ td { color: var(--ink); }
   <div class="guide-strip">
     <div class="guide-step"><strong>1. Modül Seç &amp; Dosya Yükle</strong>Tek veya çoklu CSV, TSV, FASTA, JSON dosyanı içeri al.</div>
     <div class="guide-step"><strong>2. Gen &amp; Dizi İncele</strong>ORF, peptit, mutasyon veya canlı Ensembl gen verisini çalıştır.</div>
-    <div class="guide-step"><strong>3. 3D İnsan Simülasyonu</strong>Genin vücuttaki odak bölgesini pürüzsüz 3D modelde gör.</div>
+    <div class="guide-step"><strong>3. Modüle Özel 3D Simülasyon</strong>Seçtiğin canlı veya biyolojik yapıyı etkileşimli 3D modelde incele.</div>
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, pürüzsüz quad-topoloji 3D İnsan Simülasyonu ve şifreli kayıt kasası hazır (v15.2).</div>
+    <div>[OK] Kişisel hesap, pürüzsüz quad-topoloji 3D İnsan Simülasyonu ve şifreli kayıt kasası hazır (v15.8).</div>
   </div>
 
   <div class="grid" id="moduleGrid">
-    <button type="button" class="option-btn" data-mode="Insan / Memeli" onclick="selectModule('Insan / Memeli', this)">
+    <button type="button" class="option-btn" data-mode="Insan / Memeli" onclick="selectModule('Insan / Memeli', this)"><span class="module-preview" aria-hidden="true">🫀</span>
       <span class="option-title">İNSAN / MEMELİ</span>
       <span class="option-desc">Gen, protein, hücre hattı ve inkübasyon</span>
     </button>
-    <button type="button" class="option-btn" data-mode="Bitki / Eksplant" onclick="selectModule('Bitki / Eksplant', this)">
+    <button type="button" class="option-btn" data-mode="Bitki / Eksplant" onclick="selectModule('Bitki / Eksplant', this)"><span class="module-preview" aria-hidden="true">🌿</span>
       <span class="option-title">BİTKİ / EKSPLANT</span>
       <span class="option-desc">Doku kültürü, hormon dengesi ve fotoperiyot</span>
     </button>
-    <button type="button" class="option-btn" data-mode="Mantar / Mikrop" onclick="selectModule('Mantar / Mikrop', this)">
+    <button type="button" class="option-btn" data-mode="Mantar / Mikrop" onclick="selectModule('Mantar / Mikrop', this)"><span class="module-preview" aria-hidden="true">🦠</span>
       <span class="option-title">MANTAR / MİKROP</span>
       <span class="option-desc">Besiyeri, sıcaklık, rpm ve indüksiyon</span>
     </button>
-    <button type="button" class="option-btn" data-mode="Virus / Vektor" onclick="selectModule('Virus / Vektor', this)">
+    <button type="button" class="option-btn" data-mode="Virus / Vektor" onclick="selectModule('Virus / Vektor', this)"><span class="module-preview" aria-hidden="true">🧫</span>
       <span class="option-title">VİRÜS / VEKTÖR</span>
       <span class="option-desc">Vektör sistemi, MOI ve BSL düzeyi</span>
     </button>
-    <button type="button" class="option-btn" data-mode="Mutasyon & Zincir" onclick="selectModule('Mutasyon & Zincir', this)">
+    <button type="button" class="option-btn" data-mode="Mutasyon & Zincir" onclick="selectModule('Mutasyon & Zincir', this)"><span class="module-preview" aria-hidden="true">🧬</span>
       <span class="option-title">MUTASYON &amp; ZİNCİR</span>
       <span class="option-desc">Kodon, frameshift, protein ve yolak akışı</span>
     </button>
-    <button type="button" class="option-btn" data-mode="Lab Protokol Kalkani" onclick="selectModule('Lab Protokol Kalkani', this)">
+    <button type="button" class="option-btn" data-mode="Lab Protokol Kalkani" onclick="selectModule('Lab Protokol Kalkani', this)"><span class="module-preview" aria-hidden="true">🧪</span>
       <span class="option-title">LAB PROTOKOL KALKANI</span>
       <span class="option-desc">Sapma analizi ve kritik kontrol noktası</span>
     </button>
@@ -1619,6 +1702,7 @@ td { color: var(--ink); }
 
   <div class="workspace" id="workspace">
     <h2 class="ws-title" id="wsTitle">ÇALIŞMA ALANI</h2>
+    <button type="button" class="bio3d-open-btn" id="bioModule3DOpenBtn" onclick="openBioModule3D()">🧬 SEÇİLİ MODÜLÜN 3D SİMÜLASYONUNU AÇ</button>
 
     <div class="preset-bar">
       <strong>HIZLI ÖRNEKLER:</strong>
@@ -1731,7 +1815,7 @@ td { color: var(--ink); }
       <button type="button" class="secondary-btn" onclick="analyzeCustomData()">VERİ &amp; GRAFİK<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="showMutant()">MUTANT &amp; AA<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="run-btn" onclick="runSim()">SİMÜLASYON<span class="guest-lock-tag">KAYIT</span></button>
-      <button type="button" class="human3d-btn" onclick="openHuman3DSim()">🧍 İNSAN SİMÜLASYONU (3D)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="human3d-btn" id="bioModule3DActionBtn" onclick="openBioModule3D()">🧬 SEÇİLİ MODÜL 3D SİMÜLASYONU<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="run-btn" id="saveBtn" onclick="saveRec()">KAYDA EKLE<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">İPTAL</button>
       <div class="btn-divider"></div>
@@ -1789,14 +1873,14 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v15.2</span>
+    <span>BIOCASCAD v15.8</span>
   </div>
 </div>
 
 <script>
 (function() {
   /* Her güncellemede bu değeri artır (ör: "15.2.0" -> "15.3.0") */
-  var APP_BUILD_VERSION = "15.2.0";
+  var APP_BUILD_VERSION = "15.8.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
   var TAB_SESSION_KEY = "biocascade_v150_tab_session";
 
@@ -4842,8 +4926,330 @@ td { color: var(--ink); }
     }
   }
 
+
+  // BIOCASCAD modüle özel 3D simülasyon motoru (mevcut analiz ve oturum akışından bağımsız).
+  var bioModule3DState = { renderer:null, scene:null, camera:null, group:null, raf:null, dragging:false, px:0, py:0, autoRotate:true, mode:null, variant:"fungus", resizeHandler:null, geneLocus:null };
+  var BIO3D_INFO = {
+    "Bitki / Eksplant": {title:"🌿 BİTKİ HÜCRESİ VE BİTKİ ANATOMİSİ", heading:"Bitki yapısı", desc:"Bitki modelinde gövde, kök, yaprak ve çiçek yapıları birlikte gösterilir. Yapraklardaki yeşil yapılar kloroplastları temsil eder; damar çizgileri yaprak içindeki iletim dokusunu görselleştirir.", details:"Eğitsel şematik modeldir; gerçek ölçekte anatomik veya mikroskobik görüntü değildir."},
+    "Mantar / Mikrop": {title:"🍄 MANTAR / MİKROP 3D SİMÜLASYONU", heading:"Hif, miselyum ve sporlar", desc:"Dallanmış hif ağı miselyumu, uç ve çevre kısımlardaki küresel yapılar sporları temsil eder. Model, maya ve küf mantarlarının temel yapısal farklarını anlatmak için hazırlanmış görsel bir temsildir.", details:"Model biyolojik yapıların eğitim amaçlı temsili olup kültür veya çoğaltma talimatı içermez."},
+    "Virus / Vektor": {title:"🦠 VİRÜS / VEKTÖR 3D SİMÜLASYONU", heading:"Virüs parçacığı", desc:"Merkezde kapsid ve genomu temsil eden yapı, çevresinde zarf ve yüzey çıkıntıları bulunur. Katmanlar virüsün temel mimarisini görselleştirir.", details:"Şematik modeldir; belirli bir virüsün gerçek atomik yapısını veya enfektivitesini temsil etmez."},
+    "Mutasyon & Zincir": {title:"🧬 DNA / KROMOZOM / PROTEİN 3D SİMÜLASYONU", heading:"Genetik bilgi ve protein", desc:"DNA çift sarmalı, kromozomun paketlenmiş yapısı ve protein zincirinin katlanma temsili arasında seçim yapabilirsiniz. Mevcut dizi, ORF, kodon ve mutasyon araçları uygulamanın çalışma alanında korunur.", details:"Konum sorgusu Ensembl kayıtlarına dayanır. Organizma veya gen için kayıt bulunamazsa uygulama tahmini koordinat üretmez."},
+    "Lab Protokol Kalkani": {title:"🧪 LABORATUVAR GÜVENLİĞİ VE EKİPMAN 3D", heading:"Laboratuvar ortamı", desc:"Temel laboratuvar cam malzemesi, mikroskop ve kişisel koruyucu ekipman temsillerini seçebilirsiniz. Görsel, güvenlik ve kalite kontrol farkındalığı içindir.", details:"Bu ekran yalnızca eğitim amaçlıdır; biyolojik materyal üretme, çoğaltma veya işleme protokolü içermez."}
+  };
+
+  function bio3dMaterial(THREE, color, roughness, transparent, opacity) {
+    return new THREE.MeshStandardMaterial({color:color, roughness:roughness === undefined ? 0.48 : roughness, metalness:0.04, transparent:!!transparent, opacity:opacity === undefined ? 1 : opacity, depthWrite:!transparent});
+  }
+  function bio3dAddMesh(THREE, group, geometry, material, x,y,z,sx,sy,sz) {
+    var obj = new THREE.Mesh(geometry, material);
+    obj.position.set(x||0,y||0,z||0);
+    obj.scale.set(sx===undefined?1:sx,sy===undefined?1:sy,sz===undefined?1:sz);
+    group.add(obj); return obj;
+  }
+  function bio3dAddTube(THREE, group, points, radius, material) {
+    var curve = new THREE.CatmullRomCurve3(points.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
+    var tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24,points.length*8), radius, 8, false), material);
+    group.add(tube); return tube;
+  }
+  function bio3dAddRod(THREE, group, a, b, radius, material) {
+    var va = new THREE.Vector3(a[0],a[1],a[2]), vb = new THREE.Vector3(b[0],b[1],b[2]);
+    var d = new THREE.Vector3().subVectors(vb,va);
+    var mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,d.length(),12),material);
+    mesh.position.copy(va).add(vb).multiplyScalar(.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+    group.add(mesh); return mesh;
+  }
+  function bio3dBuildPlant(THREE,g) {
+    var green=bio3dMaterial(THREE,0x269b58), light=bio3dMaterial(THREE,0x75d879), dark=bio3dMaterial(THREE,0x8b5a32), vein=bio3dMaterial(THREE,0xc5e7a1), yellow=bio3dMaterial(THREE,0xffd45c), petal=bio3dMaterial(THREE,0xf3a7c6);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.075,.11,1.75,24),green,0,.1,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.22,.06,.38,24),dark,0,-.98,0);
+    for(var i=0;i<7;i++){var a=i*.9;bio3dAddTube(THREE,g,[[0,-1.05,0],[Math.cos(a)*.25,-1.28,.06+Math.sin(a)*.18],[Math.cos(a)*.42,-1.48,.1+Math.sin(a)*.28]],.025,dark);}
+    for(var j=0;j<6;j++){var side=j%2?1:-1, y=-.48+j*.29, x=side*(.28+(j%3)*.04);var leaf=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(1,28,18),j%2?light:green,x,y,0,.42,.13,.19);leaf.rotation.z=side*.55;bio3dAddTube(THREE,g,[[0,y,0],[x*.5,y+.08,0],[x,y+.08,0]],.012,vein);}
+    for(var k=0;k<5;k++){var ang=k*Math.PI*2/5;var p=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(1,24,16),petal,Math.cos(ang)*.16,1.12,Math.sin(ang)*.16,.18,.28,.14);p.rotation.z=-Math.cos(ang)*.45;}
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.14,24,16),yellow,0,1.12,0);
+    for(var c=0;c<22;c++){var x2=(Math.random()-.5)*.18,y2=(Math.random()-.5)*1.35,z2=(Math.random()-.5)*.14;bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.045,12,10),light,x2,y2,z2,.8,1.25,.8);}
+  }
+  function bio3dBuildBacteria(THREE,g) {
+    var body=bio3dMaterial(THREE,0x48b9a2,.3), cap=bio3dMaterial(THREE,0x8be0ca,.36), inner=bio3dMaterial(THREE,0x174e50), pili=bio3dMaterial(THREE,0x8ac9b6);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.42,.42,1.05,40,1),body,0,0,0,1,1,1);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.42,32,24),body,0,.52,0);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.42,32,24),body,0,-.52,0);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.29,28,20),inner,0,0,.02,1.2,1.8,.82);
+    for(var i=0;i<22;i++){var a=i*Math.PI*2/22;var x=Math.cos(a)*.39,z=Math.sin(a)*.39;bio3dAddTube(THREE,g,[[x,Math.sin(i*2)*.18,z],[x*1.24,.1*Math.cos(i),z*1.24],[x*1.5,.18*Math.sin(i*1.7),z*1.5]],.012,pili);}
+    for(var j=0;j<6;j++){var t=j*.8;bio3dAddTube(THREE,g,[[.28*Math.cos(t),-.35,.28*Math.sin(t)],[.65*Math.cos(t),-.2,.65*Math.sin(t)],[.9*Math.cos(t+.5),.12,.9*Math.sin(t+.5)],[1.1*Math.cos(t+1),.38,1.1*Math.sin(t+1)]],.018,cap);}
+    for(var r=0;r<18;r++){var xx=(Math.random()-.5)*.42, yy=(Math.random()-.5)*.72, zz=(Math.random()-.5)*.24;bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.025,8,8),cap,xx,yy,zz);}
+  }
+
+
+  function bio3dBuildPlantCell(THREE,g){
+    var wall=bio3dMaterial(THREE,0x8ccf72,.42),mem=bio3dMaterial(THREE,0x4eaa78,.28,true,.38),cyto=bio3dMaterial(THREE,0xb8e5a4,.5,true,.34),vac=bio3dMaterial(THREE,0x65c8e0,.25,true,.48),nuc=bio3dMaterial(THREE,0x8e70c9,.28),chl=bio3dMaterial(THREE,0x1c9b55,.32),thyl=bio3dMaterial(THREE,0x9be27a,.3),mito=bio3dMaterial(THREE,0xe68a55,.35);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(1.85,1.35,1.2),wall,0,0,0);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(1.72,1.22,1.08),cyto,0,0,0);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.48,32,24),vac,.1,-.12,.02,1.4,1,.82);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.22,24,18),nuc,-.56,.34,.28);
+    for(var i=0;i<8;i++){var a=i*Math.PI/4,x=Math.cos(a)*.64,z=Math.sin(a)*.36;var c=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.16,20,14),chl,x,.32*Math.sin(i*1.8),z,1.2,.72,.8);c.rotation.z=a;for(var j=0;j<3;j++)bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.055,.055,.018,16),thyl,x-.04+j*.045,.32*Math.sin(i*1.8)+.02,z+.02);}
+    for(var k=0;k<3;k++){var m=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.12,20,14),mito,-.25+k*.26,-.45,.42,.9,.55,.7);m.rotation.z=k*.7;}
+  }
+  function bio3dBuildNakedVirus(THREE,g){
+    var cap=bio3dMaterial(THREE,0x6b9ce8,.3),protein=bio3dMaterial(THREE,0xf3c66b,.32),gen=bio3dMaterial(THREE,0xa58be8,.38);
+    bio3dAddMesh(THREE,g,new THREE.IcosahedronGeometry(.78,1),cap,0,0,0);
+    for(var i=0;i<42;i++){var y=1-(i/41)*2,a=i*2.4,r=Math.sqrt(1-y*y),x=Math.cos(a)*r,z=Math.sin(a)*r;bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.055,12,10),protein,x*.82,y*.82,z*.82);}
+    var pts=[];for(var j=0;j<80;j++){var t=j*.24;pts.push([.25*Math.cos(t),-.48+j*.012,.25*Math.sin(t)]);}bio3dAddTube(THREE,g,pts,.028,gen);
+  }
+  function bio3dBuildPhage(THREE,g){
+    var head=bio3dMaterial(THREE,0x6c9de8,.28),tail=bio3dMaterial(THREE,0xc4d3e5,.32),fiber=bio3dMaterial(THREE,0x72cbb5,.35),core=bio3dMaterial(THREE,0xa78bfa,.35);
+    bio3dAddMesh(THREE,g,new THREE.IcosahedronGeometry(.48,1),head,0,.72,0);
+    bio3dAddTube(THREE,g,[[0,.5,0],[0,.25,0],[0,-.35,0]],.09,tail);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.2,.2,.09,24),tail,0,-.4,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.07,.07,.22,16),core,0,-.58,0);
+    for(var i=0;i<6;i++){var a=i*Math.PI/3,x=Math.cos(a),z=Math.sin(a);bio3dAddTube(THREE,g,[[0,-.4,0],[x*.3,-.72,z*.3],[x*.62,-1.05,z*.62]],.025,fiber);bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.045,12,10),fiber,x*.62,-1.05,z*.62);}
+  }
+
+  function bio3dBuildBacteriaVariant(THREE,g,variant) {
+    if(variant==="cocci"){
+      var mat=bio3dMaterial(THREE,0x5ac8b5,.3);
+      for(var i=0;i<19;i++){var ring=i<7?0:(i<13?1:2),idx=ring===0?i:(ring===1?i-7:i-13),count=ring===0?7:(ring===1?6:6),a=idx/count*Math.PI*2,r=ring===0?.48:(ring===1?.28:.08),y=ring===0?0:(ring===1?.34:-.32);bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.19,24,18),mat,Math.cos(a)*r,y,Math.sin(a)*r);}
+      return;
+    }
+    if(variant==="spiral"){
+      var mat2=bio3dMaterial(THREE,0x65c7b2,.3),pts=[];
+      for(var j=0;j<=150;j++){var t=j/150*Math.PI*7;pts.push([.26*Math.cos(t),-1+j/150*2,.26*Math.sin(t)]);}
+      bio3dAddTube(THREE,g,pts,.12,mat2);
+      var endMat=bio3dMaterial(THREE,0x9ae6d2,.3);
+      bio3dAddTube(THREE,g,[[0,-1,0],[-.16,-1.15,.02],[-.3,-1.28,.08]],.018,endMat);
+      bio3dAddTube(THREE,g,[[0,1,0],[.16,1.15,.02],[.3,1.28,.08]],.018,endMat);
+      return;
+    }
+    bio3dBuildBacteria(THREE,g);
+  }
+  function bio3dBuildYeast(THREE,g){
+    var cell=bio3dMaterial(THREE,0xd6a6e8,.34),wall=bio3dMaterial(THREE,0xf2d7f7,.32),nuc=bio3dMaterial(THREE,0x7950a8,.3),vacuole=bio3dMaterial(THREE,0x7ccbd4,.25,.65,.7);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.72,40,32),cell,0,0,0,1.1,.88,.82);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.24,24,18),nuc,-.2,.12,.48);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.29,24,18),vacuole,.25,-.12,.38,1.2,.8,.7);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.31,28,20),cell,.62,.52,0,.8,.8,.8);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.1,18,14),nuc,.68,.58,.2);
+    for(var i=0;i<8;i++){var a=i*Math.PI/4;bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.035,10,8),wall,.45*Math.cos(a),.42*Math.sin(a),.55);}
+  }
+
+  function bio3dBuildFungus(THREE,g) {
+    var hypha=bio3dMaterial(THREE,0xe4c58c,.5), spore=bio3dMaterial(THREE,0xc18be0,.38), branch=bio3dMaterial(THREE,0xf1d8a8);
+    var paths=[
+      [[-.85,-.9,0],[-.6,-.45,.08],[-.3,-.05,0],[0,.35,0],[.18,.8,0]],
+      [[-.3,-.05,0],[-.62,.28,.1],[-.72,.7,.05]],
+      [[0,.35,0],[.38,.48,.08],[.62,.9,.12]],
+      [[-.6,-.45,.08],[-.9,-.1,.16],[-1,.28,.1]],
+      [[.05,-.6,0],[.38,-.25,.05],[.7,.02,.08],[.95,.4,.1]],
+      [[.38,-.25,.05],[.25,-.65,.15],[.4,-.92,.12]]
+    ];
+    paths.forEach(function(p){bio3dAddTube(THREE,g,p,.045,hypha);});
+    for(var i=0;i<16;i++){var a=i*Math.PI*2/16;var x=Math.cos(a)*(.45+(i%3)*.08),z=Math.sin(a)*(.3+(i%2)*.07),y=.82+(i%4)*.08;bio3dAddTube(THREE,g,[[x*.55,.45,z*.55],[x*.8,.72,z*.8],[x,y,z]],.022,branch);bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.095,16,12),spore,x,y+.08,z,.9,1.1,.9);}
+    for(var j=0;j<7;j++){bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.07,14,12),spore,-.7+j*.22,-.92+(j%2)*.1,.18);}
+  }
+  function bio3dBuildVirus(THREE,g) {
+    var capsid=bio3dMaterial(THREE,0x5e9ee8,.28), envelope=bio3dMaterial(THREE,0x6bd5bd,.28,true,.23), spike=bio3dMaterial(THREE,0xf5c66b,.3), core=bio3dMaterial(THREE,0x9c83e8,.4);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.83,40,32),envelope,0,0,0);
+    bio3dAddMesh(THREE,g,new THREE.IcosahedronGeometry(.59,1),capsid,0,0,0);
+    var pts=[];for(var i=0;i<70;i++){var a=i*2.39996, y=1-(i/69)*2, r=Math.sqrt(1-y*y);pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));}
+    pts.forEach(function(v){var start=v.clone().multiplyScalar(.72), end=v.clone().multiplyScalar(1.02);bio3dAddRod(THREE,g,[start.x,start.y,start.z],[end.x,end.y,end.z],.025,spike);bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.055,12,10),spike,end.x,end.y,end.z);});
+    var helix=[];for(var h=0;h<90;h++){var t=h*.22;helix.push([.22*Math.cos(t),-.43+h*.009,.22*Math.sin(t)]);}bio3dAddTube(THREE,g,helix,.025,core);
+  }
+  function bio3dBuildDNA(THREE,g) {
+    var aMat=bio3dMaterial(THREE,0x38bdf8,.28), bMat=bio3dMaterial(THREE,0xf472b6,.28), rMat=bio3dMaterial(THREE,0xe5e7eb,.42);
+    var left=[],right=[];
+    for(var i=0;i<=120;i++){var t=i/120*Math.PI*7, y=-1.15+i/120*2.3;left.push([.48*Math.cos(t),y,.48*Math.sin(t)]);right.push([.48*Math.cos(t+Math.PI),y,.48*Math.sin(t+Math.PI)]);}
+    bio3dAddTube(THREE,g,left,.045,aMat);bio3dAddTube(THREE,g,right,.045,bMat);
+    for(var j=0;j<19;j++){var t2=j/18*Math.PI*7,y2=-1.15+j/18*2.3;bio3dAddRod(THREE,g,[.48*Math.cos(t2),y2,.48*Math.sin(t2)],[.48*Math.cos(t2+Math.PI),y2,.48*Math.sin(t2+Math.PI)],.018,rMat);}
+  }
+  function bio3dBuildChromosome(THREE,g){
+    var c1=bio3dMaterial(THREE,0x38bdf8,.28),c2=bio3dMaterial(THREE,0xf472b6,.28),band=bio3dMaterial(THREE,0xe2e8f0,.35),cent=bio3dMaterial(THREE,0xfbbf24,.25);
+    bio3dAddTube(THREE,g,[[-.55,1.1,0],[-.3,.65,0],[0,.15,0],[.28,-.35,0],[.55,-1.1,0]],.13,c1);
+    bio3dAddTube(THREE,g,[[.55,1.1,0],[.3,.65,0],[0,.15,0],[-.28,-.35,0],[-.55,-1.1,0]],.13,c2);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.2,24,18),cent,0,.15,.04,1,.8,.7);
+    for(var i=0;i<8;i++){var y=-.92+i*.25;bio3dAddRod(THREE,g,[-.42+Math.abs(y)*.12,y,.11],[.42-Math.abs(y)*.12,y,.11],.025,band);}
+  }
+  // Gerçek Ensembl koordinatını, ilgili referans kromozom uzunluğuna göre şematik kromozom modeline taşır.
+  function bio3dAddGeneLocusMarker(THREE, group, locus){
+    if(!locus || !Number.isFinite(locus.start) || !Number.isFinite(locus.end) || !Number.isFinite(locus.seqLength) || locus.seqLength<=0) return false;
+    var mid=(locus.start+locus.end)/2, fraction=Math.max(0,Math.min(1,(mid-1)/locus.seqLength));
+    var y=1.02-fraction*1.94;
+    var x=y>.15 ? -.55+(1.1-y)*.55 : ( .15-y)*.5;
+    var glow=new THREE.MeshBasicMaterial({color:0xffdf55,transparent:true,opacity:.32,depthWrite:false});
+    var gold=new THREE.MeshStandardMaterial({color:0xffdf55,emissive:0xff9f1c,emissiveIntensity:1.35,roughness:.24});
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,10,36),glow);halo.position.set(x,y,.22);group.add(halo);
+    var marker=new THREE.Mesh(new THREE.SphereGeometry(.095,24,18),gold);marker.position.set(x,y,.25);group.add(marker);
+    var stemMat=new THREE.MeshBasicMaterial({color:0xffdf55});
+    bio3dAddRod(THREE,group,[x,y+.2,.22],[x,y+.48,.22],.018,stemMat);
+    marker.userData={gene:locus.symbol,chromosome:locus.chromosome,start:locus.start,end:locus.end,referenceLength:locus.seqLength};
+    return true;
+  }
+  function bio3dBuildProtein(THREE,g){
+    var colors=[0x38bdf8,0x34d399,0xf59e0b,0xf472b6,0xa78bfa],pts=[];
+    for(var i=0;i<48;i++){var t=i*.43;pts.push([Math.sin(t)*(.35+.12*Math.sin(i*.17)),(i-24)*.047,Math.cos(t)*(.35+.12*Math.cos(i*.21))]);}
+    bio3dAddTube(THREE,g,pts,.055,bio3dMaterial(THREE,0x7dd3fc,.25));
+    pts.forEach(function(p,i){bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.075,14,12),bio3dMaterial(THREE,colors[i%colors.length],.28),p[0],p[1],p[2]);});
+  }
+  function bio3dBuildMicroscope(THREE,g){
+    var metal=bio3dMaterial(THREE,0xb8c7d9,.28),dark=bio3dMaterial(THREE,0x334155,.35),glass=bio3dMaterial(THREE,0x67e8f9,.2,true,.25),green=bio3dMaterial(THREE,0x34d399,.3);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.12,.16,.85,24),metal,-.35,-.35,0,1,1,1);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(.78,.12,.45),dark,-.08,-.82,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.11,.11,.7,24),metal,.22,.25,0,1,1,1);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.16,.12,.28,24),glass,.22,.68,0);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(.12,.62,.16),metal,-.05,.02,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.18,.18,.08,24),green,.1,-.05,.28);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.12,18,14),dark,.22,-.72,.05);
+  }
+  function bio3dBuildPPE(THREE,g){
+    var coat=bio3dMaterial(THREE,0xe2e8f0,.3),cyan=bio3dMaterial(THREE,0x67e8f9,.22,true,.2),green=bio3dMaterial(THREE,0x34d399,.28),dark=bio3dMaterial(THREE,0x334155,.3);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.42,28,22),coat,0,.65,0,1,.95,.8);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(.88,1.15,.28),coat,0,-.28,0);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(.98,.28,.32),green,0,.12,.02);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.43,28,18),cyan,0,.72,.28,1,.72,.22);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(.18,.6,.22),dark,-.55,-.25,.03,.8,1,1);
+    bio3dAddMesh(THREE,g,new THREE.BoxGeometry(.18,.6,.22),dark,.55,-.25,.03,.8,1,1);
+  }
+  function bio3dBuildLab(THREE,g) {
+    var glass=bio3dMaterial(THREE,0x8bd9e8,.18,true,.28), liquid=bio3dMaterial(THREE,0x28b98b,.2,true,.82), metal=bio3dMaterial(THREE,0xcbd5e1,.3), cap=bio3dMaterial(THREE,0x10b981,.3);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.13,.13,.55,32),glass,0,.65,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.31,.18,.75,40),glass,0,-.05,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.29,.2,.25,40),liquid,0,-.28,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.15,.15,.09,32),cap,0,1.0,0);
+    bio3dAddMesh(THREE,g,new THREE.CylinderGeometry(.5,.5,.07,40),metal,0,-.48,0);
+    bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.055,14,12),cap,.08,.7,.13);
+  }
+  function buildBioModule3DModel(THREE, mode, variant) {
+    var group=new THREE.Group();
+    if(mode==="Bitki / Eksplant") {if(variant==="plantcell")bio3dBuildPlantCell(THREE,group);else bio3dBuildPlant(THREE,group);}
+    else if(mode==="Mantar / Mikrop") {
+      if(variant==="bacillus"||variant==="cocci"||variant==="spiral") bio3dBuildBacteriaVariant(THREE,group,variant);
+      else if(variant==="yeast") bio3dBuildYeast(THREE,group);
+      else bio3dBuildFungus(THREE,group);
+    }
+    else if(mode==="Virus / Vektor") {if(variant==="naked")bio3dBuildNakedVirus(THREE,group);else if(variant==="phage")bio3dBuildPhage(THREE,group);else bio3dBuildVirus(THREE,group);}
+    else if(mode==="Mutasyon & Zincir") {if(variant==="chromosome")bio3dBuildChromosome(THREE,group);else if(variant==="protein")bio3dBuildProtein(THREE,group);else bio3dBuildDNA(THREE,group);}
+    else {if(variant==="microscope")bio3dBuildMicroscope(THREE,group);else if(variant==="ppe")bio3dBuildPPE(THREE,group);else bio3dBuildLab(THREE,group);}
+    if(mode==="Mutasyon & Zincir" && variant==="chromosome" && bioModule3DState.geneLocus) bio3dAddGeneLocusMarker(THREE,group,bioModule3DState.geneLocus);
+    return group;
+  }
+  async function lookupBioGeneLocation(){
+    var symbolEl=el("bio3dGeneSymbol"),speciesEl=el("bio3dGeneSpecies"),out=el("bio3dGeneResult");
+    var symbol=(symbolEl&&symbolEl.value||"").trim().toUpperCase(),species=speciesEl&&speciesEl.value||"homo_sapiens";
+    if(!out)return;if(!/^[A-Z0-9_.-]{1,40}$/.test(symbol)){out.textContent="Geçerli bir gen sembolü girin.";return;}
+    out.textContent="Ensembl gen kaydı ve referans kromozom uzunluğu sorgulanıyor…";
+    try{
+      var url="https://rest.ensembl.org/lookup/symbol/"+encodeURIComponent(species)+"/"+encodeURIComponent(symbol)+"?expand=0";
+      var response=await fetch(url,{headers:{"Accept":"application/json"}});
+      if(!response.ok){if(response.status===404)throw new Error("Bu organizma için gen kaydı bulunamadı.");throw new Error("Ensembl isteği tamamlanamadı (HTTP "+response.status+").");}
+      var d=await response.json();
+      var chr=String(d.seq_region_name||"");
+      if(!chr || !Number.isFinite(Number(d.start)) || !Number.isFinite(Number(d.end))) throw new Error("Gen kaydında kromozom koordinatı eksik; 3D işaret oluşturulmadı.");
+      var assemblyUrl="https://rest.ensembl.org/info/assembly/"+encodeURIComponent(species)+"/"+encodeURIComponent(chr)+"?content-type=application/json";
+      var ar=await fetch(assemblyUrl,{headers:{"Accept":"application/json"}});
+      if(!ar.ok) throw new Error("Gen koordinatı bulundu ancak referans kromozom uzunluğu doğrulanamadı. Bu nedenle 3D konum işaretlenmedi.");
+      var assembly=await ar.json(), seqLength=Number(assembly.length);
+      if(!Number.isFinite(seqLength)||seqLength<=0||Number(d.start)<1||Number(d.end)>seqLength) throw new Error("Referans kromozom uzunluğu veya gen aralığı doğrulanamadı; tahmini işaret gösterilmedi.");
+      var strand=d.strand===1?"İleri (+)":d.strand===-1?"Geri (−)":"Belirtilmemiş";
+      var locus={symbol:d.display_name||symbol,species:species,chromosome:chr,start:Number(d.start),end:Number(d.end),seqLength:seqLength,assembly:d.assembly_name||assembly.assembly_name||"Ensembl referansı",id:d.id||""};
+      bioModule3DState.geneLocus=locus;
+      // Sonuç alındığında gerçek kromozom ölçeğinde konumu gösteren 3D kromozom görünümüne geç.
+      var variantSelect=el("bioModule3DVariant");
+      if(variantSelect){variantSelect.value="chromosome";bioModule3DState.variant="chromosome";}
+      if(bioModule3DState.scene && bioModule3DState.mode==="Mutasyon & Zincir" && window.THREE){
+        var st=bioModule3DState;
+        if(st.group){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});else o.material.dispose();}});}
+        st.group=buildBioModule3DModel(window.THREE,st.mode,"chromosome");st.scene.add(st.group);
+        st.camera.position.set(0,0,3.5);
+      }
+      var fields=["3D KROMOZOM ÜZERİNDE SARI İŞARETLE GÖSTERİLDİ","Organizma: "+(d.species||species),"Gen: "+locus.symbol,"Kromozom / bölge: "+chr,"Başlangıç: "+locus.start.toLocaleString("tr-TR"),"Bitiş: "+locus.end.toLocaleString("tr-TR"),"Zincir: "+strand,"Referans uzunluğu: "+seqLength.toLocaleString("tr-TR")+" bp","Referans derlemesi: "+locus.assembly,"Ensembl gen ID: "+(d.id||"—")];
+      out.textContent=fields.join("\n");
+      if(d.id){var a=document.createElement("a");a.href="https://www.ensembl.org/id/"+encodeURIComponent(d.id);a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ensembl kayıt sayfasını aç";out.appendChild(document.createElement("br"));out.appendChild(a);}
+      var status=el("bioModule3DStatus");if(status)status.textContent="GEN KONUMU İŞARETLENDİ • "+chr;
+    }catch(err){bioModule3DState.geneLocus=null;out.textContent=(err&&err.message?err.message:"Beklenmeyen hata.")+" Gen koordinatı doğrulanmadan 3D konum işareti oluşturulmadı.";}
+  }
+  function openBioModule3D() {
+    if(!currentMode){setFb("Önce bir modül seçmelisin.");return;}
+    if(!requireRegisteredUser("Modüle Özel 3D Simülasyon"))return;
+    // Her modül kendi görüntüleyicisini açar; önceki modülün penceresi açık kalmaz.
+    if(currentMode!=="Insan / Memeli") closeHuman3DSim();
+    if(currentMode==="Insan / Memeli"){closeBioModule3D();openHuman3DSim();return;}
+    var modal=el("bioModule3DModal"), info=BIO3D_INFO[currentMode];
+    if(!modal||!info)return;
+    el("bioModule3DTitle").textContent=info.title;
+    el("bioModule3DHeading").textContent=info.heading;
+    el("bioModule3DDescription").textContent=info.desc;
+    el("bioModule3DDetails").textContent=info.details;
+    var variantWrap=el("bioModule3DVariantWrap"), variantSelect=el("bioModule3DVariant");
+    if(currentMode==="Mantar / Mikrop"){
+      variantWrap.style.display="block";
+      variantSelect.innerHTML="<option value='fungus'>Mantar — Hif ve miselyum</option><option value='yeast'>Maya — Tomurcuklanan hücre</option><option value='bacillus'>Bakteri — Basil</option><option value='cocci'>Bakteri — Kok kümeleri</option><option value='spiral'>Bakteri — Spiral form</option>";
+      variantSelect.value="fungus";bioModule3DState.variant="fungus";
+    } else if(currentMode==="Bitki / Eksplant"){
+      variantWrap.style.display="block";variantSelect.innerHTML="<option value='wholeplant'>Bitki — Kök, gövde ve yaprak</option><option value='plantcell'>Bitki — Hücre ve organeller</option>";variantSelect.value="wholeplant";bioModule3DState.variant="wholeplant";
+    } else if(currentMode==="Virus / Vektor"){
+      variantWrap.style.display="block";variantSelect.innerHTML="<option value='enveloped'>Zarflı virüs</option><option value='naked'>Zarfsız virüs</option><option value='phage'>Bakteriyofaj</option>";variantSelect.value="enveloped";bioModule3DState.variant="enveloped";
+    } else if(currentMode==="Mutasyon & Zincir"){
+      variantWrap.style.display="block";variantSelect.innerHTML="<option value='dna'>DNA çift sarmalı</option><option value='chromosome'>Kromozom</option><option value='protein'>Protein zinciri / katlanma</option>";variantSelect.value=bioModule3DState.geneLocus?"chromosome":"dna";bioModule3DState.variant=variantSelect.value;
+    } else if(currentMode==="Lab Protokol Kalkani"){
+      variantWrap.style.display="block";variantSelect.innerHTML="<option value='equipment'>Laboratuvar cam malzemesi</option><option value='microscope'>Mikroskop</option><option value='ppe'>Kişisel koruyucu ekipman</option>";variantSelect.value="equipment";bioModule3DState.variant="equipment";
+    } else {variantWrap.style.display="none";bioModule3DState.variant="";}
+    var genePanel=el("bio3dGeneLookup");if(genePanel)genePanel.style.display=currentMode==="Mutasyon & Zincir"?"block":"none";
+    el("bioModule3DStatus").textContent="3D MOTOR YÜKLENİYOR";
+    modal.classList.add("open");
+    ensureThreeJsLoaded().then(function(THREE){initBioModule3D(THREE,currentMode);}).catch(function(err){
+      el("bioModule3DStatus").textContent="YÜKLENEMEDİ";
+      el("bioModule3DCanvas").innerHTML="<div style='padding:24px;color:#fecaca;text-align:center'>3D motor yüklenemedi. İnternet bağlantısını kontrol edip tekrar deneyin.<br><small>"+esc(err.message)+"</small></div>";
+    });
+  }
+  function changeBioModule3DVariant(variant){
+    var st=bioModule3DState;if(!st.mode||!window.THREE)return;
+    st.variant=variant;
+    if(st.group&&st.scene){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});else o.material.dispose();}});}
+    st.group=buildBioModule3DModel(window.THREE,st.mode,variant);st.scene.add(st.group);
+    el("bioModule3DStatus").textContent="MODEL AÇIK • "+String(variant).toUpperCase();
+  }
+  function initBioModule3D(THREE,mode) {
+    var st=bioModule3DState, host=el("bioModule3DCanvas");if(!host)return;
+    if(st.raf)cancelAnimationFrame(st.raf);
+    if(st.renderer){try{st.renderer.dispose();}catch(e){}}
+    host.innerHTML="";
+    var w=Math.max(1,host.clientWidth||640),h=Math.max(1,host.clientHeight||500);
+    st.scene=new THREE.Scene();
+    st.camera=new THREE.PerspectiveCamera(38,w/h,.1,50);st.camera.position.set(0,0,4.2);
+    try{st.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
+    catch(err){el("bioModule3DStatus").textContent="WEBGL DESTEKLENMİYOR";host.innerHTML="<div style='padding:24px;color:#fde68a;text-align:center'>Bu cihaz veya tarayıcı 3D WebGL görüntülemeyi desteklemiyor. Tarayıcıda donanım hızlandırmayı etkinleştirip tekrar deneyin.</div>";return;}
+    st.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));st.renderer.setSize(w,h);host.appendChild(st.renderer.domElement);
+    st.scene.add(new THREE.AmbientLight(0xffffff,.78));
+    var key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-3,4,5);st.scene.add(key);
+    var fill=new THREE.DirectionalLight(0x5eead4,.75);fill.position.set(3,1,-3);st.scene.add(fill);
+    st.group=buildBioModule3DModel(THREE,mode,st.variant);st.scene.add(st.group);st.mode=mode;st.autoRotate=true;
+    st.group.rotation.x=-.08;st.group.rotation.y=.25;
+    el("bioModule3DStatus").textContent="MODEL AÇIK • "+mode.toUpperCase();
+    var stage=el("bioModule3DStage");
+    stage.onpointerdown=function(e){st.dragging=true;st.px=e.clientX;st.py=e.clientY;try{stage.setPointerCapture(e.pointerId);}catch(x){}};
+    stage.onpointermove=function(e){if(!st.dragging||!st.group)return;var dx=e.clientX-st.px,dy=e.clientY-st.py;st.px=e.clientX;st.py=e.clientY;st.group.rotation.y+=dx*.009;st.group.rotation.x+=dy*.009;};
+    stage.onpointerup=stage.onpointercancel=function(){st.dragging=false;};
+    stage.onwheel=function(e){e.preventDefault();zoomBioModule3D(e.deltaY>0?.25:-.25);};
+    if(st.resizeHandler)window.removeEventListener("resize",st.resizeHandler);
+    st.resizeHandler=function(){if(!st.renderer||!el("bioModule3DModal").classList.contains("open"))return;var nw=Math.max(1,host.clientWidth),nh=Math.max(1,host.clientHeight);st.camera.aspect=nw/nh;st.camera.updateProjectionMatrix();st.renderer.setSize(nw,nh);};
+    window.addEventListener("resize",st.resizeHandler);
+    function frame(){if(!el("bioModule3DModal").classList.contains("open"))return;if(st.autoRotate&&st.group&&!st.dragging)st.group.rotation.y+=.0035;st.renderer.render(st.scene,st.camera);st.raf=requestAnimationFrame(frame);}
+    st.raf=requestAnimationFrame(frame);
+  }
+  function zoomBioModule3D(delta){var st=bioModule3DState;if(!st.camera)return;st.camera.position.z=Math.max(2.1,Math.min(7,st.camera.position.z+delta));}
+  function resetBioModule3D(){var st=bioModule3DState;if(!st.camera||!st.group)return;st.camera.position.set(0,0,4.2);st.group.rotation.set(-.08,.25,0);}
+  function toggleBioModule3DRotation(){var st=bioModule3DState;st.autoRotate=!st.autoRotate;var b=el("bioModule3DRotateBtn");if(b)b.textContent=st.autoRotate?"⟳ OTOMATİK DÖNÜŞ: AÇIK":"⏸ OTOMATİK DÖNÜŞ: KAPALI";}
+  function closeBioModule3D(){var st=bioModule3DState,m=el("bioModule3DModal");if(m)m.classList.remove("open");if(st.raf){cancelAnimationFrame(st.raf);st.raf=null;}if(st.renderer){st.renderer.dispose();st.renderer=null;}if(st.group&&st.scene){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(x){x.dispose();});else o.material.dispose();}});}st.group=null;st.scene=null;st.camera=null;}
+
   function selectModule(mode, btn) {
     currentMode = mode;
+    // Modül değişince önceki simülasyon penceresini kapat; yanlış model üstte kalmasın.
+    if(mode!=="Insan / Memeli") closeHuman3DSim();
+    closeBioModule3D();
+    var simBtn=el("bioModule3DActionBtn");
+    var simLabel=mode==="Insan / Memeli"?"🧍 İNSAN SİMÜLASYONU (3D)":"🧬 "+mode.toLocaleUpperCase("tr-TR")+" 3D SİMÜLASYONU";
+    if(simBtn) simBtn.innerHTML=simLabel+"<span class=\"guest-lock-tag\">KAYIT</span>";
+    var topSimBtn=el("bioModule3DOpenBtn");
+    if(topSimBtn) topSimBtn.textContent=simLabel;
     buildDynamicParams(mode);
     var btns = document.querySelectorAll(".option-btn");
     for (var i = 0; i < btns.length; i++) {
@@ -5455,7 +5861,7 @@ td { color: var(--ink); }
 
   function buildReportText() {
     var lines = [
-      "BIOCASCAD v15.2 RAPORU",
+      "BIOCASCAD v15.8 RAPORU",
       "Tarih: " + new Date().toLocaleString("tr-TR"),
       "Kullanıcı: " + (activeUser ? activeUser.name : "Misafir"),
       "Modül: " + (currentMode || "Secilmedi"),
@@ -5508,7 +5914,7 @@ td { color: var(--ink); }
   function exportJSON() {
     if (!requireRegisteredUser("Yedek İndirme")) return;
     var payload = JSON.stringify({
-      version: "v15.2",
+      version: "v15.8",
       owner: activeUser ? activeUser.name : "",
       mode: currentMode,
       records: records
@@ -5599,6 +6005,13 @@ td { color: var(--ink); }
   window.showMutant = showMutant;
   window.runSim = runSim;
   window.openHuman3DSim = openHuman3DSim;
+  window.openBioModule3D = openBioModule3D;
+  window.lookupBioGeneLocation = lookupBioGeneLocation;
+  window.closeBioModule3D = closeBioModule3D;
+  window.zoomBioModule3D = zoomBioModule3D;
+  window.resetBioModule3D = resetBioModule3D;
+  window.toggleBioModule3DRotation = toggleBioModule3DRotation;
+  window.changeBioModule3DVariant = changeBioModule3DVariant;
   window.closeHuman3DSim = closeHuman3DSim;
   window.zoomHuman3D = zoomHuman3D;
   window.focusHuman3DMarker = focusHuman3DMarker;
@@ -5685,7 +6098,7 @@ td { color: var(--ink); }
       "5'-ATG GAG GAG CCG CAG TCA GAT-3'",
       "5'-GCT AGC TTA CGG ATC GTA CCG-3'",
       "5'-TAA GGC CTA ACG TCA TGA GCC-3'",
-      "BIOCASCAD v15.2 • HAZIR"
+      "BIOCASCAD v15.8 • HAZIR"
     ];
 
     function frame(now) {
