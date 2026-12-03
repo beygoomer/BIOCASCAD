@@ -11,10 +11,10 @@
 
 <meta name="description" content="BIOCASCAD, biyoloji, biyoinformatik ve laboratuvar çalışmaları için geliştirilmiş bilimsel analiz platformudur.">
 <meta property="og:title" content="BIOCASCAD | Bilimsel Analiz Platformu">
-<meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCADE platformunu keşfedin.">
+<meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCAD platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v15.8 — Kişisel Hesap &amp; 3D İnsan Simülasyonu</title>
+<title>BIOCASCAD v15.25 — Genomik, Biyolojik Simülasyon &amp; Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -197,7 +197,13 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   align-items: center;
   justify-content: center;
 }
-.human3d-modal-overlay.open { display: flex; }
+.human3d-modal-overlay.open { display: flex; align-items:flex-start; }
+.human3d-modal-card { max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+.bio3d-gene-row input:focus,.bio3d-gene-row select:focus { outline:2px solid #34d399; outline-offset:2px; border-color:#6ee7b7; }
+.human3d-gene-chr-stage{height:210px;margin-top:6px;border:1px solid rgba(52,211,153,.3);border-radius:10px;background:radial-gradient(circle at 50% 40%,#203b36,#071510 75%);overflow:hidden;color:#a7f3d0;font-size:10px;display:grid;place-items:center;text-align:center;padding:8px;touch-action:pan-y}
+.bio3d-gene-clear { padding:8px 10px; border-radius:8px; border:1px solid rgba(248,113,113,.5); background:rgba(127,29,29,.3); color:#fecaca; font-size:11px; font-weight:800; cursor:pointer; }
+.bio3d-gene-actions { display:grid; grid-template-columns:1fr auto; gap:7px; margin-top:8px; }
+@media(max-width:600px){.human3d-modal-overlay{padding:6px;}.human3d-modal-card{padding:10px;width:100%;}.bio3d-modal{align-items:flex-start;}.bio3d-card{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;}}
 .human3d-modal-card {
   width: 100%;
   max-width: 1020px;
@@ -824,6 +830,14 @@ body.guest-mode .guest-lock-tag { display: inline-block; }
   gap: 13px;
   margin-bottom: 20px;
 }
+.module-hub { display:block; }
+.module-category { margin: 0 0 20px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: rgba(7, 21, 16, .42); }
+.module-category-head { margin: 0 0 12px; }
+.module-category-kicker { display:block; color: var(--primary-bright); font-size:10px; font-weight:900; letter-spacing:1.2px; margin-bottom:5px; }
+.module-category-head h3 { margin:0 0 5px; color:var(--ink); font-size:15px; letter-spacing:.45px; }
+.module-category-head p { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+.module-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:13px; }
+@media(max-width:600px){ .module-category{padding:12px;margin-bottom:14px}.module-card-grid{grid-template-columns:1fr}.module-category-head h3{font-size:14px} }
 .option-btn {
   padding: 16px 17px;
   text-align: left;
@@ -1346,6 +1360,45 @@ td { color: var(--ink); }
 .bio3d-gene-result a{color:#6ee7b7;text-decoration:underline}
 @media(max-width:600px){.option-btn{padding-left:76px;min-height:108px}.module-preview{left:12px;width:50px;height:50px}.bio3d-gene-row{grid-template-columns:1fr}}
 
+
+
+.bio3d-locus-map{margin-top:10px;padding:10px;border:1px solid rgba(52,211,153,.28);border-radius:10px;background:rgba(2,12,8,.72);display:none}
+.bio3d-locus-map svg{display:block;width:100%;max-width:240px;height:210px;margin:4px auto}
+.bio3d-locus-legend{font-size:10px;color:#a7f3d0;line-height:1.55}
+.bio3d-gene-result{white-space:pre-line}
+.gene-source-note{font-size:10px;color:#a7f3d0;margin-top:6px;line-height:1.5}
+
+/* v15.25 — unified module launcher and clearer workspace hierarchy */
+.module-launcher{margin:0 0 22px;padding:clamp(16px,2.4vw,25px);border:1px solid rgba(110,231,183,.25);border-radius:22px;background:linear-gradient(145deg,rgba(10,34,25,.94),rgba(8,22,19,.92));box-shadow:0 18px 46px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035)}
+.launcher-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.launcher-heading h2{margin:0 0 7px;font-size:clamp(18px,2.2vw,24px);letter-spacing:.5px;color:#f0fdf4}
+.launcher-heading p{margin:0;max-width:660px;color:#a8c8b8;font-size:12px;line-height:1.6}
+.launcher-count{flex:0 0 auto;min-width:88px;padding:10px 13px;text-align:center;border:1px solid rgba(52,211,153,.3);border-radius:14px;background:rgba(16,185,129,.09)}
+.launcher-count strong{display:block;font-size:25px;line-height:1;color:#6ee7b7}.launcher-count span{display:block;margin-top:6px;font-size:8px;font-weight:900;letter-spacing:.8px;color:#9bcab4}
+.launcher-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.module-search-wrap{display:flex;align-items:center;gap:9px;flex:1;max-width:460px;min-width:180px;padding:0 12px;border:1px solid rgba(110,231,183,.24);border-radius:11px;background:rgba(2,14,10,.55);color:#6ee7b7}
+.module-search-wrap>span{font-size:22px;line-height:1}.module-search-wrap input{width:100%;min-width:0;padding:11px 0;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:#ecfdf5;font-size:11px}.module-search-wrap input::placeholder{color:#769b88}
+.module-filter-row{display:flex;gap:6px;flex-wrap:wrap}.module-filter{padding:8px 11px;border:1px solid rgba(110,231,183,.2);border-radius:9px;background:rgba(7,24,17,.65);color:#a8c8b8;font-size:10px;font-weight:800;cursor:pointer;transition:.18s}.module-filter:hover,.module-filter.active{border-color:#34d399;background:rgba(16,185,129,.16);color:#d1fae5}
+.launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.module-tile{position:relative;display:flex;min-height:190px;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;padding:17px 17px 14px;border-radius:15px;background:linear-gradient(155deg,rgba(20,49,37,.96),rgba(9,27,21,.96));border-color:rgba(110,231,183,.2)}
+.module-tile:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#6ee7b7,#059669);opacity:.72}
+.module-tile:after{content:"";position:absolute;width:120px;height:120px;right:-55px;top:-62px;border-radius:50%;background:rgba(16,185,129,.08);pointer-events:none}
+.module-tile:hover{transform:translateY(-3px);border-color:rgba(110,231,183,.58);background:linear-gradient(155deg,rgba(25,66,48,.98),rgba(9,31,23,.98));box-shadow:0 12px 26px rgba(0,0,0,.24)}
+.module-tile.active{background:linear-gradient(145deg,#07563f,#08764f);border-color:#6ee7b7;box-shadow:0 0 0 1px rgba(110,231,183,.15),0 14px 30px rgba(16,185,129,.16)}
+.module-tile-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}.module-tile .module-preview{position:relative;inset:auto;transform:none;width:48px;height:48px;border-radius:13px;font-size:25px}.module-index{font-size:8px;font-weight:900;letter-spacing:1px;color:#75b99a}.module-tile .option-title{font-size:12px;letter-spacing:.55px;margin-bottom:7px}.module-tile .option-desc{min-height:34px;font-size:10.5px;line-height:1.55}.tile-action{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px;color:#6ee7b7;font-size:9px;font-weight:900;letter-spacing:.5px}.module-tile.active .tile-action{color:#ecfdf5}.module-empty-state{padding:20px;text-align:center;color:#a8c8b8;font-size:12px;border:1px dashed rgba(110,231,183,.25);border-radius:12px}
+@media(max-width:850px){.launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.launcher-tools{align-items:stretch;flex-direction:column}.module-search-wrap{max-width:none}.module-filter-row{justify-content:flex-start}}
+@media(max-width:520px){.module-launcher{padding:13px;border-radius:16px}.launcher-heading{align-items:flex-start}.launcher-count{min-width:68px;padding:9px 8px}.launcher-count strong{font-size:21px}.launcher-count span{font-size:7px}.launcher-grid{grid-template-columns:1fr;gap:9px}.module-tile{min-height:156px;padding:14px}.module-tile-top{margin-bottom:10px}.module-tile .option-desc{min-height:0}.module-filter{flex:1;padding:8px 7px}}
+
+
+/* v15.25 — guided gene discovery workflow */
+#bio3dGeneAccession{grid-column:1/-1}.bio-gene-file{display:block;width:100%;margin-top:8px;padding:9px;border:1px dashed rgba(110,231,183,.35);border-radius:9px;background:rgba(2,14,10,.48);color:#c8f7df;font-size:10px}
+.bio-gene-file-info{font-size:10px;color:#a7f3d0;line-height:1.5;margin-top:5px;white-space:pre-line}
+.bio-discovery{margin-top:12px;padding:12px;border:1px solid rgba(52,211,153,.32);border-radius:12px;background:linear-gradient(145deg,rgba(5,35,25,.92),rgba(3,18,14,.94))}
+.bio-discovery-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.bio-discovery-head strong{font-size:11px;color:#d1fae5}.bio-discovery-count{font-size:9px;color:#6ee7b7;font-weight:900}
+.bio-discovery-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 10px}.bio-discovery-track span{height:5px;border-radius:8px;background:rgba(148,163,184,.2)}.bio-discovery-track span.active{background:#10b981;box-shadow:0 0 8px rgba(16,185,129,.45)}
+.bio-discovery-title{font-size:12px;font-weight:900;color:#ecfdf5;margin:0 0 5px}.bio-discovery-text{font-size:10px;line-height:1.65;color:#b9d9c9;white-space:pre-line}.bio-discovery-data{margin-top:8px;padding:8px;border-radius:8px;background:rgba(0,0,0,.2);font-size:9px;line-height:1.6;color:#a7f3d0;white-space:pre-line}.bio-discovery-actions{display:flex;gap:7px;margin-top:10px}.bio-discovery-actions button{flex:1;padding:9px 7px;border:1px solid rgba(52,211,153,.35);border-radius:8px;background:rgba(16,185,129,.12);color:#d1fae5;font-size:9px;font-weight:900}.bio-discovery-actions button:disabled{opacity:.35;cursor:not-allowed}.bio-discovery-hint{margin-top:7px;font-size:9px;color:#86bda2;line-height:1.5}
+@media(max-width:600px){.bio-discovery{padding:10px}.bio-discovery-actions button{font-size:8px;padding:9px 4px}}
+
 </style>
 </head>
 <body>
@@ -1383,11 +1436,26 @@ td { color: var(--ink); }
         <div class="bio3d-extra-panel" id="bio3dGeneLookup" style="display:none">
           <div class="bio3d-extra-title">🔎 CANLI GEN KONUMU SORGULAMA</div>
           <div class="bio3d-gene-row">
-            <input id="bio3dGeneSymbol" value="TP53" maxlength="40" placeholder="Gen sembolü (örn. TP53)" aria-label="Gen sembolü">
+            <input id="bio3dGeneAccession" autocomplete="off" spellcheck="false" maxlength="30" placeholder="Bakteri/virüs için GenBank erişim no. (örn. NC_045512)" aria-label="GenBank erişim numarası" style="display:none">
+            <input id="bio3dGeneSymbol" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Gen sembolü (örn. TP53)" aria-label="Gen sembolü">
             <select id="bio3dGeneSpecies" aria-label="Organizma"><option value="homo_sapiens">İnsan</option><option value="mus_musculus">Fare</option><option value="arabidopsis_thaliana">Arabidopsis</option><option value="saccharomyces_cerevisiae">Ekmek mayası</option></select>
           </div>
-          <button class="bio3d-gene-search" type="button" onclick="lookupBioGeneLocation()">GEN KONUMUNU BUL</button>
+          <div id="bio3dGeneModeHelp" class="bio-gene-file-info" style="margin:5px 0 8px">Önce modüle uygun organizmayı seç, ardından gen sembolünü ara.</div>
+          <div class="bio3d-gene-actions"><button class="bio3d-gene-search" type="button" onclick="lookupBioGeneLocation()">GEN KONUMUNU BUL</button><button class="bio3d-gene-clear" type="button" onclick="clearBioGeneSearch(false,true)">TEMİZLE</button></div>
+          <input class="bio-gene-file" id="bio3dGeneFile" type="file" accept=".fa,.fasta,.fna,.fas,.txt,.seq" aria-label="FASTA veya DNA dizisi dosyası" onchange="readBioGeneSequenceFile(event,false)">
+          <div class="bio-gene-file-info" id="bio3dGeneFileInfo">FASTA/DNA dosyası yüklemek tek başına genin yerini bulmaz; yalnızca dizi uzunluğu okunur. Konum için gen sembolünü girip “Gen Konumunu Bul” seçeneğine basmalısın.</div>
           <div class="bio3d-gene-result" id="bio3dGeneResult" aria-live="polite">Gen sembolünü girip sorgulayın. Sonuçlar Ensembl veri kaynağından alınır.</div>
+          <div class="bio3d-locus-map" id="bio3dGeneMap" aria-label="Doğrulanmış gen konum haritası"></div>
+          <section class="bio-discovery" id="bio3dDiscovery" aria-live="polite">
+            <div class="bio-discovery-head"><strong>🧭 ADIM ADIM GEN KEŞFİ</strong><span class="bio-discovery-count" id="bio3dDiscoveryCount">1 / 6</span></div>
+            <div class="bio-discovery-track" id="bio3dDiscoveryTrack"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="bio-discovery-title" id="bio3dDiscoveryTitle">1. Çalışmanı tanımla</div>
+            <div class="bio-discovery-text" id="bio3dDiscoveryText">Gen sembolü gir veya dizi dosyası yükle. Genom konumu için organizmaya uygun doğrulanmış kayıt gerekir.</div>
+            <div class="bio-discovery-data" id="bio3dDiscoveryData">Henüz doğrulanmış gen kaydı yok.</div>
+            <div class="bio-discovery-actions"><button type="button" id="bio3dDiscoveryPrev" onclick="moveBioGeneDiscovery(-1,false)" disabled>← ÖNCEKİ</button><button type="button" id="bio3dDiscoveryNext" onclick="moveBioGeneDiscovery(1,false)" disabled>SONRAKİ →</button></div>
+            <div class="bio-discovery-hint" id="bio3dDiscoveryHint">Önce gen sembolünü sorgula. Sonraki aşamalar doğrulanmış konum geldikten sonra açılır.</div>
+          </section>
+          <div class="gene-source-note" id="bio3dGeneSourceNote">Organizmaya uygun Ensembl referans genomu seçin. Bakteri ve virüslerde GenBank/RefSeq erişim numarasıyla genom anotasyonu sorgulanabilir.</div>
         </div>
       </div>
     </div>
@@ -1457,6 +1525,31 @@ td { color: var(--ink); }
             </select>
           </div>
 
+          <div class="bio3d-extra-panel" id="human3dGeneLookup" style="margin-top:12px">
+            <div class="bio3d-extra-title">🧬 GERÇEK GENOM KONUMU • GENEMAP</div>
+            <div class="bio3d-gene-row">
+              <input id="human3dGeneSymbol" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Gen sembolü (örn. TP53)" aria-label="Gen sembolü">
+              <select id="human3dGeneSpecies" aria-label="Organizma"><option value="homo_sapiens" selected>İnsan</option><option value="mus_musculus">Fare</option><option value="arabidopsis_thaliana">Arabidopsis</option><option value="saccharomyces_cerevisiae">Ekmek mayası</option></select>
+            </div>
+            <div class="bio3d-gene-actions"><button class="bio3d-gene-search" type="button" onclick="lookupBioGeneLocation()">GENİN GERÇEK KONUMUNU GÖSTER</button><button class="bio3d-gene-clear" type="button" onclick="clearBioGeneSearch(true,true)">TEMİZLE</button></div>
+            <input class="bio-gene-file" id="human3dGeneFile" type="file" accept=".fa,.fasta,.fna,.fas,.txt,.seq" aria-label="FASTA veya DNA dizisi dosyası" onchange="readBioGeneSequenceFile(event,true)">
+            <div class="bio-gene-file-info" id="human3dGeneFileInfo">FASTA/DNA dosyası yüklemek tek başına genin yerini bulmaz; yalnızca dizi uzunluğu okunur. Konum için gen sembolünü girip “Gen Konumunu Bul” seçeneğine basmalısın.</div>
+            <div class="bio3d-gene-result" id="human3dGeneResult" aria-live="polite">Gen sembolü girerek doğrulanmış kromozom konumunu sorgulayın.</div>
+            <div class="bio3d-locus-map" id="human3dGeneMap" aria-label="Doğrulanmış gen konum haritası"></div>
+            <section class="bio-discovery" id="human3dDiscovery" aria-live="polite">
+              <div class="bio-discovery-head"><strong>🧭 ADIM ADIM GEN KEŞFİ</strong><span class="bio-discovery-count" id="human3dDiscoveryCount">1 / 6</span></div>
+              <div class="bio-discovery-track" id="human3dDiscoveryTrack"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="bio-discovery-title" id="human3dDiscoveryTitle">1. Çalışmanı tanımla</div>
+              <div class="bio-discovery-text" id="human3dDiscoveryText">Gen sembolü gir veya dizi dosyası yükle. Genom konumu için doğrulanmış insan referans kaydı gerekir.</div>
+              <div class="bio-discovery-data" id="human3dDiscoveryData">Henüz doğrulanmış gen kaydı yok.</div>
+              <div class="bio-discovery-actions"><button type="button" id="human3dDiscoveryPrev" onclick="moveBioGeneDiscovery(-1,true)" disabled>← ÖNCEKİ</button><button type="button" id="human3dDiscoveryNext" onclick="moveBioGeneDiscovery(1,true)" disabled>SONRAKİ →</button></div>
+              <div class="bio-discovery-hint" id="human3dDiscoveryHint">Önce gen sembolünü sorgula. Sonraki aşamalar doğrulanmış konum geldikten sonra açılır.</div>
+            </section>
+            <div class="gene-source-note" style="margin-top:10px">3D KROMOZOM ÜZERİNDE DOĞRULANMIŞ GEN BÖLGESİ</div>
+            <div id="human3dGeneChromosome3D" class="human3d-gene-chr-stage" aria-label="Genin işaretlendiği 3D kromozom görünümü">Gen araması yapıldığında 3D kromozom burada gösterilir.</div>
+            <div class="gene-source-note">Organ ve doku işaretçisi ile kromozom konumu farklı biyolojik bilgilerdir. Kromozom konumu Ensembl verisiyle doğrulanır; doku işaretçisi tek başına gen ifadesi kanıtı değildir.</div>
+          </div>
+
           <div style="margin-top:10px">
             <strong style="color:#6ee7b7">Fizyolojik &amp; Fenotipik Özeti:</strong>
             <div id="human3dDescText" style="margin-top:4px;color:#ecfdf5"></div>
@@ -1476,7 +1569,7 @@ td { color: var(--ink); }
 <div class="guide-modal-overlay" id="guideModalOverlay" onclick="if(event.target===this) closeGuideModal()">
   <div class="guide-modal-card">
     <div class="guide-modal-head">
-      <h3 class="guide-modal-title">📘 BIOCASCAD v15.8 — HIZLI KULLANIM KILAVUZU</h3>
+      <h3 class="guide-modal-title">📘 BIOCASCAD v15.25 — HIZLI KULLANIM KILAVUZU</h3>
       <button type="button" class="secondary-btn del-btn" onclick="closeGuideModal()">✕ KAPAT</button>
     </div>
 
@@ -1524,7 +1617,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v15.8</h1>
+    <h1 class="auth-title">BIOCASCAD v15.25</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1642,7 +1735,7 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v15.8</span>
+        <span class="brand-tag">LAB SUITE v15.25</span>
       </div>
       <div class="header-sub">Dosya Tabanlı Analiz Motoru, Frameshift &amp; ORF, 3D İnsan Gen Simülasyonu, Motif &amp; Splice</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
@@ -1670,35 +1763,60 @@ td { color: var(--ink); }
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, pürüzsüz quad-topoloji 3D İnsan Simülasyonu ve şifreli kayıt kasası hazır (v15.8).</div>
+    <div>[OK] Kişisel hesap, biyolojik simülasyonlar ve analiz araçları hazır (v15.25).</div>
   </div>
 
-  <div class="grid" id="moduleGrid">
-    <button type="button" class="option-btn" data-mode="Insan / Memeli" onclick="selectModule('Insan / Memeli', this)"><span class="module-preview" aria-hidden="true">🫀</span>
-      <span class="option-title">İNSAN / MEMELİ</span>
-      <span class="option-desc">Gen, protein, hücre hattı ve inkübasyon</span>
-    </button>
-    <button type="button" class="option-btn" data-mode="Bitki / Eksplant" onclick="selectModule('Bitki / Eksplant', this)"><span class="module-preview" aria-hidden="true">🌿</span>
-      <span class="option-title">BİTKİ / EKSPLANT</span>
-      <span class="option-desc">Doku kültürü, hormon dengesi ve fotoperiyot</span>
-    </button>
-    <button type="button" class="option-btn" data-mode="Mantar / Mikrop" onclick="selectModule('Mantar / Mikrop', this)"><span class="module-preview" aria-hidden="true">🦠</span>
-      <span class="option-title">MANTAR / MİKROP</span>
-      <span class="option-desc">Besiyeri, sıcaklık, rpm ve indüksiyon</span>
-    </button>
-    <button type="button" class="option-btn" data-mode="Virus / Vektor" onclick="selectModule('Virus / Vektor', this)"><span class="module-preview" aria-hidden="true">🧫</span>
-      <span class="option-title">VİRÜS / VEKTÖR</span>
-      <span class="option-desc">Vektör sistemi, MOI ve BSL düzeyi</span>
-    </button>
-    <button type="button" class="option-btn" data-mode="Mutasyon & Zincir" onclick="selectModule('Mutasyon & Zincir', this)"><span class="module-preview" aria-hidden="true">🧬</span>
-      <span class="option-title">MUTASYON &amp; ZİNCİR</span>
-      <span class="option-desc">Kodon, frameshift, protein ve yolak akışı</span>
-    </button>
-    <button type="button" class="option-btn" data-mode="Lab Protokol Kalkani" onclick="selectModule('Lab Protokol Kalkani', this)"><span class="module-preview" aria-hidden="true">🧪</span>
-      <span class="option-title">LAB PROTOKOL KALKANI</span>
-      <span class="option-desc">Sapma analizi ve kritik kontrol noktası</span>
-    </button>
-  </div>
+  <section class="module-launcher" aria-labelledby="moduleLauncherTitle">
+    <div class="launcher-heading">
+      <div>
+        <span class="module-category-kicker">BIOCASCAD ÇALIŞMA MERKEZİ</span>
+        <h2 id="moduleLauncherTitle">ÇALIŞMA MODÜLÜNÜ SEÇ</h2>
+        <p>Altı modülün tamamı tek ekranda. Bir modül seçerek ona ait analiz ve simülasyon alanını aç.</p>
+      </div>
+      <div class="launcher-count"><strong>06</strong><span>BAĞIMSIZ MODÜL</span></div>
+    </div>
+
+    <div class="launcher-tools">
+      <label class="module-search-wrap" for="moduleSearchInput">
+        <span aria-hidden="true">⌕</span>
+        <input id="moduleSearchInput" type="search" placeholder="Modül ara: insan, bitki, virüs, ORF..." oninput="filterBioModules()" autocomplete="off">
+      </label>
+      <div class="module-filter-row" role="group" aria-label="Modül filtreleri">
+        <button type="button" class="module-filter active" data-module-filter="all" onclick="setBioModuleFilter('all',this)">Tümü</button>
+        <button type="button" class="module-filter" data-module-filter="bio" onclick="setBioModuleFilter('bio',this)">Biyolojik</button>
+        <button type="button" class="module-filter" data-module-filter="genomics" onclick="setBioModuleFilter('genomics',this)">Genomik</button>
+        <button type="button" class="module-filter" data-module-filter="lab" onclick="setBioModuleFilter('lab',this)">Laboratuvar</button>
+      </div>
+    </div>
+
+    <div class="module-card-grid launcher-grid" id="moduleGrid">
+      <button type="button" class="option-btn module-tile" data-category="bio" data-search="insan memeli anatomi organ doku hücre 3d" data-mode="Insan / Memeli" onclick="selectModule('Insan / Memeli', this)">
+        <span class="module-tile-top"><span class="module-preview" aria-hidden="true">🫀</span><span class="module-index">01 / ORGANİZMA</span></span>
+        <span class="option-title">İNSAN / MEMELİ</span><span class="option-desc">Organ sistemleri, dokular, hücreler ve memeli anatomisi</span><span class="tile-action">Modülü aç <span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="option-btn module-tile" data-category="bio" data-search="bitki eksplant kök gövde yaprak hücre kloroplast" data-mode="Bitki / Eksplant" onclick="selectModule('Bitki / Eksplant', this)">
+        <span class="module-tile-top"><span class="module-preview" aria-hidden="true">🌿</span><span class="module-index">02 / BİTKİ</span></span>
+        <span class="option-title">BİTKİ / EKSPLANT</span><span class="option-desc">Bitki anatomisi, hücre yapısı, doku ve eksplant incelemesi</span><span class="tile-action">Modülü aç <span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="option-btn module-tile" data-category="bio" data-search="mantar mikrop bakteri maya hif miselyum" data-mode="Mantar / Mikrop" onclick="selectModule('Mantar / Mikrop', this)">
+        <span class="module-tile-top"><span class="module-preview" aria-hidden="true">🦠</span><span class="module-index">03 / MİKROBİYOLOJİ</span></span>
+        <span class="option-title">MANTAR / MİKROP</span><span class="option-desc">Bakteri, maya, hif, miselyum ve mikrobiyal yapılar</span><span class="tile-action">Modülü aç <span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="option-btn module-tile" data-category="bio" data-search="virüs virus vektör kapsid genom zarf bakteriyofaj" data-mode="Virus / Vektor" onclick="selectModule('Virus / Vektor', this)">
+        <span class="module-tile-top"><span class="module-preview" aria-hidden="true">🧫</span><span class="module-index">04 / VİROLOJİ</span></span>
+        <span class="option-title">VİRÜS / VEKTÖR</span><span class="option-desc">Virüs mimarisi, kapsid, genom, zarf ve vektör yapıları</span><span class="tile-action">Modülü aç <span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="option-btn module-tile" data-category="genomics" data-search="mutasyon dna rna zincir orf peptit kodon gen kromozom" data-mode="Mutasyon & Zincir" onclick="selectModule('Mutasyon & Zincir', this)">
+        <span class="module-tile-top"><span class="module-preview" aria-hidden="true">🧬</span><span class="module-index">05 / BİYOİNFORMATİK</span></span>
+        <span class="option-title">MUTASYON &amp; ZİNCİR</span><span class="option-desc">DNA/RNA, kodon, ORF, peptit, mutasyon ve gen konumu</span><span class="tile-action">Modülü aç <span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="option-btn module-tile" data-category="lab" data-search="laboratuvar protokol kalite kontrol sapma" data-mode="Lab Protokol Kalkani" onclick="selectModule('Lab Protokol Kalkani', this)">
+        <span class="module-tile-top"><span class="module-preview" aria-hidden="true">🧪</span><span class="module-index">06 / LABORATUVAR</span></span>
+        <span class="option-title">LAB PROTOKOL KALKANI</span><span class="option-desc">Protokol sapmaları, kalite kontrol ve kontrol noktaları</span><span class="tile-action">Modülü aç <span aria-hidden="true">↗</span></span>
+      </button>
+    </div>
+    <div class="module-empty-state" id="moduleEmptyState" hidden>Bu aramayla eşleşen modül bulunamadı. Farklı bir kelime deneyebilirsin.</div>
+  </section>
 
   <div class="workspace" id="workspace">
     <h2 class="ws-title" id="wsTitle">ÇALIŞMA ALANI</h2>
@@ -1713,7 +1831,7 @@ td { color: var(--ink); }
     </div>
 
     <div class="dyn-box">
-      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME &amp; AKTİF DOSYA MOTORU (.CSV / .TSV / .TXT / .FA / .JSON)</div>
+      <div class="dyn-title">ÇALIŞMA VERİSİ YÜKLEME &amp; AKTİF DOSYA MOTORU (.CSV / .TSV / .TXT / .FASTA / .JSON / .PDF / .DOCX)</div>
       <div class="btn-group" style="margin:0 0 8px 0;padding:8px">
         <button type="button" class="run-btn" onclick="triggerWorkFile()">VERİ DOSYASI YÜKLE<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="secondary-btn" onclick="analyzeUploadedPool()">YÜKLÜ VERİYİ ANALİZ ET<span class="guest-lock-tag">KAYIT</span></button>
@@ -1722,12 +1840,13 @@ td { color: var(--ink); }
         <button type="button" class="secondary-btn" onclick="saveUploadedToRecords()">YÜKLÜ VERİYİ KAYDA AL<span class="guest-lock-tag">KAYIT</span></button>
         <button type="button" class="danger-btn" id="clearUploadedFilesBtn" onclick="clearAllUploadedFiles()" style="display:none">YÜKLÜ DOSYALARI TEMİZLE<span class="guest-lock-tag">KAYIT</span></button>
       </div>
-      <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.json" multiple style="display:none" onchange="handleWorkFile(this)">
+      <input type="file" id="workFileInput" accept=".csv,.tsv,.txt,.fa,.fasta,.fna,.fas,.seq,.json,.pdf,.docx" multiple style="display:none" onchange="handleWorkFile(this)">
       <div id="activeFileBanner" class="active-file-banner">
         <span id="activeFileBannerText">Aktif Dosya: -</span>
         <span class="small-note" style="color:#d1fae5">Tüm analiz butonları otomatik olarak aktif dosya / seçili satır üzerinden çalışır.</span>
       </div>
-      <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — tek seferde bir veya birden fazla CSV, TSV, FASTA veya JSON dosyası seçebilirsin.</div>
+      <div id="uploadedFileInfo" class="small-note">Henüz dosya yüklenmedi — CSV, TSV, TXT, FASTA, JSON, metin tabanlı PDF veya Word (.docx) dosyası seçebilirsin. Taranmış PDF içeriği OCR olmadan okunamaz.</div>
+      <div class="small-note" style="margin-top:5px">PDF ve DOCX belgelerinin metni çıkarılarak analiz havuzuna eklenir. PDF içindeki görsellerden/OCR ile metin tanıma henüz yapılmaz; eski Word .doc yerine .docx kullan.</div>
       <div id="uploadedFilesContainer"></div>
     </div>
 
@@ -1829,6 +1948,10 @@ td { color: var(--ink); }
       <button type="button" class="secondary-btn" onclick="clearWorkspaceFields()">FORMU TEMİZLE</button>
       <button type="button" class="secondary-btn" onclick="downloadFASTA()">FASTA (.FA)<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="downloadReport()">RAPOR (.TXT)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="downloadReportPDF()">RAPOR (.PDF)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="downloadReportWord()">RAPOR (WORD .DOC)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="downloadGeneReportPDF()">ÇALIŞILAN GEN (.PDF)<span class="guest-lock-tag">KAYIT</span></button>
+      <button type="button" class="secondary-btn" onclick="downloadGeneReportWord()">ÇALIŞILAN GEN (WORD)<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="downloadCSV()">EXCEL (.CSV)<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="exportJSON()">YEDEK (.JSON)<span class="guest-lock-tag">KAYIT</span></button>
       <button type="button" class="secondary-btn" onclick="triggerImport()">YEDEK YÜKLE<span class="guest-lock-tag">KAYIT</span></button>
@@ -1873,14 +1996,14 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v15.8</span>
+    <span>BIOCASCAD v15.25</span>
   </div>
 </div>
 
 <script>
 (function() {
   /* Her güncellemede bu değeri artır (ör: "15.2.0" -> "15.3.0") */
-  var APP_BUILD_VERSION = "15.8.0";
+  var APP_BUILD_VERSION = "15.25.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
   var TAB_SESSION_KEY = "biocascade_v150_tab_session";
 
@@ -2753,6 +2876,7 @@ td { color: var(--ink); }
 
   function applyProfileToHuman3D(profile) {
     human3dState.currentMarkerPos = profile.pos.slice();
+    if(human3dState.anatomyApi){[human3dState.anatomyApi.markerCore,human3dState.anatomyApi.markerHalo,human3dState.anatomyApi.markerOuterRing].forEach(function(o){if(o)o.visible=true;});}
     if (human3dState.anatomyApi && typeof human3dState.anatomyApi.setTargetFocus === "function") {
       human3dState.anatomyApi.setTargetFocus(profile.pos[0], profile.pos[1], profile.pos[2], true);
     }
@@ -2849,6 +2973,7 @@ td { color: var(--ink); }
     var ov = el("human3dModalOverlay");
     if (!ov) return;
     ov.classList.add("open");
+    clearBioGeneSearch(true);
 
     var ctx = getActiveUploadedContext();
     var rawGene = (el("geneInput") && el("geneInput").value) || (ctx && ctx.item.label) || "TP53";
@@ -2886,6 +3011,7 @@ td { color: var(--ink); }
   }
 
   function closeHuman3DSim() {
+    disposeHumanGeneChr3D();
     var ov = el("human3dModalOverlay");
     if (ov) ov.classList.remove("open");
     if (human3dState.animId) {
@@ -4188,13 +4314,29 @@ td { color: var(--ink); }
     return entries;
   }
 
+  function exportSafeFileName(value) {
+    return String(value || "biocascad").replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").replace(/[^\w\-ğüşöçıİĞÜŞÖÇ]/gi, "").slice(0, 64) || "biocascad";
+  }
+  function exportCSVCell(value) {
+    if (value === null || value === undefined) value = "";
+    return '"' + String(value).replace(/"/g, '""').replace(/\r\n|\r|\n/g, " ") + '"';
+  }
+  function exportCSVText(rows) {
+    return "\uFEFF" + rows.map(function(row) { return row.map(exportCSVCell).join(";"); }).join("\r\n") + "\r\n";
+  }
+  function exportWrapSequence(sequence, width) {
+    var clean = String(sequence || "").replace(/\s+/g, "").toUpperCase(), size = width || 60, lines = [];
+    for (var i = 0; i < clean.length; i += size) lines.push(clean.slice(i, i + size));
+    return lines.join("\r\n");
+  }
+
   function exportFilteredFileCSV(fileIdx) {
     if (!requireRegisteredUser("Filtrelenmiş CSV İndirme")) return;
     var fObj = uploadedFiles[fileIdx];
     if (!fObj) return;
     var entries = getFilteredSortedEntries(fObj);
     if (!entries.length) { setFb("Dışa aktarılacak satır yok."); return; }
-    var rows = ["No;Ornek_Kodu;Dizi;Sayisal_Veri;Ortalama;Sapma_Adayi;Aciklama"];
+    var rows = [["No","Örnek Kodu","Dizi","Sayısal Veri","Ortalama","Sapma Adayı","Açıklama"]];
     for (var i = 0; i < entries.length; i++) {
       var it = entries[i].item;
       var cols = [
@@ -4206,10 +4348,10 @@ td { color: var(--ink); }
         it.hasOutlier ? "Evet" : "Hayir",
         it.note || ""
       ];
-      rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
+      rows.push(cols);
     }
-    var baseName = fObj.name.replace(/\.[^.]+$/, "");
-    triggerDownload("\uFEFF" + rows.join("\n"), baseName + "_filtrelenmis.csv", "text/csv;charset=utf-8");
+    var baseName = exportSafeFileName(fObj.name.replace(/\.[^.]+$/, ""));
+    triggerDownload(exportCSVText(rows), baseName + "_filtrelenmis.csv", "text/csv;charset=utf-8");
     setFb(entries.length + " filtrelenmiş satır CSV olarak indirildi.");
   }
 
@@ -4221,11 +4363,11 @@ td { color: var(--ink); }
     var blocks = [];
     for (var i = 0; i < entries.length; i++) {
       var it = entries[i].item;
-      if (it.seq) blocks.push(">" + it.label + "\n" + it.seq);
+      if (it.seq) blocks.push(">" + exportSafeFileName(it.label) + "\r\n" + exportWrapSequence(it.seq, 60));
     }
     if (!blocks.length) { setFb("Filtrelenen satırlarda dizi bulunamadı."); return; }
-    var baseName = fObj.name.replace(/\.[^.]+$/, "");
-    triggerDownload(blocks.join("\n") + "\n", baseName + "_diziler.fa", "text/plain;charset=utf-8");
+    var baseName = exportSafeFileName(fObj.name.replace(/\.[^.]+$/, ""));
+    triggerDownload(blocks.join("\r\n") + "\r\n", baseName + "_diziler.fa", "text/plain;charset=utf-8");
     setFb(blocks.length + " dizi FASTA (.fa) olarak indirildi.");
   }
 
@@ -4235,11 +4377,15 @@ td { color: var(--ink); }
     if (!fObj) return;
     var entries = getFilteredSortedEntries(fObj);
     if (!entries.length) { setFb("Dışa aktarılacak satır yok."); return; }
-    var out = entries.map(function(e) {
-      return { gene: e.item.label, seq: e.item.seq, values: e.item.values, note: e.item.note };
-    });
-    var baseName = fObj.name.replace(/\.[^.]+$/, "");
-    triggerDownload(JSON.stringify(out, null, 2), baseName + "_filtrelenmis.json", "application/json");
+    var out = {
+      application: "BIOCASCAD", version: "v15.25", exportedAt: new Date().toISOString(),
+      sourceFile: fObj.name, rowCount: entries.length,
+      records: entries.map(function(e) {
+        return { row: e.origIdx + 1, label: e.item.label, sequence: e.item.seq || "", values: e.item.values || "", mean: e.item.mean, outlierCandidate: !!e.item.hasOutlier, note: e.item.note || "" };
+      })
+    };
+    var baseName = exportSafeFileName(fObj.name.replace(/\.[^.]+$/, ""));
+    triggerDownload("\\uFEFF" + JSON.stringify(out, null, 2), baseName + "_filtrelenmis.json", "application/json;charset=utf-8");
     setFb(entries.length + " satır JSON olarak indirildi.");
   }
 
@@ -4306,7 +4452,7 @@ td { color: var(--ink); }
       container.innerHTML = "";
       if (clearBtn) clearBtn.style.display = "none";
       if (infoEl) {
-        infoEl.textContent = "Henüz dosya yüklenmedi — tek seferde bir veya birden fazla CSV, TSV, FASTA veya JSON dosyası seçebilirsin.";
+        infoEl.textContent = "Henüz dosya yüklenmedi — CSV, TSV, TXT, FASTA, JSON, metin tabanlı PDF veya Word (.docx) dosyası seçebilirsin. Taranmış PDF içeriği OCR olmadan okunamaz.";
       }
       return;
     }
@@ -4597,6 +4743,55 @@ td { color: var(--ink); }
     logIt(added + " satır kişisel kasaya alındı.");
   }
 
+  var documentScriptPromises = {};
+  function loadDocumentScriptOnce(key, src) {
+    if (key === "pdfjs" && window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (key === "mammoth" && window.mammoth) return Promise.resolve(window.mammoth);
+    if (documentScriptPromises[key]) return documentScriptPromises[key];
+    documentScriptPromises[key] = new Promise(function(resolve, reject) {
+      var script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = function() {
+        var api = key === "pdfjs" ? window.pdfjsLib : window.mammoth;
+        if (!api) { reject(new Error("Belge okuma kütüphanesi yüklenemedi.")); return; }
+        resolve(api);
+      };
+      script.onerror = function() { reject(new Error("Belge okuma kütüphanesi indirilemedi. İnternet bağlantısını kontrol edin.")); };
+      document.head.appendChild(script);
+    });
+    return documentScriptPromises[key];
+  }
+
+  async function extractWorkDocumentText(file) {
+    var lower = file.name.toLowerCase();
+    if (lower.endsWith(".pdf")) {
+      var pdfjs = await loadDocumentScriptOnce("pdfjs", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+      if (pdfjs.GlobalWorkerOptions) pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      var pageTexts = [];
+      var pageLimit = Math.min(pdf.numPages, 150);
+      for (var pageNo = 1; pageNo <= pageLimit; pageNo++) {
+        var page = await pdf.getPage(pageNo);
+        var content = await page.getTextContent();
+        pageTexts.push(content.items.map(function(item) { return item.str || ""; }).join(" "));
+      }
+      var pdfText = pageTexts.join("\n").trim();
+      if (!pdfText) throw new Error("PDF içinde seçilebilir metin bulunamadı. Bu belge taranmış/görüntü PDF olabilir; OCR şu an desteklenmiyor.");
+      if (pdf.numPages > pageLimit) pdfText += "\n[Not: İlk " + pageLimit + " sayfa içe aktarıldı; toplam sayfa: " + pdf.numPages + "]";
+      return pdfText;
+    }
+    if (lower.endsWith(".docx")) {
+      var mammothApi = await loadDocumentScriptOnce("mammoth", "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js");
+      var docxResult = await mammothApi.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      var docxText = String(docxResult.value || "").trim();
+      if (!docxText) throw new Error("Word dosyasında okunabilir metin bulunamadı.");
+      return docxText;
+    }
+    if (lower.endsWith(".doc")) throw new Error("Eski .doc biçimi desteklenmiyor. Word dosyanı .docx olarak kaydedip yeniden yükle.");
+    return file.text();
+  }
+
   function handleWorkFile(input) {
     if (!requireRegisteredUser("Veri Dosyası Yükle")) {
       input.value = "";
@@ -4604,18 +4799,17 @@ td { color: var(--ink); }
     }
     var fileList = input.files;
     if (!fileList || !fileList.length) return;
-
     var filesToRead = Array.prototype.slice.call(fileList);
-    var loadedCount = 0;
-
+    var loadedCount = 0, failedCount = 0, errors = [];
     filesToRead.forEach(function(file) {
       var sizeMb = (file.size || 0) / (1024 * 1024);
       if (sizeMb > 15) {
-        logIt("Uyarı: " + file.name + " (" + sizeMb.toFixed(1) + " MB) büyük boyutlu — tarayıcı sınırına dikkat edin.");
+        failedCount++; errors.push(file.name + ": 15 MB sınırını aşıyor.");
+        loadedCount++;
+        finishIfDone();
+        return;
       }
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var rawText = String(e.target.result || "");
+      extractWorkDocumentText(file).then(function(rawText) {
         var parsedItems = parseUploadedContent(file.name, rawText);
         uploadedFiles.push({
           name: file.name,
@@ -4628,24 +4822,31 @@ td { color: var(--ink); }
           onlyOutliers: false
         });
         activeUploadedFileIdx = uploadedFiles.length - 1;
+      }).catch(function(err) {
+        failedCount++;
+        errors.push(file.name + ": " + (err && err.message ? err.message : "Dosya okunamadı."));
+      }).finally(function() {
         loadedCount++;
-        if (loadedCount === filesToRead.length) {
-          var firstCtx = getActiveUploadedContext();
-          if (firstCtx && firstCtx.item && el("geneInput") && !(el("seqInput").value || "").trim()) {
-            el("geneInput").value = extractCandidateGeneSymbol(firstCtx.item.label) || firstCtx.item.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "TP53";
-          }
-          renderUploadedRows();
-          var bigNote = sizeMb > 15 ? (" (Büyük dosya: " + sizeMb.toFixed(1) + " MB)") : "";
-          var msg = filesToRead.length === 1
-            ? (filesToRead[0].name + " aktif dosya olarak yüklendi." + bigNote)
-            : (filesToRead.length + " dosya yüklendi." + bigNote);
-          setFb(msg, "Artık tüm analiz butonlarını doğrudan yüklenen dosya üzerinden kullanabilirsin.");
-          logIt("Dosya yüklendi: " + filesToRead.map(function(x) { return x.name; }).join(", "));
-          input.value = "";
-        }
-      };
-      reader.readAsText(file);
+        finishIfDone();
+      });
     });
+    function finishIfDone() {
+      if (loadedCount !== filesToRead.length) return;
+      var firstCtx = getActiveUploadedContext();
+      if (firstCtx && firstCtx.item && el("geneInput") && !(el("seqInput").value || "").trim()) {
+        el("geneInput").value = extractCandidateGeneSymbol(firstCtx.item.label) || firstCtx.item.label.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24) || "TP53";
+      }
+      renderUploadedRows();
+      input.value = "";
+      if (uploadedFiles.length) {
+        var msg = (filesToRead.length - failedCount) + " dosya başarıyla yüklendi.";
+        if (failedCount) msg += " " + failedCount + " dosya yüklenemedi.";
+        setFb(msg, errors.join(" | ") || "Yüklenen belgelerin metin içeriği çalışma havuzuna eklendi.");
+        logIt("Dosya yükleme tamamlandı: " + (filesToRead.length - failedCount) + "/" + filesToRead.length);
+      } else {
+        setFb("Hiçbir dosya yüklenemedi.", errors.join(" | "));
+      }
+    }
   }
 
   function parseNumericSeries(rawText) {
@@ -4928,7 +5129,8 @@ td { color: var(--ink); }
 
 
   // BIOCASCAD modüle özel 3D simülasyon motoru (mevcut analiz ve oturum akışından bağımsız).
-  var bioModule3DState = { renderer:null, scene:null, camera:null, group:null, raf:null, dragging:false, px:0, py:0, autoRotate:true, mode:null, variant:"fungus", resizeHandler:null, geneLocus:null };
+  var bioModule3DState = { renderer:null, scene:null, camera:null, group:null, raf:null, dragging:false, px:0, py:0, autoRotate:true, mode:null, variant:"fungus", resizeHandler:null, geneLocus:null, showGeneChromosome:false, guidedStage:0, geneTranscriptInfo:null, geneSequenceInfo:null };
+  var humanGeneChr3DState={renderer:null,scene:null,camera:null,group:null,raf:null,resizeHandler:null};
   var BIO3D_INFO = {
     "Bitki / Eksplant": {title:"🌿 BİTKİ HÜCRESİ VE BİTKİ ANATOMİSİ", heading:"Bitki yapısı", desc:"Bitki modelinde gövde, kök, yaprak ve çiçek yapıları birlikte gösterilir. Yapraklardaki yeşil yapılar kloroplastları temsil eder; damar çizgileri yaprak içindeki iletim dokusunu görselleştirir.", details:"Eğitsel şematik modeldir; gerçek ölçekte anatomik veya mikroskobik görüntü değildir."},
     "Mantar / Mikrop": {title:"🍄 MANTAR / MİKROP 3D SİMÜLASYONU", heading:"Hif, miselyum ve sporlar", desc:"Dallanmış hif ağı miselyumu, uç ve çevre kısımlardaki küresel yapılar sporları temsil eder. Model, maya ve küf mantarlarının temel yapısal farklarını anlatmak için hazırlanmış görsel bir temsildir.", details:"Model biyolojik yapıların eğitim amaçlı temsili olup kültür veya çoğaltma talimatı içermez."},
@@ -5060,6 +5262,20 @@ td { color: var(--ink); }
     for(var i=0;i<=120;i++){var t=i/120*Math.PI*7, y=-1.15+i/120*2.3;left.push([.48*Math.cos(t),y,.48*Math.sin(t)]);right.push([.48*Math.cos(t+Math.PI),y,.48*Math.sin(t+Math.PI)]);}
     bio3dAddTube(THREE,g,left,.045,aMat);bio3dAddTube(THREE,g,right,.045,bMat);
     for(var j=0;j<19;j++){var t2=j/18*Math.PI*7,y2=-1.15+j/18*2.3;bio3dAddRod(THREE,g,[.48*Math.cos(t2),y2,.48*Math.sin(t2)],[.48*Math.cos(t2+Math.PI),y2,.48*Math.sin(t2+Math.PI)],.018,rMat);}
+    // Verified locus shown as a schematic gold segment on both DNA strands.
+    var locus=bioModule3DState.geneLocus,stage=bioModule3DState.guidedStage;
+    if(locus&&(stage===2||stage===3)&&Number(locus.seqLength)>0){
+      var mid=(Number(locus.start)+Number(locus.end))/2,frac=Math.max(0,Math.min(1,(mid-1)/Number(locus.seqLength)));
+      var geneSpan=Math.max(.14,Math.min(.62,((Number(locus.end)-Number(locus.start)+1)/Number(locus.seqLength))*2.3));
+      var cy=-1.15+frac*2.3,lo=Math.max(-1.15,cy-geneSpan/2),hi=Math.min(1.15,cy+geneSpan/2);
+      if(hi-lo<.12){lo=Math.max(-1.15,cy-.06);hi=Math.min(1.15,cy+.06);}
+      var gold=bio3dMaterial(THREE,0xffd84d,.2),goldA=[],goldB=[];
+      for(var k=0;k<=18;k++){var yy=lo+(hi-lo)*k/18,tt=(yy+1.15)/2.3*Math.PI*7;goldA.push([.48*Math.cos(tt),yy,.48*Math.sin(tt)]);goldB.push([.48*Math.cos(tt+Math.PI),yy,.48*Math.sin(tt+Math.PI)]);}
+      bio3dAddTube(THREE,g,goldA,.085,gold);bio3dAddTube(THREE,g,goldB,.085,gold);
+      var mt=(cy+1.15)/2.3*Math.PI*7,mx=.48*Math.cos(mt),mz=.48*Math.sin(mt);
+      bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.105,18,14),gold,mx,cy,mz);
+      var halo=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,8,28),new THREE.MeshBasicMaterial({color:0xffd84d,transparent:true,opacity:.38,depthWrite:false}));halo.position.set(mx,cy,mz);g.add(halo);
+    }
   }
   function bio3dBuildChromosome(THREE,g){
     var c1=bio3dMaterial(THREE,0x38bdf8,.28),c2=bio3dMaterial(THREE,0xf472b6,.28),band=bio3dMaterial(THREE,0xe2e8f0,.35),cent=bio3dMaterial(THREE,0xfbbf24,.25);
@@ -5074,11 +5290,11 @@ td { color: var(--ink); }
     var mid=(locus.start+locus.end)/2, fraction=Math.max(0,Math.min(1,(mid-1)/locus.seqLength));
     var y=1.02-fraction*1.94;
     var x=y>.15 ? -.55+(1.1-y)*.55 : ( .15-y)*.5;
-    var glow=new THREE.MeshBasicMaterial({color:0xffdf55,transparent:true,opacity:.32,depthWrite:false});
-    var gold=new THREE.MeshStandardMaterial({color:0xffdf55,emissive:0xff9f1c,emissiveIntensity:1.35,roughness:.24});
+    var glow=new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:.42,depthWrite:false});
+    var gold=new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xb91c1c,emissiveIntensity:1.5,roughness:.24});
     var halo=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,10,36),glow);halo.position.set(x,y,.22);group.add(halo);
     var marker=new THREE.Mesh(new THREE.SphereGeometry(.095,24,18),gold);marker.position.set(x,y,.25);group.add(marker);
-    var stemMat=new THREE.MeshBasicMaterial({color:0xffdf55});
+    var stemMat=new THREE.MeshBasicMaterial({color:0xef4444});
     bio3dAddRod(THREE,group,[x,y+.2,.22],[x,y+.48,.22],.018,stemMat);
     marker.userData={gene:locus.symbol,chromosome:locus.chromosome,start:locus.start,end:locus.end,referenceLength:locus.seqLength};
     return true;
@@ -5128,43 +5344,298 @@ td { color: var(--ink); }
     else if(mode==="Virus / Vektor") {if(variant==="naked")bio3dBuildNakedVirus(THREE,group);else if(variant==="phage")bio3dBuildPhage(THREE,group);else bio3dBuildVirus(THREE,group);}
     else if(mode==="Mutasyon & Zincir") {if(variant==="chromosome")bio3dBuildChromosome(THREE,group);else if(variant==="protein")bio3dBuildProtein(THREE,group);else bio3dBuildDNA(THREE,group);}
     else {if(variant==="microscope")bio3dBuildMicroscope(THREE,group);else if(variant==="ppe")bio3dBuildPPE(THREE,group);else bio3dBuildLab(THREE,group);}
-    if(mode==="Mutasyon & Zincir" && variant==="chromosome" && bioModule3DState.geneLocus) bio3dAddGeneLocusMarker(THREE,group,bioModule3DState.geneLocus);
+    if(bioModule3DState.showGeneChromosome && bioModule3DState.geneLocus && (bioModule3DState.guidedStage===1 || bioModule3DState.guidedStage===0)) {
+      while(group.children.length){var child=group.children[0];group.remove(child);if(child.geometry)child.geometry.dispose();if(child.material){if(Array.isArray(child.material))child.material.forEach(function(m){m.dispose();});else child.material.dispose();}}
+      bio3dBuildChromosome(THREE,group);
+      bio3dAddGeneLocusMarker(THREE,group,bioModule3DState.geneLocus);
+    }
     return group;
   }
-  async function lookupBioGeneLocation(){
-    var symbolEl=el("bio3dGeneSymbol"),speciesEl=el("bio3dGeneSpecies"),out=el("bio3dGeneResult");
-    var symbol=(symbolEl&&symbolEl.value||"").trim().toUpperCase(),species=speciesEl&&speciesEl.value||"homo_sapiens";
-    if(!out)return;if(!/^[A-Z0-9_.-]{1,40}$/.test(symbol)){out.textContent="Geçerli bir gen sembolü girin.";return;}
-    out.textContent="Ensembl gen kaydı ve referans kromozom uzunluğu sorgulanıyor…";
+  function renderBioGeneLocusMap(mapEl,locus){
+    if(!mapEl||!locus)return;
+    var mid=(Number(locus.start)+Number(locus.end))/2,length=Number(locus.seqLength)||1;
+    var fraction=Math.max(0,Math.min(1,(mid-1)/length)),y=18+fraction*166;
+    var span=Math.max(6,Math.min(24,((Number(locus.end)-Number(locus.start)+1)/length)*166));
+    var top=Math.max(18,Math.min(184,y-span/2)),pct=(fraction*100).toFixed(2);
+    var refName=locus.chromosome||locus.id||locus.assembly||"Genom kaydı";
+    mapEl.style.display='block';
+    mapEl.innerHTML='<div style="font-size:11px;font-weight:900;color:#d1fae5;margin-bottom:3px">GENOMUN TAMAMINDAKİ YERİ • '+esc(locus.symbol)+'</div>'+
+      '<div style="font-size:9px;color:#a7f3d0;margin-bottom:5px">Referans: '+esc(refName)+' • '+length.toLocaleString("tr-TR")+' bp</div>'+
+      '<svg viewBox="0 0 300 220" role="img" aria-label="'+esc(locus.symbol)+' geninin tüm kromozom veya genom kaydı içindeki doğrulanmış yeri" style="width:100%;height:190px;max-width:390px">'+
+      '<defs><linearGradient id="geneChrGrad" x1="0" x2="1"><stop offset="0" stop-color="#256d59"/><stop offset=".5" stop-color="#75d6ae"/><stop offset="1" stop-color="#256d59"/></linearGradient></defs>'+
+      '<text x="150" y="12" text-anchor="middle" fill="#b9d9c9" font-size="9">BAŞLANGIÇ • 1 bp</text>'+
+      '<rect x="126" y="20" width="48" height="166" rx="22" fill="url(#geneChrGrad)" stroke="#b7f7d8" stroke-opacity=".65"/>'+
+      '<path d="M130 52 H170 M130 86 H170 M130 120 H170 M130 154 H170" stroke="#0b3829" stroke-width="5" opacity=".58"/>'+
+      '<rect x="116" y="'+top.toFixed(1)+'" width="68" height="'+span.toFixed(1)+'" rx="5" fill="#ef4444" stroke="#fecaca" stroke-width="1.9"/>'+
+      '<path d="M185 '+y.toFixed(1)+' H218" stroke="#ef4444" stroke-width="2.6"/><circle cx="185" cy="'+y.toFixed(1)+'" r="4" fill="#fecaca"/>'+
+      '<text x="222" y="'+(y-3).toFixed(1)+'" fill="#fecaca" font-size="10" font-weight="800">'+esc(locus.symbol)+'</text>'+
+      '<text x="150" y="202" text-anchor="middle" fill="#a7f3d0" font-size="9">'+esc(refName)+' • şematik ölçek</text>'+
+      '<text x="150" y="216" text-anchor="middle" fill="#a7f3d0" font-size="9">BİTİŞ • '+length.toLocaleString("tr-TR")+' bp</text></svg>'+
+      '<div style="font-size:9px;color:#d1fae5;line-height:1.55">🔴 Kırmızı alan: '+esc(locus.symbol)+' gen bölgesi • Genom boyunca yaklaşık konum: %'+pct+'<br>Koordinat: '+Number(locus.start).toLocaleString("tr-TR")+'–'+Number(locus.end).toLocaleString("tr-TR")+' bp</div>'+
+      '<div class="bio3d-locus-legend">Doğrulanmış referans uzunluğuna göre ölçeklenmiş şematik konum; DNA bazlarının gerçek 3D katlanması değildir.</div>';
+  }
+  function disposeHumanGeneChr3D(){
+    var st=humanGeneChr3DState;
+    if(st.raf){cancelAnimationFrame(st.raf);st.raf=null;}
+    if(st.resizeHandler){window.removeEventListener("resize",st.resizeHandler);st.resizeHandler=null;}
+    if(st.group){st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});else o.material.dispose();}});}
+    if(st.renderer){try{st.renderer.dispose();}catch(e){}}
+    st.renderer=null;st.scene=null;st.camera=null;st.group=null;
+  }
+  function initHumanGeneChr3D(locus){
+    // İnsan anatomisi zaten kendi WebGL bağlamını kullanır. Mobil cihazlarda ikinci
+    // WebGLRenderer açmak GPU bağlamı sınırına takılıp ana sahneyi karartabiliyordu.
+    // Gen konumu panelini SVG ile çizerek mevcut insan 3D sahnesine dokunmuyoruz.
+    var host=el("human3dGeneChromosome3D");if(!host||!locus)return;
+    disposeHumanGeneChr3D();
+    host.style.display="grid";
+    var stage=bioModule3DState.guidedStage||1;
+    if(stage===2||stage===3){
+      var midDNA=(Number(locus.start)+Number(locus.end))/2,fracDNA=Number(locus.seqLength)>0?Math.max(0,Math.min(1,(midDNA-1)/Number(locus.seqLength))):.5;
+      var markerY=18+fracDNA*150,markerSpan=Math.max(12,Math.min(52,((Number(locus.end)-Number(locus.start)+1)/(Number(locus.seqLength)||1))*150));
+      host.innerHTML='<div style="width:100%;text-align:center;color:#d1fae5;font-size:12px;font-weight:800;margin-bottom:4px">DNA ÇİFT SARMALI • '+esc(locus.symbol)+' GEN BÖLGESİ KIRMIZI</div>'+
+        '<svg viewBox="0 0 300 205" role="img" aria-label="DNA çift sarmalında '+esc(locus.symbol)+' gen bölgesinin şematik işareti" style="width:100%;height:180px;max-width:340px">'+
+        '<path d="M75 12 C245 45 55 145 225 178" fill="none" stroke="#34d399" stroke-width="7" stroke-linecap="round"/><path d="M225 12 C55 45 245 145 75 178" fill="none" stroke="#60a5fa" stroke-width="7" stroke-linecap="round"/>'+
+        Array.from({length:10},function(_,i){var y=20+i*16.5,x1=75+(225-75)*(i/10),x2=225-(225-75)*(i/10);return '<path d="M'+(x1+Math.sin(i*.63)*42).toFixed(1)+' '+y+' L'+(x2-Math.sin(i*.63)*42).toFixed(1)+' '+y+'" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>';}).join('')+
+        '<rect x="35" y="'+Math.max(12,Math.min(166,markerY-markerSpan/2)).toFixed(1)+'" width="230" height="'+markerSpan.toFixed(1)+'" rx="8" fill="#ef4444" fill-opacity=".28" stroke="#ef4444" stroke-width="2.5"/><text x="150" y="'+Math.max(10,Math.min(195,markerY)).toFixed(1)+'" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="900">'+esc(locus.symbol)+' • GEN</text></svg>'+
+        '<div style="font-size:10px;color:#a7f3d0;text-align:center">Kırmızı bant: doğrulanmış genom koordinatına göre DNA üzerindeki yaklaşık gen bölgesi</div><div style="font-size:9px;color:#86bda2;text-align:center">İşaret şematiktir; gerçek baz dizisinin atomik modeli değildir. İnsan anatomisi 3D sahnesi açık kalır.</div>';
+      return;
+    }
+    var mid=(Number(locus.start)+Number(locus.end))/2;
+    var fraction=Number(locus.seqLength)>0?Math.max(0,Math.min(1,(mid-1)/Number(locus.seqLength))):.5;
+    var y=18+fraction*154;
+    var span=Number(locus.seqLength)>0?Math.max(5,Math.min(20,((Number(locus.end)-Number(locus.start)+1)/Number(locus.seqLength))*154)):8;
+    var top=Math.max(18,Math.min(172,y-span/2));
+    host.innerHTML='<div style="font-size:12px;font-weight:800;color:#d1fae5;text-align:center">KROMOZOM KONUMU • '+esc(locus.symbol)+'</div>'+ 
+      '<svg viewBox="0 0 300 205" role="img" aria-label="'+esc(locus.symbol)+' geninin doğrulanmış kromozom konumu" style="width:100%;height:180px;max-width:340px">'+
+      '<defs><linearGradient id="humanGeneChrGrad" x1="0" x2="1"><stop offset="0" stop-color="#256d59"/><stop offset=".5" stop-color="#75d6ae"/><stop offset="1" stop-color="#256d59"/></linearGradient></defs>'+ 
+      '<rect x="122" y="12" width="56" height="180" rx="28" fill="url(#humanGeneChrGrad)" stroke="#b7f7d8" stroke-opacity=".7"/>'+ 
+      '<path d="M126 52 H174 M126 88 H174 M126 126 H174 M126 160 H174" stroke="#0b3829" stroke-width="6" opacity=".6"/>'+ 
+      '<rect x="112" y="'+top.toFixed(1)+'" width="76" height="'+span.toFixed(1)+'" rx="5" fill="#ef4444" stroke="#fecaca" stroke-width="2.2"/>'+ 
+      '<path d="M188 '+y.toFixed(1)+' H226" stroke="#ef4444" stroke-width="2.7"/><circle cx="188" cy="'+y.toFixed(1)+'" r="4" fill="#fecaca"/>'+ 
+      '<text x="230" y="'+(y+4).toFixed(1)+'" fill="#fecaca" font-size="11" font-weight="700">GEN</text>'+ 
+      '<text x="150" y="203" text-anchor="middle" fill="#a7f3d0" font-size="10">'+esc(locus.chromosome)+' • şematik görünüm</text></svg>'+ 
+      '<div style="font-size:10px;color:#a7f3d0;text-align:center">Kırmızı işaret: doğrulanmış gen bölgesi • İnsan 3D anatomisi ayrı sahnede korunur</div>';
+  }
+  function bio3dDisposeGeneModel(group){
+    if(!group)return;
+    group.traverse(function(o){
+      if(o.geometry&&typeof o.geometry.dispose==="function")o.geometry.dispose();
+      if(o.material){
+        if(Array.isArray(o.material))o.material.forEach(function(m){if(m&&typeof m.dispose==="function")m.dispose();});
+        else if(typeof o.material.dispose==="function")o.material.dispose();
+      }
+    });
+  }
+  var BIO_GENE_DISCOVERY_STEPS=[
+    {title:"1. Organizmayı ve geni seç",text:"Önce modülde canlı grubunu seç. Bitki ve mantarda tür seçimini kontrol et. İnsan/bitki/mantar için gen sembolünü yaz. Virüs ve bakteri için önce GenBank/RefSeq erişim numarasını, sonra o kayıttaki gen adını yaz."},
+    {title:"2. Genomun tamamında yerini bul",text:"Kırmızı işaret, genin tüm kromozom veya genom kaydı içindeki yaklaşık yerini gösterir. Kromozom/kayıt adı, koordinat ve referans uzunluğu aşağıda görünür."},
+    {title:"3. DNA çift sarmalında gen bölgesini gör",text:"DNA sarmalındaki kırmızı bant, 2. adımda bulunan aynı gen bölgesini temsil eder. Konum şematik olarak vurgulanır; gerçek baz dizisinin atomik modeli değildir."},
+    {title:"4. Genin iç yapısını incele",text:"Kayıtta varsa transkript, ekzon ve intron bilgileri gösterilir. Virüs/bakteri kayıtlarında anotasyon özelliği ve ürün bilgisi bulunabilir. Kayıtta olmayan bilgi tahmin edilmez."},
+    {title:"5. Biyolojik modeli incele",text:"Seçtiğin modülün modeline dön: insan anatomisi, bitki, mantar/bakteri veya virüs. Bu model, genin hangi organda ifade edildiğini tek başına kanıtlamaz."},
+    {title:"6. İşlevini ve biyolojik anlamını değerlendir",text:"Gen açıklaması ve anotasyondaki ürün bilgisi üzerinden işlevini değerlendir. Kaynakta işlev bilgisi yoksa uygulama bunu açıkça belirtir; otomatik olarak işlev uydurmaz."}
+  ];
+  function bioGeneIsHumanOpen(){return !!(el("human3dModalOverlay")&&el("human3dModalOverlay").classList.contains("open"));}
+  function renderBioGeneDiscovery(humanMode){
+    var p=humanMode?"human3d":"bio3d",stage=Math.max(0,Math.min(5,bioModule3DState.guidedStage||0)),step=BIO_GENE_DISCOVERY_STEPS[stage];
+    var locus=bioModule3DState.geneLocus,trans=bioModule3DState.geneTranscriptInfo,seq=bioModule3DState.geneSequenceInfo;
+    var set=function(id,val){var n=el(p+id);if(n)n.textContent=val;};
+    set("DiscoveryCount",(stage+1)+" / 6");set("DiscoveryTitle",step.title);set("DiscoveryText",step.text);
+    var data=[];
+    if(locus){data.push("Gen: "+locus.symbol,"Organizma: "+locus.species,"Konum: "+locus.chromosome+":"+locus.start.toLocaleString("tr-TR")+"–"+locus.end.toLocaleString("tr-TR"),"Zincir: "+(locus.strandLabel||"Belirtilmemiş"),"Referans: "+locus.assembly+(locus.source?" • "+locus.source:""));if(locus.description)data.push("Gen açıklaması: "+locus.description);if(locus.biotype)data.push("Gen tipi: "+locus.biotype);}
+    if(seq)data.push("Yüklenen dosya: "+seq.name,"Dizi uzunluğu: "+seq.length.toLocaleString("tr-TR")+" bp/nt","Dosya başlığı: "+(seq.header||"Başlık yok"));
+    if(trans){data.push("Transkript/kayıt sayısı: "+trans.transcriptCount,"Seçili transkript ekzon sayısı: "+(trans.exonCount===null?"Bu kayıtta anotasyon yok":trans.exonCount),"Yaklaşık intron aralığı: "+(trans.intronCount===null?"Bu kayıtta anotasyon yok":trans.intronCount));if(trans.product)data.push("Ürün: "+trans.product);if(trans.note)data.push("Anotasyon notu: "+trans.note);}
+    if(stage===2)data.push("Kırmızı işaret: genom haritasındaki gen bölgesinin DNA çift sarmalı üzerindeki şematik karşılığı.");
+    if(stage>=4){if(humanMode)data.push("Anatomik model: İnsan vücudu 3D görünümü açık.");else data.push("Seçili modül: "+(bioModule3DState.mode||currentMode)+" • Model: "+(bioModule3DState.variant||"seçili biyolojik yapı"));}
+    set("DiscoveryData",data.length?data.join("\n"):"Henüz doğrulanmış gen kaydı yok. İlk aşamada gen sembolünü sorgula.");
+    var track=el(p+"DiscoveryTrack");if(track)Array.from(track.children).forEach(function(n,i){n.classList.toggle("active",i<=stage);});
+    var prev=el(p+"DiscoveryPrev"),next=el(p+"DiscoveryNext");if(prev)prev.disabled=stage===0;if(next)next.disabled=!locus||stage===5;
+    set("DiscoveryHint",!locus?"Önce gen sembolünü sorgula. Kromozomdan sonraki aşamalar doğrulanmış konum olmadan açılamaz.":stage===5?"Keşif akışı tamamlandı. Önceki aşamalara dönerek yapıları yeniden inceleyebilirsin.":"Sonraki aşamaya geçebilir veya önceki aşamaya dönerek yapıyı tekrar inceleyebilirsin.");
+  }
+  function rebuildBioGuidedStage(humanMode){
+    var stage=bioModule3DState.guidedStage,locus=bioModule3DState.geneLocus;
+    if(humanMode){
+      var host=el("human3dGeneChromosome3D");
+      if(stage>=1&&stage<=3&&locus){if(host)host.style.display="grid";initHumanGeneChr3D(locus);}
+      else {disposeHumanGeneChr3D();if(host){host.style.display="none";host.textContent="Kromozom/DNA görünümü 2. ve 3. aşamalarda açılır.";}}
+      return;
+    }
+    var st=bioModule3DState;if(!st.scene||!window.THREE||!st.mode)return;
+    var old=st.group,newGroup=null;
     try{
-      var url="https://rest.ensembl.org/lookup/symbol/"+encodeURIComponent(species)+"/"+encodeURIComponent(symbol)+"?expand=0";
+      st.showGeneChromosome=(stage===1&&!!locus);
+      var mode=stage===2||stage===3?"Mutasyon & Zincir":st.mode;
+      var variant=stage===2||stage===3?"dna":st.variant;
+      newGroup=buildBioModule3DModel(window.THREE,mode,variant);
+      st.scene.add(newGroup);st.group=newGroup;
+      if(old){st.scene.remove(old);bio3dDisposeGeneModel(old);}
+      if(st.camera)st.camera.position.set(0,0,(stage===1?3.5:4.2));
+      newGroup.rotation.set(-.08,.25,0);
+      if(st.renderer&&st.camera)st.renderer.render(st.scene,st.camera);
+      var status=el("bioModule3DStatus");if(status)status.textContent=stage===1?"GEN BÖLGESİ • KROMOZOM":(stage===2||stage===3?"DNA ÇİFT SARMALI":"BİYOLOJİK MODEL • "+String(st.mode).toUpperCase());
+    }catch(e){if(newGroup&&newGroup!==old)bio3dDisposeGeneModel(newGroup);if(old&&old.parent!==st.scene)st.scene.add(old);st.group=old;console.warn("BIOCASCAD guided stage:",e);}
+  }
+  function moveBioGeneDiscovery(delta,humanMode){
+    if(!bioModule3DState.geneLocus){renderBioGeneDiscovery(humanMode);return;}
+    var next=Math.max(1,Math.min(5,(bioModule3DState.guidedStage||1)+delta));bioModule3DState.guidedStage=next;
+    rebuildBioGuidedStage(humanMode);renderBioGeneDiscovery(humanMode);
+  }
+  async function readBioGeneSequenceFile(event,humanMode){
+    var file=event&&event.target&&event.target.files&&event.target.files[0];if(!file)return;
+    var prefix=humanMode?"human3d":"bio3d",info=el(prefix+"GeneFileInfo");
+    try{
+      var raw=await file.text();if(raw.length>15000000)throw new Error("Dosya çok büyük (15 MB sınırı). Daha küçük bir FASTA/dizi dosyası seçin.");
+      var lines=raw.split(/\r?\n/),header=(lines.find(function(x){return x.trim().startsWith(">");})||"").replace(/^>\s*/,"").trim();
+      var sequence=lines.filter(function(x){return !x.trim().startsWith(">");}).join("").replace(/[\s0-9]/g,"").toUpperCase();
+      if(!sequence||!/^[ACGTUNRYKMSWBDHVX.-]+$/.test(sequence))throw new Error("Dosyada tanınabilir DNA/RNA harf dizisi bulunamadı. FASTA veya düz dizi dosyası kullanın.");
+      bioModule3DState.geneSequenceInfo={name:file.name,length:sequence.replace(/[.-]/g,"").length,header:header,alphabet:/U/.test(sequence)?"RNA":"DNA"};
+      if(info)info.textContent="Dosya okundu: "+file.name+"\nDizi uzunluğu: "+bioModule3DState.geneSequenceInfo.length.toLocaleString("tr-TR")+" "+bioModule3DState.geneSequenceInfo.alphabet+" harfi\nNot: Bu aşama dosyayı tanır; referans genomla hizalama yapmadan kromozom konumu belirlemez.";
+      renderBioGeneDiscovery(humanMode);
+    }catch(err){if(info)info.textContent="Dosya okunamadı: "+(err.message||"Geçersiz dizi dosyası");bioModule3DState.geneSequenceInfo=null;renderBioGeneDiscovery(humanMode);}
+  }
+  function clearBioGeneSearch(humanMode,focusInput){
+    var prefix=humanMode?"human3d":"bio3d";
+    var input=el(prefix+"GeneSymbol"),out=el(prefix+"GeneResult"),map=el(prefix+"GeneMap");
+    if(input)input.value="";
+    if(out)out.textContent="Gen sembolünü yazın; ör. TP53. Temizleme işlemi yeni sorguya hazırlar.";
+    if(map){map.innerHTML="";map.style.display="none";}
+    bioModule3DState.geneLocus=null;
+    bioModule3DState.showGeneChromosome=false;
+    bioModule3DState.guidedStage=0;
+    bioModule3DState.geneTranscriptInfo=null;
+    bioModule3DState.geneSequenceInfo=null;
+    var fileInput=el(prefix+"GeneFileInfo");if(fileInput)fileInput.textContent="FASTA/DNA dosyası yüklemek tek başına genin yerini bulmaz; yalnızca dizi uzunluğu okunur. Konum için gen sembolünü girip “Gen Konumunu Bul” seçeneğine basmalısın.";
+    var fileControl=el(prefix+"GeneFile");if(fileControl)fileControl.value="";
+    if(humanMode){
+      // İnsan anatomisi sahnesine dokunma; yalnızca gen için oluşturulan küçük kromozom sahnesini temizle.
+      disposeHumanGeneChr3D();
+      var chrHost=el("human3dGeneChromosome3D");
+      if(chrHost)chrHost.textContent="Gen araması yapıldığında 3D kromozom burada gösterilir.";
+      var name=el("human3dGeneName"),loc=el("human3dLocusInfo");
+      if(name)name.textContent="GEN: —";
+      if(loc)loc.textContent="Doğrulanmış kromozom konumu henüz sorgulanmadı.";
+    } else {
+      var st=bioModule3DState;
+      if(st.scene&&window.THREE&&st.mode){
+        var oldGroup=st.group,newGroup=null;
+        try{
+          // Önce yeni temel modeli oluştur; başarılı olmadan mevcut görüntüyü kaldırma.
+          newGroup=buildBioModule3DModel(window.THREE,st.mode,st.variant);
+          if(oldGroup)st.scene.remove(oldGroup);
+          st.scene.add(newGroup);
+          st.group=newGroup;
+          bio3dDisposeGeneModel(oldGroup);
+          if(st.camera)st.camera.position.set(0,0,4.2);
+          st.group.rotation.set(-.08,.25,0);
+          var status=el("bioModule3DStatus");
+          if(status)status.textContent="MODEL AÇIK • "+String(st.mode).toUpperCase();
+          // Ekranı bir sonraki animasyon karesini bekletmeden yenile.
+          if(st.renderer&&st.camera)st.renderer.render(st.scene,st.camera);
+        }catch(resetError){
+          // Güvenli geri dönüş: eski sahneyi ekranda tut, uygulamayı boşaltma.
+          if(newGroup&&newGroup!==oldGroup)bio3dDisposeGeneModel(newGroup);
+          if(oldGroup&&oldGroup.parent!==st.scene)st.scene.add(oldGroup);
+          st.group=oldGroup||null;
+          var statusErr=el("bioModule3DStatus");
+          if(statusErr)statusErr.textContent="MODEL KORUNDU • TEMİZLEME YENİDEN DENEYEBİLİR";
+          console.warn("BIOCASCAD gene clear fallback:",resetError);
+        }
+      }
+    }
+    renderBioGeneDiscovery(humanMode);
+    if(input&&focusInput&&input.isConnected){
+      try{input.focus({preventScroll:true});}catch(focusError){try{input.focus();}catch(ignore){}}
+    }
+  }
+  async function lookupNCBIGeneLocation(symbol,accession,out,mapEl){
+    if(!accession||!/^([A-Z]{1,4}_)?[A-Z0-9.]{4,24}$/i.test(accession))throw new Error("Bakteri/virüs için geçerli GenBank/RefSeq erişim numarası girin (örn. NC_045512.2).");
+    var url="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id="+encodeURIComponent(accession)+"&rettype=gb&retmode=text";
+    var response=await fetch(url);if(!response.ok)throw new Error("NCBI GenBank kaydı alınamadı (HTTP "+response.status+").");
+    var gb=await response.text();if(!/^LOCUS\s/m.test(gb)||gb.indexOf("FEATURES")<0)throw new Error("Bu erişim numarası için okunabilir GenBank anotasyonu bulunamadı.");
+    var locusLine=gb.match(/^LOCUS\s+(\S+)\s+(\d+)\s+bp/im),length=locusLine?Number(locusLine[2]):0;
+    var section=gb.split(/FEATURES\s+Location\/Qualifiers/i)[1]||"",featureText=section.split(/\nORIGIN\b/i)[0]||"";
+    var blocks=featureText.split(/\n(?=     [A-Za-z_][A-Za-z0-9_]*\s+)/),matches=[];
+    blocks.forEach(function(block){
+      var key=(block.match(/^     ([A-Za-z_][A-Za-z0-9_]*)/m)||[])[1]||"";
+      if(key!=="gene"&&key!=="CDS"&&key!=="ncRNA"&&key!=="tRNA"&&key!=="rRNA")return;
+      var gene=(block.match(/\/gene="([^"]+)"/i)||[])[1]||"",tag=(block.match(/\/locus_tag="([^"]+)"/i)||[])[1]||"",product=(block.match(/\/product="([^"]+)"/i)||[])[1]||"",note=(block.match(/\/(?:function|note)="([^"]+)"/i)||[])[1]||"";
+      var loc=(block.match(/^     [A-Za-z_][A-Za-z0-9_]*\s+(.+)$/m)||[])[1]||"";
+      if(gene.toUpperCase()!==symbol.toUpperCase()&&tag.toUpperCase()!==symbol.toUpperCase()&&product.toUpperCase().indexOf(symbol.toUpperCase())<0)return;
+      var nums=(loc.match(/\d+/g)||[]).map(Number);if(!nums.length)return;
+      matches.push({gene:gene||tag||symbol,start:Math.min.apply(null,nums),end:Math.max.apply(null,nums),strand:/complement\(/i.test(loc)?-1:1,product:product,note:note,location:loc,key:key});
+    });
+    if(!matches.length)throw new Error("Bu GenBank genom kaydında '"+symbol+"' ile eşleşen gen anotasyonu bulunamadı. Gen sembolünü ve erişim numarasını kontrol edin.");
+    var f=matches[0];if(!length||f.start<1||f.end>length)throw new Error("GenBank kaydındaki genom uzunluğu/koordinat doğrulaması başarısız.");
+    var locus={symbol:f.gene,species:"GenBank/RefSeq kayıtlı organizma",chromosome:locusLine?locusLine[1]:accession,start:f.start,end:f.end,seqLength:length,assembly:accession,id:accession,strandLabel:f.strand===1?"İleri (+)":"Geri (−)",source:"NCBI GenBank"};
+    bioModule3DState.geneLocus=locus;bioModule3DState.guidedStage=1;bioModule3DState.geneTranscriptInfo={transcriptCount:matches.length,exonCount:null,intronCount:null,product:f.product,note:f.note,feature:f.key};bioModule3DState.showGeneChromosome=true;
+    if(bioModule3DState.scene&&window.THREE){var st=bioModule3DState,old=st.group,newGroup=buildBioModule3DModel(window.THREE,st.mode,st.variant);st.scene.add(newGroup);st.group=newGroup;if(old){st.scene.remove(old);bio3dDisposeGeneModel(old);}if(st.camera)st.camera.position.set(0,0,3.5);}
+    var text=["DOĞRULANMIŞ GENBANK KONUMU","Gen: "+locus.symbol,"Genom/kayıt: "+locus.chromosome,"Başlangıç: "+f.start.toLocaleString("tr-TR"),"Bitiş: "+f.end.toLocaleString("tr-TR"),"Zincir: "+locus.strandLabel,"Genom uzunluğu: "+length.toLocaleString("tr-TR")+" bp","Özellik: "+f.key,"Ürün: "+(f.product||"Anotasyonda belirtilmemiş"),"Kaynak erişim no.: "+accession];
+    if(out)out.textContent=text.join("\n");renderBioGeneLocusMap(mapEl,locus);renderBioGeneDiscovery(false);
+    var status=el("bioModule3DStatus");if(status)status.textContent="GENOM BÖLGESİ DOĞRULANDI • NCBI";
+    return locus;
+  }
+  async function lookupBioGeneLocation(){
+    var humanOpen=!!(el("human3dModalOverlay")&&el("human3dModalOverlay").classList.contains("open"));
+    var symbolEl=el(humanOpen?"human3dGeneSymbol":"bio3dGeneSymbol");
+    var speciesEl=el(humanOpen?"human3dGeneSpecies":"bio3dGeneSpecies");
+    var out=el(humanOpen?"human3dGeneResult":"bio3dGeneResult");
+    var mapEl=el(humanOpen?"human3dGeneMap":"bio3dGeneMap");
+    var symbol=(symbolEl&&symbolEl.value||"").trim().toUpperCase();
+    var species=speciesEl&&speciesEl.value|| (humanOpen?"homo_sapiens":"homo_sapiens");
+    if(!out)return;
+    if(!symbol){out.textContent="Gen sembolü boş. Yeni bir gen adı yazın (örn. TP53) veya temizleme düğmesini kullanın.";if(mapEl){mapEl.innerHTML="";mapEl.style.display="none";}return;}
+    if(!/^[A-Z0-9_.-]{1,40}$/.test(symbol)){out.textContent="Geçerli bir gen sembolü girin.";return;}
+    if(!humanOpen && (currentMode==="Virus / Vektor"||(currentMode==="Mantar / Mikrop"&&["bacillus","cocci","spiral"].indexOf(bioModule3DState.variant)>=0))){
+      var accession=el("bio3dGeneAccession");out.textContent="NCBI GenBank/RefSeq genom kaydı doğrulanıyor…";
+      try{await lookupNCBIGeneLocation(symbol,accession&&accession.value.trim(),out,mapEl);}catch(ncbiErr){out.textContent=(ncbiErr&&ncbiErr.message?ncbiErr.message:"NCBI anotasyon sorgusu başarısız.")+" Tahmini konum gösterilmedi.";}return;
+    }
+    if(mapEl){mapEl.style.display="none";mapEl.innerHTML="";}
+    out.textContent="Ensembl gen kaydı ve referans kromozom uzunluğu doğrulanıyor…";
+    try{
+      var url="https://rest.ensembl.org/lookup/symbol/"+encodeURIComponent(species)+"/"+encodeURIComponent(symbol)+"?expand=1";
       var response=await fetch(url,{headers:{"Accept":"application/json"}});
-      if(!response.ok){if(response.status===404)throw new Error("Bu organizma için gen kaydı bulunamadı.");throw new Error("Ensembl isteği tamamlanamadı (HTTP "+response.status+").");}
-      var d=await response.json();
-      var chr=String(d.seq_region_name||"");
-      if(!chr || !Number.isFinite(Number(d.start)) || !Number.isFinite(Number(d.end))) throw new Error("Gen kaydında kromozom koordinatı eksik; 3D işaret oluşturulmadı.");
+      if(!response.ok){if(response.status===404)throw new Error("Bu gen, seçilen organizma için Ensembl sembol kaydında bulunamadı. Bakteri ve virüs genomlarında gen araması için erişim numarası tabanlı ayrı anotasyon gerekir.");throw new Error("Ensembl isteği tamamlanamadı (HTTP "+response.status+").");}
+      var d=await response.json(),chr=String(d.seq_region_name||"");
+      if(!chr||!Number.isFinite(Number(d.start))||!Number.isFinite(Number(d.end)))throw new Error("Gen kaydında kromozom koordinatı eksik; işaret oluşturulmadı.");
       var assemblyUrl="https://rest.ensembl.org/info/assembly/"+encodeURIComponent(species)+"/"+encodeURIComponent(chr)+"?content-type=application/json";
       var ar=await fetch(assemblyUrl,{headers:{"Accept":"application/json"}});
-      if(!ar.ok) throw new Error("Gen koordinatı bulundu ancak referans kromozom uzunluğu doğrulanamadı. Bu nedenle 3D konum işaretlenmedi.");
-      var assembly=await ar.json(), seqLength=Number(assembly.length);
-      if(!Number.isFinite(seqLength)||seqLength<=0||Number(d.start)<1||Number(d.end)>seqLength) throw new Error("Referans kromozom uzunluğu veya gen aralığı doğrulanamadı; tahmini işaret gösterilmedi.");
+      if(!ar.ok)throw new Error("Gen bulundu ancak referans kromozom uzunluğu doğrulanamadı. Konum işaretlenmedi.");
+      var assembly=await ar.json(),seqLength=Number(assembly.length);
+      if(!Number.isFinite(seqLength)||seqLength<=0||Number(d.start)<1||Number(d.end)>seqLength||Number(d.end)<Number(d.start))throw new Error("Referans kromozom uzunluğu veya gen aralığı doğrulanamadı; tahmini işaret gösterilmedi.");
       var strand=d.strand===1?"İleri (+)":d.strand===-1?"Geri (−)":"Belirtilmemiş";
-      var locus={symbol:d.display_name||symbol,species:species,chromosome:chr,start:Number(d.start),end:Number(d.end),seqLength:seqLength,assembly:d.assembly_name||assembly.assembly_name||"Ensembl referansı",id:d.id||""};
+      var locus={symbol:d.display_name||symbol,species:species,chromosome:chr,start:Number(d.start),end:Number(d.end),seqLength:seqLength,assembly:d.assembly_name||assembly.assembly_name||"Ensembl referansı",id:d.id||"",description:d.description||"",biotype:d.biotype||""};
+      locus.strandLabel=strand;
+      var tx=Array.isArray(d.Transcript)?d.Transcript:[],canonical=tx.find(function(t){return Number(t.is_canonical)===1;})||tx[0]||null,exons=canonical&&Array.isArray(canonical.Exon)?canonical.Exon:[];
+      bioModule3DState.geneTranscriptInfo={transcriptCount:tx.length,exonCount:exons.length||null,intronCount:exons.length?Math.max(0,exons.length-1):null};
+      bioModule3DState.guidedStage=1;
       bioModule3DState.geneLocus=locus;
-      // Sonuç alındığında gerçek kromozom ölçeğinde konumu gösteren 3D kromozom görünümüne geç.
-      var variantSelect=el("bioModule3DVariant");
-      if(variantSelect){variantSelect.value="chromosome";bioModule3DState.variant="chromosome";}
-      if(bioModule3DState.scene && bioModule3DState.mode==="Mutasyon & Zincir" && window.THREE){
-        var st=bioModule3DState;
+      // Her modülün kendi 3D penceresinde doğrulanmış genom konumunu işaretli kromozom görünümüne taşır.
+      if(!humanOpen&&bioModule3DState.scene&&window.THREE){
+        var st=bioModule3DState;st.showGeneChromosome=true;
         if(st.group){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});else o.material.dispose();}});}
-        st.group=buildBioModule3DModel(window.THREE,st.mode,"chromosome");st.scene.add(st.group);
+        st.group=buildBioModule3DModel(window.THREE,st.mode,st.variant);st.scene.add(st.group);
         st.camera.position.set(0,0,3.5);
+        var stageStatus=el("bioModule3DStatus");if(stageStatus)stageStatus.textContent="GEN KONUMU 3D'DE İŞARETLENDİ • "+chr;
       }
-      var fields=["3D KROMOZOM ÜZERİNDE SARI İŞARETLE GÖSTERİLDİ","Organizma: "+(d.species||species),"Gen: "+locus.symbol,"Kromozom / bölge: "+chr,"Başlangıç: "+locus.start.toLocaleString("tr-TR"),"Bitiş: "+locus.end.toLocaleString("tr-TR"),"Zincir: "+strand,"Referans uzunluğu: "+seqLength.toLocaleString("tr-TR")+" bp","Referans derlemesi: "+locus.assembly,"Ensembl gen ID: "+(d.id||"—")];
+      var fields=["DOĞRULANMIŞ GENOM KONUMU","Organizma: "+(d.species||species),"Gen: "+locus.symbol,"Kromozom / bölge: "+chr,"Başlangıç: "+locus.start.toLocaleString("tr-TR"),"Bitiş: "+locus.end.toLocaleString("tr-TR"),"Zincir: "+strand,"Referans uzunluğu: "+seqLength.toLocaleString("tr-TR")+" bp","Referans derlemesi: "+locus.assembly,"Gen açıklaması: "+(locus.description||"Ensembl kaydında açıklama yok"),"Gen tipi: "+(locus.biotype||"Belirtilmemiş"),"Ensembl gen ID: "+(d.id||"—")];
       out.textContent=fields.join("\n");
       if(d.id){var a=document.createElement("a");a.href="https://www.ensembl.org/id/"+encodeURIComponent(d.id);a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ensembl kayıt sayfasını aç";out.appendChild(document.createElement("br"));out.appendChild(a);}
-      var status=el("bioModule3DStatus");if(status)status.textContent="GEN KONUMU İŞARETLENDİ • "+chr;
-    }catch(err){bioModule3DState.geneLocus=null;out.textContent=(err&&err.message?err.message:"Beklenmeyen hata.")+" Gen koordinatı doğrulanmadan 3D konum işareti oluşturulmadı.";}
+      renderBioGeneLocusMap(mapEl,locus);
+      if(humanOpen){
+        var banner=el("human3dGeneName"),loc=el("human3dLocusInfo");if(banner)banner.textContent="GEN: "+locus.symbol;if(loc)loc.textContent="Doğrulanmış kromozom konumu: "+chr+":"+locus.start.toLocaleString("tr-TR")+"–"+locus.end.toLocaleString("tr-TR");
+        var anatomyProfile=resolveGeneAnatomyProfile(locus.symbol);
+        if(anatomyProfile&&anatomyProfile.isMapped){applyProfileToHuman3D(anatomyProfile);}
+        else {
+          if(el("human3dOrganName"))el("human3dOrganName").textContent="Doku odağı: Bu gen için doğrulanmış ifade bilgisi yok";
+          if(el("human3dRedBadge"))el("human3dRedBadge").textContent="KROMOZOM KONUMU DOĞRULANDI";
+          if(el("human3dDescText"))el("human3dDescText").textContent="Kromozom konumu Ensembl verisiyle doğrulandı. Bu sorgu tek başına genin hangi organda ifade edildiğini göstermez; anatomik odak işaretçisi bu nedenle gösterilmiyor.";
+          var api=human3dState.anatomyApi;if(api)[api.markerCore,api.markerHalo,api.markerOuterRing].forEach(function(o){if(o)o.visible=false;});
+        }
+        initHumanGeneChr3D(locus);
+      }
+      renderBioGeneDiscovery(humanOpen);
+      var status=el("bioModule3DStatus");if(status&&!humanOpen)status.textContent="GEN KONUMU DOĞRULANDI • "+chr;
+    }catch(err){bioModule3DState.geneLocus=null;out.textContent=(err&&err.message?err.message:"Beklenmeyen hata.")+" Gen koordinatı doğrulanmadan konum işareti oluşturulmadı.";}
   }
   function openBioModule3D() {
     if(!currentMode){setFb("Önce bir modül seçmelisin.");return;}
@@ -5192,7 +5663,22 @@ td { color: var(--ink); }
     } else if(currentMode==="Lab Protokol Kalkani"){
       variantWrap.style.display="block";variantSelect.innerHTML="<option value='equipment'>Laboratuvar cam malzemesi</option><option value='microscope'>Mikroskop</option><option value='ppe'>Kişisel koruyucu ekipman</option>";variantSelect.value="equipment";bioModule3DState.variant="equipment";
     } else {variantWrap.style.display="none";bioModule3DState.variant="";}
-    var genePanel=el("bio3dGeneLookup");if(genePanel)genePanel.style.display=currentMode==="Mutasyon & Zincir"?"block":"none";
+    var genePanel=el("bio3dGeneLookup");
+    var accessionInput=el("bio3dGeneAccession"),speciesSelect=el("bio3dGeneSpecies"),modeHelp=el("bio3dGeneModeHelp");
+    var accessionMode=currentMode==="Virus / Vektor"||(currentMode==="Mantar / Mikrop"&&["bacillus","cocci","spiral"].indexOf(bioModule3DState.variant)>=0);
+    if(accessionInput){accessionInput.style.display=accessionMode?"block":"none";accessionInput.placeholder=currentMode==="Virus / Vektor"?"Önce virüs erişim no. (örn. NC_045512.2)":"Önce bakteri erişim no. (NC_… / NZ_…)";}
+    if(speciesSelect)speciesSelect.style.display=accessionMode?"none":"block";
+    if(modeHelp)modeHelp.textContent=currentMode==="Virus / Vektor"?"VİRÜS: 1) GenBank/RefSeq erişim numarasını gir (örn. NC_045512.2). 2) Gen alanına kayıttaki gen adını yaz (örn. S). 3) Gen konumunu bul. Yalnızca anotasyonu bulunan genler gösterilir.":(accessionMode?"BAKTERİ: 1) GenBank/RefSeq genom erişim numarasını gir. 2) Gen sembolü veya locus_tag yaz. 3) Gen konumunu bul.":(currentMode==="Bitki / Eksplant"?"BİTKİ: Tür seçimini kontrol et, gen sembolünü yaz ve konumu bul.":(currentMode==="Mantar / Mikrop"?"MANTAR/MAYA: Tür seçimini kontrol et ve gen sembolünü yaz. Bakteri varyantında erişim numarası gerekir.":"Organizmaya uygun gen sembolünü yaz ve doğrulanmış konumu sorgula.")));
+    var geneSupportedMode=["Bitki / Eksplant","Mantar / Mikrop","Virus / Vektor","Mutasyon & Zincir"].indexOf(currentMode)>=0;
+    if(genePanel)genePanel.style.display=geneSupportedMode?"block":"none";
+    clearBioGeneSearch(false);
+    var geneSpecies=el("bio3dGeneSpecies"),geneNote=el("bio3dGeneSourceNote");
+    if(geneSpecies){
+      if(currentMode==="Bitki / Eksplant"){geneSpecies.value="arabidopsis_thaliana";if(geneNote)geneNote.textContent="Bitki örneği: Arabidopsis thaliana referans genomu. Başka bitki türleri için listede bulunmayan organizmaların Ensembl destek durumu ayrıca doğrulanmalıdır.";}
+      else if(currentMode==="Mantar / Mikrop"){geneSpecies.value="saccharomyces_cerevisiae";if(geneNote)geneNote.textContent="Maya için Saccharomyces cerevisiae referansı kullanılabilir. Bakteri genleri bu sembol sorgusuyla desteklenmez; anotasyon erişim numarası gerekir.";}
+      else if(currentMode==="Virus / Vektor"){geneSpecies.value="homo_sapiens";if(geneNote)geneNote.textContent="Virüs genomları Ensembl organizma sembol servisiyle bu panelden sorgulanamaz. Virüs için GenBank/RefSeq erişim numarası tabanlı anotasyon desteği ayrıca eklenmelidir; burada tahmini konum üretilmez.";}
+      else if(geneNote)geneNote.textContent="Ensembl tarafından desteklenen organizma ve referans derlemesini seçin. Gerçek koordinat ve kromozom uzunluğu doğrulanmadan işaret gösterilmez.";
+    }
     el("bioModule3DStatus").textContent="3D MOTOR YÜKLENİYOR";
     modal.classList.add("open");
     ensureThreeJsLoaded().then(function(THREE){initBioModule3D(THREE,currentMode);}).catch(function(err){
@@ -5203,6 +5689,11 @@ td { color: var(--ink); }
   function changeBioModule3DVariant(variant){
     var st=bioModule3DState;if(!st.mode||!window.THREE)return;
     st.variant=variant;
+    var accessionInput=el("bio3dGeneAccession"),speciesSelect=el("bio3dGeneSpecies"),modeHelp=el("bio3dGeneModeHelp");
+    var accessionMode=st.mode==="Virus / Vektor"||(st.mode==="Mantar / Mikrop"&&["bacillus","cocci","spiral"].indexOf(variant)>=0);
+    if(accessionInput){accessionInput.style.display=accessionMode?"block":"none";accessionInput.placeholder=st.mode==="Virus / Vektor"?"Önce virüs erişim no. (örn. NC_045512.2)":"Önce bakteri erişim no. (NC_… / NZ_…)";}
+    if(speciesSelect)speciesSelect.style.display=accessionMode?"none":"block";
+    if(modeHelp)modeHelp.textContent=st.mode==="Virus / Vektor"?"VİRÜS: 1) GenBank/RefSeq erişim numarasını gir (örn. NC_045512.2). 2) Gen alanına kayıttaki gen adını yaz (örn. S). 3) Gen konumunu bul.":(accessionMode?"BAKTERİ: önce genom erişim numarası, sonra gen sembolü/locus_tag gir.":"Mantar veya maya genini sembolüyle sorgula.");
     if(st.group&&st.scene){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose();});else o.material.dispose();}});}
     st.group=buildBioModule3DModel(window.THREE,st.mode,variant);st.scene.add(st.group);
     el("bioModule3DStatus").textContent="MODEL AÇIK • "+String(variant).toUpperCase();
@@ -5239,6 +5730,29 @@ td { color: var(--ink); }
   function resetBioModule3D(){var st=bioModule3DState;if(!st.camera||!st.group)return;st.camera.position.set(0,0,4.2);st.group.rotation.set(-.08,.25,0);}
   function toggleBioModule3DRotation(){var st=bioModule3DState;st.autoRotate=!st.autoRotate;var b=el("bioModule3DRotateBtn");if(b)b.textContent=st.autoRotate?"⟳ OTOMATİK DÖNÜŞ: AÇIK":"⏸ OTOMATİK DÖNÜŞ: KAPALI";}
   function closeBioModule3D(){var st=bioModule3DState,m=el("bioModule3DModal");if(m)m.classList.remove("open");if(st.raf){cancelAnimationFrame(st.raf);st.raf=null;}if(st.renderer){st.renderer.dispose();st.renderer=null;}if(st.group&&st.scene){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(x){x.dispose();});else o.material.dispose();}});}st.group=null;st.scene=null;st.camera=null;}
+
+  let bioModuleFilter = "all";
+  function setBioModuleFilter(filter, button) {
+    bioModuleFilter = filter || "all";
+    document.querySelectorAll(".module-filter").forEach(function (item) {
+      item.classList.toggle("active", item === button);
+    });
+    filterBioModules();
+  }
+  function filterBioModules() {
+    const query = (document.getElementById("moduleSearchInput")?.value || "").trim().toLocaleLowerCase("tr-TR");
+    const cards = Array.from(document.querySelectorAll("#moduleGrid .module-tile"));
+    let visible = 0;
+    cards.forEach(function (card) {
+      const categoryMatch = bioModuleFilter === "all" || card.dataset.category === bioModuleFilter;
+      const textMatch = !query || ((card.dataset.search || "") + " " + card.innerText).toLocaleLowerCase("tr-TR").includes(query);
+      const show = categoryMatch && textMatch;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    const empty = document.getElementById("moduleEmptyState");
+    if (empty) empty.hidden = visible !== 0;
+  }
 
   function selectModule(mode, btn) {
     currentMode = mode;
@@ -5380,6 +5894,33 @@ td { color: var(--ink); }
         buildSeqStrip(seq);
       setFb("Dizi, ORF ve peptit analiz edildi.", "GC%: %" + gc + " | " + aas.length + " kodon");
     }, "Dizi, ORF & peptit analizi gizlendi.");
+  }
+
+  function complementSeq() {
+    if (!requireRegisteredUser("Komplementer Zincir ve mRNA")) return;
+    var resolved = resolveEffectiveSeqInput();
+    var seq = String(resolved.seq || "").toUpperCase();
+    if (!seq || !/^[ATUGC]+$/.test(seq) || (seq.indexOf("T") !== -1 && seq.indexOf("U") !== -1)) {
+      setFb("Komplementer zincir ve mRNA için geçerli bir DNA veya RNA dizisi gir ya da dizi içeren dosya yükle.");
+      return;
+    }
+    var isRNA = seq.indexOf("U") !== -1;
+    var pair = isRNA ? { A:"U", U:"A", G:"C", C:"G" } : { A:"T", T:"A", G:"C", C:"G" };
+    var complementary = seq.split("").map(function(base) { return pair[base]; }).join("");
+    var mrna = isRNA ? seq : seq.replace(/T/g, "U");
+    var sig = (resolved.sourceLabel || "manuel") + "|" + seq;
+    toggleResultBox("seqBox", "complementSeq", sig, function() {
+      var sourceBadge = resolved.sourceLabel
+        ? "<div style='margin-bottom:6px'><span class='badge'>Kaynak: " + esc(resolved.sourceLabel) + "</span></div>"
+        : "";
+      el("seqBox").innerHTML =
+        "<strong>KOMPLEMENTER ZİNCİR &amp; mRNA (" + seq.length + " nt)</strong>" + sourceBadge +
+        "<div style='margin-top:8px'><b>Girilen " + (isRNA ? "RNA" : "DNA") + " dizisi (5′→3′):</b><div class='sequence-output' style='font-family:Consolas,monospace;overflow-wrap:anywhere;word-break:break-all'>" + esc(seq) + "</div></div>" +
+        "<div style='margin-top:8px'><b>Komplementer zincir (3′→5′, antiparalel):</b><div class='sequence-output' style='font-family:Consolas,monospace;overflow-wrap:anywhere;word-break:break-all'>" + esc(complementary) + "</div></div>" +
+        "<div style='margin-top:8px'><b>mRNA (5′→3′):</b><div class='sequence-output' style='font-family:Consolas,monospace;overflow-wrap:anywhere;word-break:break-all'>" + esc(mrna) + "</div></div>" +
+        "<div class='small-note' style='margin-top:8px'>Not: DNA girildiğinde mRNA, girilen zincirin kodlayan zincir olduğu varsayımıyla T→U dönüşümü yapılarak gösterilir. Girilen DNA kalıp zincirse mRNA dizisi komplementer zincire göre belirlenmelidir. RNA girildiğinde girilen RNA dizisi mRNA alanında aynen gösterilir.</div>";
+      setFb("Komplementer zincir ve mRNA gösterildi.", "Dizi uzunluğu: " + seq.length + " nt");
+    }, "Komplementer zincir ve mRNA sonucu gizlendi.");
   }
 
   function scanSixFrames() {
@@ -5860,22 +6401,144 @@ td { color: var(--ink); }
   }
 
   function buildReportText() {
+    var seq = el("seqInput").value || "", data = el("customDataInput").value || "";
     var lines = [
-      "BIOCASCAD v15.8 RAPORU",
+      "BIOCASCAD ÇALIŞMA RAPORU", "", "RAPOR BİLGİLERİ",
       "Tarih: " + new Date().toLocaleString("tr-TR"),
-      "Kullanıcı: " + (activeUser ? activeUser.name : "Misafir"),
-      "Modül: " + (currentMode || "Secilmedi"),
-      "Tür: " + el("speciesSelect").value,
-      "Gen / Kod: " + el("geneInput").value,
-      "Etiket: " + el("tagInput").value,
-      "Değişiklik: " + el("changeType").value + " @ " + el("posInput").value + " (" + el("newVal").value + ")",
-      "Parametreler: " + getDynamicSummary(),
-      "Veri: " + el("customDataInput").value,
-      "Dizi: " + el("seqInput").value,
-      "Not: " + el("noteInput").value,
-      "Kayıt Sayısı: " + records.length
+      "Kullanıcı: " + (activeUser ? activeUser.name : "Misafir"), "Uygulama: v15.25",
+      "", "ÇALIŞMA BİLGİLERİ",
+      "Modül: " + (currentMode || "Seçilmedi"),
+      "Tür: " + (el("speciesSelect") ? el("speciesSelect").value : ""),
+      "Gen / Kod: " + (el("geneInput") ? el("geneInput").value : ""),
+      "Etiket: " + (el("tagInput") ? el("tagInput").value : ""),
+      "Değişiklik: " + (el("changeType") ? el("changeType").value : "") + " @ " + (el("posInput") ? el("posInput").value : "") + " (" + (el("newVal") ? el("newVal").value : "") + ")",
+      "", "ANALİZ PARAMETRELERİ", "Parametreler: " + getDynamicSummary(),
+      "", "GİRİLEN VERİ", "Veri: " + (data || "Veri girilmedi."),
+      "", "DNA / RNA DİZİSİ",
+      "Dizi uzunluğu: " + String(seq).replace(/\s+/g, "").length + " harf",
+      seq ? exportWrapSequence(seq, 60) : "Dizi girilmedi.",
+      "", "NOTLAR", "Not: " + ((el("noteInput") ? el("noteInput").value : "") || "Not girilmedi."),
+      "", "KAYIT ÖZETİ", "Kayıt sayısı: " + records.length
     ];
+    if (uploadedFiles && uploadedFiles.length) {
+      lines.push("", "ÇALIŞILAN DOSYALAR");
+      for (var fi = 0; fi < uploadedFiles.length; fi++) {
+        var fileObj = uploadedFiles[fi];
+        lines.push("Dosya " + (fi + 1) + ": " + fileObj.name, "Satır / kayıt sayısı: " + (fileObj.items ? fileObj.items.length : 0));
+      }
+    }
+    if (bioModule3DState.geneLocus) {
+      var gl = bioModule3DState.geneLocus, gt = bioModule3DState.geneTranscriptInfo || {};
+      lines.push("", "DOĞRULANMIŞ GENOM KAYDI", "Gen: " + gl.symbol, "Organizma: " + gl.species,
+        "Kromozom / genom: " + gl.chromosome, "Başlangıç: " + gl.start, "Bitiş: " + gl.end,
+        "Zincir: " + (gl.strandLabel || "Belirtilmemiş"), "Referans uzunluğu: " + (gl.seqLength || "Belirtilmemiş"),
+        "Referans derlemesi / erişim no.: " + (gl.assembly || "Belirtilmemiş"),
+        "Gen açıklaması: " + (gl.description || "Kayıtta açıklama yok"), "Gen tipi: " + (gl.biotype || "Belirtilmemiş"),
+        "Transkript / kayıt sayısı: " + (gt.transcriptCount == null ? "Belirtilmemiş" : gt.transcriptCount),
+        "Ekzon sayısı: " + (gt.exonCount == null ? "Anotasyon yok" : gt.exonCount),
+        "Ürün: " + (gt.product || "Belirtilmemiş"), "Anotasyon notu: " + (gt.note || "Yok"));
+    }
+    lines.push("", "BİLİMSEL NOT", "Yalnızca doğrulanmış kaynak kayıtları konum bilgisi olarak raporlanır. Yüklenen FASTA dizisi referans genoma hizalanmadıkça tek başına kromozom konumunu kanıtlamaz.");
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function escapeReportHtml(value) {
+    return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function buildFormattedReportHtml(title, reportText, autoPrint) {
+    var lines = String(reportText || "").replace(/\r/g, "").split("\n");
+    var rows = "", section = "Genel Bilgiler", sectionRows = "", sections = "";
+    function flushSection() {
+      if (sectionRows) sections += "<section class='report-section'><h2>" + escapeReportHtml(section) + "</h2><table><tbody>" + sectionRows + "</tbody></table></section>";
+      sectionRows = "";
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (/^[A-ZÇĞİÖŞÜ0-9 /&•()_-]{4,}$/.test(line) && line.indexOf(":") === -1 && line.length < 72) {
+        flushSection(); section = line; continue;
+      }
+      if (/^BIOCASCAD(?:\s*[•—-]|\s+v?15\.)/i.test(line)) continue;
+      var splitAt = line.indexOf(":");
+      if (splitAt > 0 && splitAt < 48) {
+        var key = line.slice(0, splitAt).trim();
+        var value = line.slice(splitAt + 1).trim();
+        var longValue = value.length > 100 || /dizi|sequence|veri/i.test(key);
+        sectionRows += "<tr><th>" + escapeReportHtml(key) + "</th><td" + (longValue ? " class='long-value'" : "") + ">" + escapeReportHtml(value) + "</td></tr>";
+      } else {
+        sectionRows += "<tr><td colspan='2' class='wide-value'>" + escapeReportHtml(line) + "</td></tr>";
+      }
+    }
+    flushSection();
+    var printScript = autoPrint ? "<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>" : "";
+    return "<!doctype html><html lang='tr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>" + escapeReportHtml(title) + "</title><style>\n" +
+      "*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#203229;background:#fff;margin:0;padding:28px;line-height:1.5;font-size:12px}.report-head{border-bottom:3px solid #15966b;padding-bottom:14px;margin-bottom:18px}.brand{font-size:10px;letter-spacing:1.5px;color:#16835f;font-weight:700}.report-head h1{font-size:23px;margin:5px 0;color:#10291f}.report-date{color:#63766c;font-size:10px}.report-section{margin:18px 0;page-break-inside:avoid}.report-section h2{font-size:14px;color:#08744f;background:#eaf7f0;padding:8px 10px;border-left:4px solid #15966b;margin:0 0 8px}.report-section table{width:100%;border-collapse:collapse;table-layout:fixed}.report-section th,.report-section td{border:1px solid #d8e4dd;padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.report-section th{width:31%;background:#f4f8f5;color:#334b3e;font-weight:700}.report-section td{background:#fff}.report-section .long-value{font-family:Consolas,monospace;font-size:10px;line-height:1.65;word-break:break-all;overflow-wrap:anywhere}.report-section .wide-value{background:#fbfdfb}.report-foot{border-top:1px solid #d8e4dd;margin-top:24px;padding-top:8px;color:#718178;font-size:9px}.report-note{background:#fff9e8;border:1px solid #f1dfae;border-radius:5px;padding:9px;margin-top:12px;font-size:10px}@page{size:A4;margin:15mm}@media print{body{padding:0;font-size:11px}.report-section{page-break-inside:avoid}.report-head{page-break-after:avoid}}\n" +
+      "</style></head><body><header class='report-head'><div class='brand'>BIOCASCAD • LAB SUITE</div><h1>" + escapeReportHtml(title) + "</h1><div class='report-date'>Oluşturulma tarihi: " + escapeReportHtml(new Date().toLocaleString("tr-TR")) + "</div></header>" + sections + "<footer class='report-foot'>Bu rapor BIOCASCAD tarafından oluşturulmuştur. Kaynakta bulunmayan bilgiler boş bırakılır; koordinatlar yalnızca doğrulanmış referans kaydını temsil eder.</footer>" + printScript + "</body></html>";
+  }
+
+  function openReportPrintWindow(title, reportText) {
+    var win = window.open("", "_blank");
+    if (!win) { setFb("PDF penceresi açılamadı. Tarayıcı açılır pencere iznini etkinleştirip yeniden dene."); return; }
+    win.document.open();
+    win.document.write(buildFormattedReportHtml(title, reportText, true));
+    win.document.close();
+    setFb("Düzenli PDF raporu açıldı. Yazdırma ekranında ‘PDF olarak kaydet’i seç.");
+  }
+
+  function buildGeneReportText() {
+    if (!bioModule3DState.geneLocus) return "";
+    var gl = bioModule3DState.geneLocus, gt = bioModule3DState.geneTranscriptInfo || {}, gs = bioModule3DState.geneSequenceInfo || null;
+    var lines = ["BIOCASCAD • ÇALIŞILAN GEN RAPORU", "Tarih: " + new Date().toLocaleString("tr-TR"),
+      "Modül: " + (currentMode || bioModule3DState.mode || "Belirtilmedi"), "Gen: " + gl.symbol,
+      "Organizma: " + gl.species, "Kromozom / genom kaydı: " + gl.chromosome,
+      "Başlangıç koordinatı: " + gl.start, "Bitiş koordinatı: " + gl.end,
+      "Gen uzunluğu: " + (Number(gl.end) - Number(gl.start) + 1) + " bp",
+      "Zincir yönü: " + (gl.strandLabel || "Belirtilmemiş"),
+      "Referans genom uzunluğu: " + (gl.seqLength || "Belirtilmemiş"),
+      "Referans derlemesi / erişim numarası: " + (gl.assembly || "Belirtilmemiş"),
+      "Kaynak: " + (gl.source || (gl.id ? "Ensembl REST" : "Doğrulanmış kayıt")),
+      "Kayıt kimliği: " + (gl.id || "Belirtilmemiş"),
+      "Gen açıklaması: " + (gl.description || "Kaynak kaydında açıklama yok"),
+      "Gen tipi: " + (gl.biotype || "Belirtilmemiş"),
+      "Transkript / anotasyon sayısı: " + (gt.transcriptCount == null ? "Belirtilmemiş" : gt.transcriptCount),
+      "Ekzon sayısı: " + (gt.exonCount == null ? "Bu kayıtta belirtilmemiş" : gt.exonCount),
+      "İntron aralığı sayısı: " + (gt.intronCount == null ? "Bu kayıtta belirtilmemiş" : gt.intronCount),
+      "Ürün: " + (gt.product || "Kaynak anotasyonunda belirtilmemiş"),
+      "Anotasyon notu: " + (gt.note || "Yok")];
+    if (gs) lines.push("Yüklenen dizi dosyası: " + gs.name, "Yüklenen dizi türü: " + gs.alphabet, "Yüklenen dizi uzunluğu: " + gs.length + " harf", "Dosya başlığı: " + (gs.header || "Yok"));
+    lines.push("", "Bilimsel not: Koordinatlar sorgulanan referans kayıt içindir. Yüklenen FASTA dizisi referans genoma hizalanmadıkça kendi başına kromozom konumu kanıtı sayılmaz. Görsel DNA işaretçisi şematik gösterimdir.");
     return lines.join("\n");
+  }
+
+  function downloadReportPDF() {
+    if (!requireRegisteredUser("PDF Rapor İndirme")) return;
+    openReportPrintWindow("BIOCASCAD ÇALIŞMA RAPORU", buildReportText());
+  }
+
+  function downloadReportWord() {
+    if (!requireRegisteredUser("Word Rapor İndirme")) return;
+    var text = buildReportText();
+    var html = buildFormattedReportHtml("BIOCASCAD Çalışma Raporu", text, false);
+    triggerDownload("\ufeff" + html, "biocascad_calisma_raporu.doc", "application/msword;charset=utf-8");
+    setFb("Word uyumlu rapor (.DOC) indirildi.");
+  }
+
+  function downloadGeneReportPDF() {
+    if (!requireRegisteredUser("Gen Verisi PDF İndirme")) return;
+    var text = buildGeneReportText();
+    if (!text) { setFb("Önce 3D simülasyonda bir gen sorgula ve doğrulanmış konumunu bul."); return; }
+    openReportPrintWindow("BIOCASCAD • " + bioModule3DState.geneLocus.symbol + " GEN RAPORU", text);
+  }
+
+  function downloadGeneReportWord() {
+    if (!requireRegisteredUser("Gen Verisi Word İndirme")) return;
+    var text = buildGeneReportText();
+    if (!text) { setFb("Önce 3D simülasyonda bir gen sorgula ve doğrulanmış konumunu bul."); return; }
+    var geneName = String(bioModule3DState.geneLocus.symbol || "gen").replace(/[^A-Za-z0-9_-]/g, "_");
+    var html = buildFormattedReportHtml("BIOCASCAD • " + geneName + " Gen Raporu", text, false);
+    triggerDownload("\ufeff" + html, "biocascad_" + geneName.toLowerCase() + "_gen_raporu.doc", "application/msword;charset=utf-8");
+    setFb(geneName + " gen raporu Word uyumlu .DOC olarak indirildi.");
   }
 
   function downloadReport() {
@@ -5883,7 +6546,7 @@ td { color: var(--ink); }
     var txt = buildReportText();
     el("reportArea").value = txt;
     markResultBox("reportBox");
-    triggerDownload(txt, "biocascade_rapor.txt", "text/plain;charset=utf-8");
+    triggerDownload("\uFEFF" + txt, "biocascad_calisma_raporu.txt", "text/plain;charset=utf-8");
     setFb("Rapor (.TXT) indirildi.");
   }
 
@@ -5892,8 +6555,8 @@ td { color: var(--ink); }
     var resolved = resolveEffectiveSeqInput();
     var seq = resolved.seq;
     if (!seq) { setFb("FASTA için önce bir dizi gir veya dizi içeren dosya yükle."); return; }
-    var g = (el("geneInput").value || resolved.header || "DIZI").trim().replace(/\s+/g, "_");
-    var fa = ">" + g + "_" + (currentMode || "ANALIZ").replace(/\s+/g, "_") + "\n" + seq + "\n";
+    var g = exportSafeFileName((el("geneInput").value || resolved.header || "DIZI").trim());
+    var fa = ">" + g + "_" + exportSafeFileName(currentMode || "ANALIZ") + "\r\n" + exportWrapSequence(seq, 60) + "\r\n";
     triggerDownload(fa, g.toLowerCase() + ".fa", "text/plain;charset=utf-8");
     setFb("FASTA (.FA) dosyası indirildi.");
   }
@@ -5901,25 +6564,28 @@ td { color: var(--ink); }
   function downloadCSV() {
     if (!requireRegisteredUser("CSV İndirme")) return;
     if (!records.length) { setFb("CSV için önce en az bir kayıt ekle."); return; }
-    var rows = ["Tarih;Modul;Etiket;Tur;Varyant;Parametreler;Veri;Dizi;Not"];
+    var rows = [["Tarih","Modül","Etiket","Tür","Varyant","Parametreler","Veri","Dizi","Not"]];
     for (var i = 0; i < records.length; i++) {
       var r = records[i];
       var cols = [r.time, r.mode, r.tag || "", r.species, r.variant, r.params || "", r.customData || "", r.seq || "", r.note || ""];
-      rows.push(cols.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"));
+      rows.push(cols);
     }
-    triggerDownload("\uFEFF" + rows.join("\n"), "biocascade_kayitlar.csv", "text/csv;charset=utf-8");
+    triggerDownload(exportCSVText(rows), "biocascad_kayitlar.csv", "text/csv;charset=utf-8");
     setFb("Excel uyumlu CSV dosyası indirildi.");
   }
 
   function exportJSON() {
     if (!requireRegisteredUser("Yedek İndirme")) return;
-    var payload = JSON.stringify({
-      version: "v15.8",
+    var payload = {
+      application: "BIOCASCAD",
+      version: "v15.25",
+      exportedAt: new Date().toISOString(),
       owner: activeUser ? activeUser.name : "",
-      mode: currentMode,
+      activeModule: currentMode || "",
+      recordCount: records.length,
       records: records
-    }, null, 2);
-    triggerDownload(payload, "biocascade_yedek.json", "application/json");
+    };
+    triggerDownload("\uFEFF" + JSON.stringify(payload, null, 2), "biocascad_yedek.json", "application/json;charset=utf-8");
     setFb("Yedek (.JSON) indirildi.");
   }
 
@@ -6001,12 +6667,18 @@ td { color: var(--ink); }
   window.scanSixFrames = scanSixFrames;
   window.findAllORFs = findAllORFs;
   window.scanSequenceMotifs = scanSequenceMotifs;
+  window.complementSeq = complementSeq;
+  window.setBioModuleFilter = setBioModuleFilter;
+  window.filterBioModules = filterBioModules;
   window.analyzeCustomData = analyzeCustomData;
   window.showMutant = showMutant;
   window.runSim = runSim;
   window.openHuman3DSim = openHuman3DSim;
   window.openBioModule3D = openBioModule3D;
   window.lookupBioGeneLocation = lookupBioGeneLocation;
+  window.moveBioGeneDiscovery = moveBioGeneDiscovery;
+  window.readBioGeneSequenceFile = readBioGeneSequenceFile;
+  window.clearBioGeneSearch = clearBioGeneSearch;
   window.closeBioModule3D = closeBioModule3D;
   window.zoomBioModule3D = zoomBioModule3D;
   window.resetBioModule3D = resetBioModule3D;
@@ -6032,6 +6704,10 @@ td { color: var(--ink); }
   window.copyOutputs = copyOutputs;
   window.clearWorkspaceFields = clearWorkspaceFields;
   window.downloadReport = downloadReport;
+  window.downloadReportPDF = downloadReportPDF;
+  window.downloadReportWord = downloadReportWord;
+  window.downloadGeneReportPDF = downloadGeneReportPDF;
+  window.downloadGeneReportWord = downloadGeneReportWord;
   window.downloadFASTA = downloadFASTA;
   window.downloadCSV = downloadCSV;
   window.exportJSON = exportJSON;
@@ -6098,7 +6774,7 @@ td { color: var(--ink); }
       "5'-ATG GAG GAG CCG CAG TCA GAT-3'",
       "5'-GCT AGC TTA CGG ATC GTA CCG-3'",
       "5'-TAA GGC CTA ACG TCA TGA GCC-3'",
-      "BIOCASCAD v15.8 • HAZIR"
+      "BIOCASCAD v15.25 • HAZIR"
     ];
 
     function frame(now) {
