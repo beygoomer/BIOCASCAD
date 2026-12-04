@@ -1433,6 +1433,69 @@ td { color: var(--ink); }
 /* Modüle göre ilgisiz işlem butonlarını gizle */
 .workspace button.module-tools-hidden { display:none !important; }
 .preset-btn.module-tools-hidden { display:none !important; }
+
+
+/* BIOCASCAD professional workspace refresh — visual-only layer, existing actions preserved */
+.container{max-width:1500px!important;border-radius:24px!important;background:linear-gradient(160deg,rgba(8,22,18,.985),rgba(5,15,14,.985))!important;box-shadow:0 28px 80px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.045)!important}
+.brand-stage{gap:16px;margin-bottom:18px;align-items:stretch}
+.brand-plaque{position:relative;overflow:hidden;padding:clamp(20px,2.6vw,30px)!important;border-radius:20px!important;background:radial-gradient(circle at 88% 12%,rgba(45,212,191,.18),transparent 34%),linear-gradient(135deg,rgba(6,78,59,.48),rgba(8,31,35,.92))!important;border:1px solid rgba(110,231,183,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 34px rgba(0,0,0,.18)}
+.brand-mark{font-size:clamp(23px,2.4vw,30px)!important;letter-spacing:2.5px!important;text-shadow:0 4px 22px rgba(52,211,153,.16)}
+.brand-tag{border-radius:999px!important;padding:6px 12px!important;letter-spacing:1.15px!important;box-shadow:0 4px 14px rgba(52,211,153,.15)}
+.header-sub{max-width:760px;font-size:12.5px!important;line-height:1.7!important;color:#c2ded1!important}
+.pulse-line{margin-top:15px!important;padding:10px 14px!important;border:1px solid rgba(110,231,183,.13);border-left:3px solid #34d399!important;border-radius:10px!important;background:rgba(1,12,9,.42)!important;line-height:1.6}
+.telemetry-panel{padding:18px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(17,39,34,.94),rgba(7,22,19,.96))!important;border-color:rgba(148,163,184,.17)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 14px 30px rgba(0,0,0,.16)}
+.telemetry-head{font-weight:900!important;letter-spacing:.65px;color:#d8f5e7!important}
+.header-stats{gap:9px!important}
+.mini-stat{padding:12px 8px!important;border-radius:13px!important;background:rgba(1,13,10,.48)!important;border-color:rgba(110,231,183,.15)!important}
+.mini-stat strong{font-size:21px!important;letter-spacing:-.5px}
+.guide-strip{gap:12px!important;margin:0 0 18px!important;counter-reset:workflow}
+.guide-step{position:relative;min-height:86px;padding:15px 14px 13px 54px!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(13,48,37,.72),rgba(8,25,21,.78))!important;border:1px solid rgba(110,231,183,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.guide-step:before{counter-increment:workflow;content:"0" counter(workflow);position:absolute;left:14px;top:16px;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(16,185,129,.15);border:1px solid rgba(110,231,183,.28);color:#a7f3d0;font-size:10px;font-weight:900;letter-spacing:.3px}
+.guide-step strong{font-size:11.5px!important;letter-spacing:.15px}
+.boot-box{max-height:84px!important;border-radius:12px!important;background:rgba(11,29,24,.72)!important;border-color:rgba(110,231,183,.15)!important;border-left-color:#34d399!important}
+.module-launcher{border-radius:23px!important;background:radial-gradient(circle at 100% 0%,rgba(20,184,166,.09),transparent 30%),linear-gradient(150deg,rgba(12,35,29,.98),rgba(6,19,16,.98))!important;border-color:rgba(110,231,183,.22)!important;box-shadow:0 20px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.04)!important}
+.launcher-heading{margin-bottom:20px!important}
+.launcher-heading h2{letter-spacing:.8px!important}
+.launcher-count{border-radius:16px!important;background:rgba(16,185,129,.08)!important}
+.module-tile{min-height:198px!important;border-radius:18px!important;background:linear-gradient(155deg,rgba(20,42,37,.98),rgba(8,23,20,.98))!important;border-color:rgba(148,163,184,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 8px 22px rgba(0,0,0,.12)!important}
+.module-tile:before{width:4px!important;opacity:.9!important}
+.module-tile .module-preview{width:50px!important;height:50px!important;border-radius:15px!important;background:rgba(16,185,129,.12)!important;border-color:rgba(110,231,183,.22)!important}
+.module-tile .option-title{font-size:12.5px!important;letter-spacing:.7px!important}
+.module-tile .option-desc{color:#a9c9bb!important;line-height:1.65!important}
+.module-tile .tile-action{font-size:9.5px!important;letter-spacing:.8px!important}
+.module-tile:nth-child(1):before{background:linear-gradient(180deg,#5eead4,#0d9488)}
+.module-tile:nth-child(1) .module-preview{background:rgba(20,184,166,.13)!important;border-color:rgba(94,234,212,.25)!important}
+.module-tile:nth-child(2):before{background:linear-gradient(180deg,#bef264,#65a30d)}
+.module-tile:nth-child(2) .module-preview{background:rgba(132,204,22,.13)!important;border-color:rgba(190,242,100,.25)!important}
+.module-tile:nth-child(3):before{background:linear-gradient(180deg,#c4b5fd,#7c3aed)}
+.module-tile:nth-child(3) .module-preview{background:rgba(139,92,246,.14)!important;border-color:rgba(196,181,253,.25)!important}
+.module-tile:nth-child(4):before{background:linear-gradient(180deg,#93c5fd,#2563eb)}
+.module-tile:nth-child(4) .module-preview{background:rgba(59,130,246,.14)!important;border-color:rgba(147,197,253,.25)!important}
+.module-tile:nth-child(5):before{background:linear-gradient(180deg,#67e8f9,#0891b2)}
+.module-tile:nth-child(5) .module-preview{background:rgba(6,182,212,.14)!important;border-color:rgba(103,232,249,.25)!important}
+.module-tile:nth-child(6):before{background:linear-gradient(180deg,#fcd34d,#d97706)}
+.module-tile:nth-child(6) .module-preview{background:rgba(245,158,11,.13)!important;border-color:rgba(252,211,77,.25)!important}
+.module-tile.active{background:linear-gradient(145deg,rgba(6,95,70,.98),rgba(5,65,52,.98))!important;border-color:#6ee7b7!important}
+.module-search-wrap{border-radius:13px!important;background:rgba(1,13,10,.62)!important}
+.module-filter{border-radius:10px!important;padding:9px 13px!important}
+.workspace{padding:clamp(14px,2vw,24px)!important;border-radius:20px!important;background:linear-gradient(155deg,rgba(11,31,26,.96),rgba(5,18,15,.98))!important;border-color:rgba(110,231,183,.2)!important;box-shadow:0 18px 40px rgba(0,0,0,.16)}
+.ws-title{font-size:18px!important;letter-spacing:.9px!important;padding-bottom:15px!important}
+.dyn-box,.seq-workbench,.bio-discovery{border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.workspace input:not([type=file]),.workspace select,.workspace textarea{border-radius:10px!important;border-color:rgba(110,231,183,.2)!important;background-color:rgba(2,14,11,.72)!important}
+.workspace input:focus,.workspace select:focus,.workspace textarea:focus{outline:2px solid rgba(52,211,153,.32)!important;outline-offset:1px;border-color:#34d399!important}
+.workspace button{border-radius:10px}
+.workspace button:focus-visible,.module-tile:focus-visible,.module-filter:focus-visible{outline:2px solid #a7f3d0!important;outline-offset:3px}
+.status-bar{border-radius:12px!important;border:1px solid rgba(110,231,183,.13)!important;background:rgba(5,20,16,.78)!important;padding:11px 14px!important}
+@media(max-width:700px){.container{padding:14px!important;border-radius:16px!important}.brand-plaque,.telemetry-panel{border-radius:16px!important}.guide-step{min-height:74px}.module-tile{min-height:165px!important}.workspace{padding:12px!important}}
+@media(prefers-reduced-motion:reduce){.module-tile,.module-tile:hover,.workspace button,.live-dot{animation:none!important;transition:none!important;transform:none!important}}
+
+
+/* Genomik arayüz ek stilleri */
+.seq-quick-guide .seq-result{margin:0;padding:9px 11px;border-radius:10px;background:rgba(8,47,73,.22)}
+.seq-quick-guide b{display:block;color:#a7f3d0;font-size:10px;margin-bottom:4px}
+.seq-quick-guide small{display:block;color:#b8cbd0;font-size:10px;line-height:1.45}
+.sequence-view-switch button[aria-pressed="true"]{border-color:rgba(110,231,183,.7);background:rgba(16,185,129,.18);color:#d1fae5}
+#directProteinSequenceInput{min-height:74px;width:100%;resize:vertical}
 </style>
 </head>
 <body>
@@ -1956,12 +2019,22 @@ td { color: var(--ink); }
     <section class="seq-workbench" id="sequenceWorkbench">
       <h3>🧬 REFERANS ↔ ANALİZ DİZİSİ KARŞILAŞTIRMA</h3>
       <p>Referans ve analiz DNA/RNA dizilerini gir. Araç global hizalama yapar; farklı bazları, ekleme/silmeleri ve hizalama koordinatlarını listeler. Protein çevirisi kodlayan DNA/RNA için ilk okuma çerçevesinden gösterilir; biyolojik etki yorumu tek başına kesin klinik sonuç değildir.</p>
+      <div class="seq-quick-guide" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0 13px">
+        <div class="seq-result"><b>1 · Referans</b><small>Karşılaştırma için temel DNA/RNA dizisini gir.</small></div>
+        <div class="seq-result"><b>2 · Analiz</b><small>İncelenecek ikinci diziyi gir veya ana diziden aktar.</small></div>
+        <div class="seq-result"><b>3 · Karşılaştır</b><small>Hizalamayı çalıştır; DNA veya RNA/protein görünümünü seç.</small></div>
+        <div class="seq-result"><b>4 · Etkiyi incele</b><small>Mutasyon özetini değerlendir; protein için 3D görünümü aç.</small></div>
+      </div>
       <div class="form-row">
         <div><label for="referenceSequenceInput">REFERANS DİZİ</label><textarea id="referenceSequenceInput" placeholder="ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea></div>
         <div><label for="analysisSequenceInput">ANALİZ DİZİSİ</label><textarea id="analysisSequenceInput" placeholder="ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea></div>
       </div>
       <button type="button" class="run-btn" onclick="runReferenceComparison()">DİZİLERİ HİZALA VE FARKLARI GÖSTER</button>
       <button type="button" class="secondary-btn" onclick="loadCurrentSequenceIntoComparison()">ANA DİZİYİ ANALİZ ALANINA AKTAR</button>
+      <div class="sequence-view-switch" role="group" aria-label="Dizi gösterim türü" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+        <button type="button" class="secondary-btn" id="showDNAComparisonBtn" aria-pressed="true" onclick="setSequenceDisplayMode('DNA')">DNA / HİZALAMA GÖRÜNÜMÜ</button>
+        <button type="button" class="secondary-btn" id="showRNAComparisonBtn" aria-pressed="false" onclick="setSequenceDisplayMode('RNA')">RNA / PROTEİN GÖRÜNÜMÜ</button>
+      </div>
       <div id="sequenceComparisonResult" class="seq-result" aria-live="polite">Karşılaştırma sonucu burada gösterilir.</div>
       <div id="rnaProteinResult" class="seq-result" aria-live="polite">RNA zinciri ve protein çevirisi burada ayrı bölümlerde gösterilir.</div>
       <div id="sequenceMutationResult" class="seq-result" aria-live="polite">Mutasyon türleri ve olası kodon/amino asit etkileri burada gösterilir.</div>
@@ -1969,7 +2042,14 @@ td { color: var(--ink); }
         <b>PROTEİN 3D GÖRÜNTÜLEME</b>
         <p style="margin:6px 0">Karşılaştırma sonrası analiz dizisinin ilk okuma çerçevesinden elde edilen amino asit zincirini 3D sahnede incele. Model diziye bağlı şematik zincir görünümüdür; deneysel protein katlanma yapısı değildir.</p>
         <button type="button" class="run-btn" onclick="openProteinSequence3D()">🧬 ANALİZ PROTEİNİNİ 3D GÖSTER</button>
-        <div id="protein3DSequenceStatus" style="margin-top:7px;color:#a7f3d0;font-size:10px">Önce iki DNA/RNA dizisini karşılaştır.</div>
+        <div id="protein3DSequenceStatus" style="margin-top:7px;color:#a7f3d0;font-size:10px">Önce iki DNA/RNA dizisini karşılaştır veya aşağıya amino asit dizisi gir.</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(110,231,183,.18)">
+          <label for="directProteinSequenceInput">DOĞRUDAN AMİNO ASİT DİZİSİ (tek harf veya 3 harfli kod)</label>
+          <textarea id="directProteinSequenceInput" rows="3" placeholder="Örn: ALA-GLY-SER-VAL-LEU-LYS-THR-GLY&#10;veya: AGSVLKTG"></textarea>
+          <small style="display:block;color:#9fb8bd;margin:5px 0 8px">Standart 20 amino asit desteklenir. En fazla 180 kalıntı 3D görünümde gösterilir. Bu model şematik zincirdir, deneysel katlanma tahmini değildir.</small>
+          <button type="button" class="secondary-btn" onclick="loadDirectProteinSequence()">AMİNO ASİT DİZİSİNİ YÜKLE VE 3D GÖSTER</button>
+          <div id="directProteinSequenceFeedback" aria-live="polite" style="margin-top:7px;color:#a7f3d0;font-size:10px"></div>
+        </div>
       </div>
     </section>
 
@@ -5685,8 +5765,10 @@ td { color: var(--ink); }
     var symbol=(symbolEl&&symbolEl.value||"").trim().toUpperCase();
     var species=speciesEl&&speciesEl.value|| (humanOpen?"homo_sapiens":"homo_sapiens");
     if(!out)return;
-    if(!symbol){out.textContent="Gen sembolü boş. Yeni bir gen adı yazın (örn. TP53) veya temizleme düğmesini kullanın.";if(mapEl){mapEl.innerHTML="";mapEl.style.display="none";}return;}
-    if(!/^[A-Z0-9_.-]{1,40}$/.test(symbol)){out.textContent="Geçerli bir gen sembolü girin.";return;}
+    bioModule3DState.geneLocus=null;bioModule3DState.geneTranscriptInfo=null;bioModule3DState.guidedStage=0;
+    if(mapEl){mapEl.innerHTML="";mapEl.style.display="none";}
+    if(!symbol){out.textContent="Gen sembolü boş. Yeni bir gen adı yazın (örn. TP53) veya temizleme düğmesini kullanın.";renderBioGeneDiscovery(humanOpen);return;}
+    if(!/^[A-Z0-9_.-]{1,40}$/.test(symbol)){out.textContent="Geçerli bir gen sembolü girin.";renderBioGeneDiscovery(humanOpen);return;}
     if(!humanOpen && (currentMode==="Virus / Vektor"||(currentMode==="Mantar / Mikrop"&&["bacillus","cocci","spiral"].indexOf(bioModule3DState.variant)>=0))){
       var accession=el("bio3dGeneAccession");out.textContent="NCBI GenBank/RefSeq genom kaydı doğrulanıyor…";
       try{await lookupNCBIGeneLocation(symbol,accession&&accession.value.trim(),out,mapEl);}catch(ncbiErr){out.textContent=(ncbiErr&&ncbiErr.message?ncbiErr.message:"NCBI anotasyon sorgusu başarısız.")+" Tahmini konum gösterilmedi.";}return;
@@ -5902,7 +5984,7 @@ td { color: var(--ink); }
       "downloadFASTA"
     ];
     var organism = ["openBioModule3D", "runSim", "analyzeCustomData", "calcDilution", "analyzeSeq", "scanSixFrames", "findAllORFs", "scanSequenceMotifs", "complementSeq", "fetchGene", "analyzeUploadedPool", "compareUploadedRowsChart", "analyzeUploadedBatchSeqs", "downloadGeneReportPDF", "downloadGeneReportWord"];
-    var genomics = ["runReferenceComparison", "loadCurrentSequenceIntoComparison", "openProteinSequence3D", "showMutant", "analyzeSeq", "scanSixFrames", "findAllORFs", "scanSequenceMotifs", "complementSeq", "fetchGene", "downloadGeneReportPDF", "downloadGeneReportWord", "analyzeUploadedBatchSeqs"];
+    var genomics = ["runReferenceComparison", "loadCurrentSequenceIntoComparison", "openProteinSequence3D", "loadDirectProteinSequence", "setSequenceDisplayMode", "showMutant", "analyzeSeq", "scanSixFrames", "findAllORFs", "scanSequenceMotifs", "complementSeq", "fetchGene", "downloadGeneReportPDF", "downloadGeneReportWord", "analyzeUploadedBatchSeqs"];
     var lab = ["calcDilution", "analyzeCustomData", "analyzeUploadedPool", "compareUploadedRowsChart", "evaluateLabProtocolShield"];
     var allowed = common.slice();
     var modeKey = String(mode || "");
@@ -6277,13 +6359,98 @@ td { color: var(--ink); }
     var aaChanges=[];for(var i=0;i<Math.max(p1.length,p2.length);i++){var a=p1[i]||"—",b=p2[i]||"—";if(a!==b)aaChanges.push("#"+(i+1)+" "+a+" → "+b);}
     var rows=mutation.rows.slice(0,80).map(function(r){return "<li><b>"+esc(r.type)+"</b>: "+esc(r.from)+" → "+esc(r.to)+" <small>• "+esc(r.frame)+"</small></li>";}).join("");
     var total=mutation.sub+mutation.ins+mutation.del;
+    var missense=0,stopGain=0,stopLoss=0;
+    for(var k=0;k<Math.max(p1.length,p2.length);k++){
+      var before=p1[k]||"—",after=p2[k]||"—";
+      if(before===after)continue;
+      if(after==="STOP"&&before!=="STOP")stopGain++;
+      else if(before==="STOP"&&after!=="STOP")stopLoss++;
+      else if(before!=="—"&&after!=="—"&&before!=="STOP"&&after!=="STOP")missense++;
+    }
+    var proteinEffectNote=(missense+stopGain+stopLoss)===0
+      ? "İlk okuma çerçevesindeki çeviride amino asit farkı görülmedi. Bu sonuç tek başına sessiz mutasyon kanıtı değildir; değişiklik kodlamayan bölgede olabilir veya kullanılan çerçeve gerçek transkriptle uyuşmayabilir."
+      : "Bu sayımlar yalnızca girilen parçaların ilk okuma çerçevesi çevirisine dayanır; gerçek protein etkisi transkript ve varyant anotasyonuyla doğrulanmalıdır.";
     var html="<b>Mutasyon türleri — ayrı değerlendirme</b><div class='mutation-grid'><div class='mutation-kind'><strong>BAZ DEĞİŞİMİ</strong><span>"+mutation.sub+"</span></div><div class='mutation-kind'><strong>EKLEME</strong><span>"+mutation.ins+"</span></div><div class='mutation-kind'><strong>SİLME</strong><span>"+mutation.del+"</span></div></div>";
+    html+="<b>Olası protein çevirisi sınıfları</b><div class='mutation-grid'><div class='mutation-kind'><strong>MISSENSE</strong><span>"+missense+"</span></div><div class='mutation-kind'><strong>STOP KAZANIMI</strong><span>"+stopGain+"</span></div><div class='mutation-kind'><strong>STOP KAYBI</strong><span>"+stopLoss+"</span></div></div><small>"+esc(proteinEffectNote)+"</small>";
     html+="<b>Hizalamada saptanan olaylar</b>"+(rows?"<ol>"+rows+"</ol>":"<p>Fark saptanmadı.</p>");
     html+="<b>İlk okuma çerçevesindeki amino asit değişimleri</b><p>"+esc(aaChanges.join(" • ")||"Çeviri çıktısında fark saptanmadı")+"</p>";
     if(mutation.frameNotes.length)html+="<div class='mutation-note'>"+esc(mutation.frameNotes.join(" "))+"</div>";
     html+="<small>Bu sınıflandırma girilen parçaların global hizalamasına dayanır. Gerçek biyolojik etki için doğru transkript, kodlayan zincir, okuma çerçevesi ve varyant anotasyonu gerekir.</small>";
     return html;
   }
+  var BIO_AA_ONE_TO_THREE = {
+    A:"Ala",R:"Arg",N:"Asn",D:"Asp",C:"Cys",Q:"Gln",E:"Glu",G:"Gly",H:"His",I:"Ile",
+    L:"Leu",K:"Lys",M:"Met",F:"Phe",P:"Pro",S:"Ser",T:"Thr",W:"Trp",Y:"Tyr",V:"Val",
+    U:"Sec",O:"Pyl"
+  };
+  var BIO_AA_THREE_TO_THREE = {
+    ALA:"Ala",ARG:"Arg",ASN:"Asn",ASP:"Asp",CYS:"Cys",GLN:"Gln",GLU:"Glu",GLY:"Gly",HIS:"His",ILE:"Ile",
+    LEU:"Leu",LYS:"Lys",MET:"Met",PHE:"Phe",PRO:"Pro",SER:"Ser",THR:"Thr",TRP:"Trp",TYR:"Tyr",VAL:"Val",
+    SEC:"Sec",PYL:"Pyl"
+  };
+  function parseDirectProteinSequence(raw){
+    var source=String(raw||"").replace(/^>[^\r\n]*(?:\r?\n|$)/gm," ").toUpperCase().trim();
+    if(!source)throw new Error("Amino asit dizisi boş.");
+    var tokens=[],parts;
+    if(/[\s,;|\/-]+/.test(source)){
+      parts=source.split(/[\s,;|\/-]+/).filter(Boolean);
+      tokens=parts.map(function(t){
+        if(t==="*"||t==="STOP")return "STOP";
+        if(BIO_AA_THREE_TO_THREE[t])return BIO_AA_THREE_TO_THREE[t];
+        if(t.length===1&&BIO_AA_ONE_TO_THREE[t])return BIO_AA_ONE_TO_THREE[t];
+        throw new Error("Tanınmayan amino asit kodu: "+t);
+      });
+    }else{
+      var compact=source.replace(/[^A-Z*]/g,"");
+      if(compact.length%3===0){
+        var triplets=[],allTriplets=true;
+        for(var i=0;i<compact.length;i+=3){
+          var trip=compact.slice(i,i+3);
+          if(!BIO_AA_THREE_TO_THREE[trip]){allTriplets=false;break;}
+          triplets.push(BIO_AA_THREE_TO_THREE[trip]);
+        }
+        if(allTriplets)tokens=triplets;
+      }
+      if(!tokens.length){
+        tokens=compact.split("").map(function(t){
+          if(t==="*")return "STOP";
+          if(BIO_AA_ONE_TO_THREE[t])return BIO_AA_ONE_TO_THREE[t];
+          throw new Error("Tanınmayan tek harfli amino asit kodu: "+t);
+        });
+      }
+    }
+    if(tokens[tokens.length-1]==="STOP")tokens.pop();
+    if(tokens.indexOf("STOP")>=0)throw new Error("STOP kodu yalnızca dizinin sonunda kullanılabilir.");
+    if(!tokens.length)throw new Error("Geçerli amino asit kalıntısı bulunamadı.");
+    if(tokens.length>180)throw new Error("Dizi "+tokens.length+" kalıntı içeriyor. 3D görünüm için en fazla 180 kalıntı gir.");
+    return tokens;
+  }
+  function loadDirectProteinSequence(){
+    if(!requireRegisteredUser("Doğrudan amino asit dizisiyle Protein 3D"))return;
+    var input=el("directProteinSequenceInput"),feedback=el("directProteinSequenceFeedback"),status=el("protein3DSequenceStatus");
+    try{
+      var peptide=parseDirectProteinSequence(input&&input.value);
+      bioModule3DState.peptide=peptide.slice();
+      currentMode="Mutasyon & Zincir";
+      if(feedback)feedback.textContent="Dizi doğrulandı: "+peptide.length+" amino asit kalıntısı. 3D model açılıyor.";
+      if(status)status.textContent="Doğrudan girilen amino asit zinciri hazır: "+peptide.length+" kalıntı.";
+      openProteinSequence3D();
+    }catch(err){
+      if(feedback)feedback.textContent="Dizi kabul edilmedi: "+(err&&err.message?err.message:"Giriş biçimini kontrol et.");
+      if(status)status.textContent="Amino asit dizisi doğrulanamadı.";
+    }
+  }
+  var sequenceDisplayMode="DNA";
+  function setSequenceDisplayMode(mode){
+    sequenceDisplayMode=mode==="RNA"?"RNA":"DNA";
+    var dna=el("sequenceComparisonResult"),rna=el("rnaProteinResult");
+    if(dna)dna.style.display=sequenceDisplayMode==="DNA"?"block":"none";
+    if(rna)rna.style.display=sequenceDisplayMode==="RNA"?"block":"none";
+    var db=el("showDNAComparisonBtn"),rb=el("showRNAComparisonBtn");
+    if(db){db.setAttribute("aria-pressed",sequenceDisplayMode==="DNA"?"true":"false");db.classList.toggle("active",sequenceDisplayMode==="DNA");}
+    if(rb){rb.setAttribute("aria-pressed",sequenceDisplayMode==="RNA"?"true":"false");rb.classList.toggle("active",sequenceDisplayMode==="RNA");}
+  }
+
   function openProteinSequence3D(){
     if(!requireRegisteredUser("Protein 3D zincir görüntüleme"))return;
     var peptide=bioModule3DState.peptide||[];
@@ -7067,6 +7234,8 @@ td { color: var(--ink); }
   window.runReferenceComparison = runReferenceComparison;
   window.loadCurrentSequenceIntoComparison = loadCurrentSequenceIntoComparison;
   window.openProteinSequence3D = openProteinSequence3D;
+  window.loadDirectProteinSequence = loadDirectProteinSequence;
+  window.setSequenceDisplayMode = setSequenceDisplayMode;
 
   var introDismissed = false;
   var introAnimId = null;
@@ -7083,6 +7252,7 @@ td { color: var(--ink); }
     }, 680);
   }
   window.finishBioIntro = finishBioIntro;
+  setSequenceDisplayMode("DNA");
 
   function startBioIntro() {
     var canvas = el("dnaCanvas");
@@ -7155,6 +7325,12 @@ td { color: var(--ink); }
     introAnimId = requestAnimationFrame(frame);
     setTimeout(finishBioIntro, duration + 600);
   }
+
+  // Inline HTML onclick handlers require these functions on window.
+  window.runReferenceComparison = runReferenceComparison;
+  window.loadCurrentSequenceIntoComparison = loadCurrentSequenceIntoComparison;
+  window.setSequenceDisplayMode = setSequenceDisplayMode;
+  window.openProteinSequence3D = openProteinSequence3D;
 
   window.addEventListener("DOMContentLoaded", function() {
     startBioIntro();
