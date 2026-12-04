@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCAD platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v15.29 — Genomik, Biyolojik Simülasyon &amp; Lab Suite</title>
+<title>BIOCASCAD v15.29.5 — Genomik, Biyolojik Simülasyon &amp; Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1410,6 +1410,29 @@ td { color: var(--ink); }
 .rna-chain{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rna-codon{display:flex;gap:2px;padding:5px;border:1px solid rgba(103,232,249,.25);border-radius:8px;background:rgba(8,47,73,.25)}.rna-base{display:inline-flex;align-items:center;justify-content:center;width:21px;height:24px;border-radius:4px;font:800 11px Consolas,monospace;color:#ecfeff;background:rgba(8,145,178,.24)}.rna-base.a{background:rgba(16,185,129,.24);color:#a7f3d0}.rna-base.u{background:rgba(59,130,246,.25);color:#bfdbfe}.rna-base.g{background:rgba(245,158,11,.24);color:#fde68a}.rna-base.c{background:rgba(168,85,247,.24);color:#e9d5ff}.mutation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.mutation-kind{padding:9px;border-radius:9px;border:1px solid rgba(110,231,183,.2);background:rgba(2,20,14,.45)}.mutation-kind strong{display:block;color:#a7f3d0;font-size:11px}.mutation-kind span{display:block;font-size:17px;font-weight:900;color:#f8fafc;margin-top:3px}.mutation-note{padding:8px;border-left:3px solid #f59e0b;background:rgba(120,53,15,.14);color:#fde68a;border-radius:5px;margin-top:8px}.protein-beads span.hydrophobic{border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.18)}.protein-beads span.polar{border-color:rgba(96,165,250,.65);background:rgba(59,130,246,.16)}.protein-beads span.special{border-color:rgba(244,114,182,.65);background:rgba(236,72,153,.16)}
 @media(max-width:700px){.mutation-grid{grid-template-columns:1fr}.rna-base{width:19px}}
 
+
+
+/* v15.29.5 UI polish: modern, icon-led action buttons (behavior unchanged) */
+.workspace button[data-ui-icon] {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:39px; padding:8px 14px; border-radius:11px;
+  font-weight:800; letter-spacing:.12px;
+  box-shadow:0 3px 10px rgba(0,0,0,.13);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, filter .16s ease;
+}
+.workspace button[data-ui-icon]::before {
+  content:attr(data-ui-icon); display:inline-grid; place-items:center;
+  width:21px; height:21px; flex:0 0 21px; border-radius:7px;
+  background:rgba(255,255,255,.13); font-size:13px; line-height:1;
+}
+.workspace button[data-ui-icon]:hover { transform:translateY(-2px); box-shadow:0 7px 17px rgba(0,0,0,.22); filter:brightness(1.08); }
+.workspace button[data-ui-icon]:focus-visible { outline:2px solid #a7f3d0; outline-offset:3px; }
+.workspace button[data-ui-icon].module-tools-hidden { display:none !important; }
+@media(max-width:520px){ .workspace button[data-ui-icon]{min-height:40px;padding:8px 10px;font-size:10px;gap:6px} }
+
+/* Modüle göre ilgisiz işlem butonlarını gizle */
+.workspace button.module-tools-hidden { display:none !important; }
+.preset-btn.module-tools-hidden { display:none !important; }
 </style>
 </head>
 <body>
@@ -2035,7 +2058,7 @@ td { color: var(--ink); }
 <script>
 (function() {
   /* Her güncellemede bu değeri artır (ör: "15.2.0" -> "15.3.0") */
-  var APP_BUILD_VERSION = "15.29.0";
+  var APP_BUILD_VERSION = "15.29.5";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
   var TAB_SESSION_KEY = "biocascade_v150_tab_session";
 
@@ -5094,8 +5117,41 @@ td { color: var(--ink); }
       }
       html += "</div>";
     }
+    if (mode === "Lab Protokol Kalkani") {
+      html += "<div style='grid-column:1/-1;border:1px solid rgba(110,231,183,.28);background:rgba(6,30,21,.55);border-radius:12px;padding:12px;margin-top:4px'>" +
+        "<b style='display:block;color:#a7f3d0;margin-bottom:7px'>SAPMA DEĞERLENDİRMESİ</b>" +
+        "<button type='button' class='run-btn' onclick='evaluateLabProtocolShield()'>GİRDİLERİ DEĞERLENDİR</button>" +
+        "<div id='labProtocolEvaluationResult' role='status' aria-live='polite' style='margin-top:9px;color:#d1fae5;font-size:12px;line-height:1.6'>Sapma türünü, ölçülen değeri ve kontrol grubu durumunu girip değerlendirme düğmesine bas.</div></div>";
+    }
     row.innerHTML = html;
   }
+
+  function evaluateLabProtocolShield() {
+    if (!requireRegisteredUser("Lab Protokol Sapma Değerlendirmesi")) return;
+    var dev = el("p_dev"), val = el("p_val"), ctrl = el("p_ctrl"), out = el("labProtocolEvaluationResult");
+    if (!dev || !val || !ctrl || !out) return;
+    var deviation = String(dev.value || "").trim();
+    var measured = String(val.value || "").trim();
+    var control = String(ctrl.value || "").trim();
+    if (!measured) {
+      out.textContent = "Ölçülen değer boş. Değerlendirme için gözlenen değeri ve birimini gir.";
+      return;
+    }
+    var controlText = control.indexOf("Pozitif + Negatif") === 0
+      ? "Pozitif ve negatif kontroller mevcut; karşılaştırma kapsamı daha güçlü."
+      : (control.indexOf("Yalnızca Negatif") === 0
+        ? "Yalnızca negatif kontrol mevcut; pozitif kontrol eksikliği yorum güvenini sınırlar."
+        : "Tekrar gerekli olarak işaretlenmiş; mevcut sonuç kesin kabul edilmemeli.");
+    out.innerHTML = "<b>Ön değerlendirme: İNCELEME GEREKLİ</b><br>" +
+      "<b>Sapma türü:</b> " + esc(deviation) + "<br>" +
+      "<b>Kaydedilen ölçüm:</b> " + esc(measured) + "<br>" +
+      "<b>Kontrol durumu:</b> " + esc(controlText) + "<br>" +
+      "<b>Yorum:</b> Bu kayıt tek başına uygun/uygunsuz kararı vermez. Ölçümü onaylı yöntem veya kabul kriteriyle karşılaştır; sapmanın zamanını, kapsamını ve etkilenen kayıtları belgele. Gerekirse sorumlu laboratuvar yetkilisinin incelemesini ve tekrar değerlendirmesini iste." +
+      "<br><small>Bu, eğitim amaçlı kayıt kontrolüdür; deneysel kabul limiti veya operasyonel laboratuvar talimatı değildir.</small>";
+  }
+
+  // buildDynamicParams içindeki satır içi butonun IIFE dışından erişebilmesi için.
+  window.evaluateLabProtocolShield = evaluateLabProtocolShield;
 
   function getDynamicSummary() {
     if (!currentMode) return "";
@@ -5337,17 +5393,17 @@ td { color: var(--ink); }
     var peptide=(bioModule3DState.peptide||[]).filter(function(a){return a&&a!=="STOP"&&a!=="?";}).slice(0,180);
     if(!peptide.length)peptide=["Met","Ala","Gly","Ser","Leu","Lys","Val","Thr","Phe","Asp","Arg","Pro"];
     var hydrophobic={Ala:1,Val:1,Ile:1,Leu:1,Met:1,Phe:1,Trp:1,Pro:1},polar={Ser:1,Thr:1,Asn:1,Gln:1,Tyr:1,Cys:1,Asp:1,Glu:1,Lys:1,Arg:1,His:1};
-    var pts=[],n=peptide.length,scale=Math.min(1.35,Math.max(.55,28/Math.max(28,n)));
+    var pts=[],n=peptide.length,shortChain=n<=14,pitch=shortChain?.115:.035,radiusBase=shortChain?.24:.38;
     for(var i=0;i<n;i++){
-      var t=i*.72,segment=Math.floor(i/18),bend=Math.sin(i*.105)*.23+Math.cos(i*.047)*.12;
-      var radius=.38+.13*Math.sin(i*.31)+bend*.28;
+      var t=i*(shortChain?1.05:.72),segment=Math.floor(i/18),bend=Math.sin(i*.105)*.23+Math.cos(i*.047)*.12;
+      var radius=radiusBase+(shortChain?.035:.13)*Math.sin(i*.31)+bend*(shortChain?.08:.28);
       var x=Math.cos(t)*radius+Math.sin(segment*.8)*.12;
-      var y=(i-(n-1)/2)*.035;
+      var y=(i-(n-1)/2)*pitch;
       var z=Math.sin(t)*radius+Math.cos(segment*.8)*.12;
-      pts.push([x*scale,y*scale,z*scale]);
+      pts.push([x,y,z]);
     }
-    if(pts.length>1)bio3dAddTube(THREE,g,pts,.035,bio3dMaterial(THREE,0x7dd3fc,.28));
-    pts.forEach(function(p,i){var aa=peptide[i],color=hydrophobic[aa]?0xf59e0b:(polar[aa]?0x60a5fa:0xf472b6);var bead=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.055,14,12),bio3dMaterial(THREE,color,.24),p[0],p[1],p[2]);bead.userData={residue:aa,position:i+1};});
+    if(pts.length>1)bio3dAddTube(THREE,g,pts,shortChain?.027:.035,bio3dMaterial(THREE,0x7dd3fc,.28));
+    pts.forEach(function(p,i){var aa=peptide[i],color=hydrophobic[aa]?0xf59e0b:(polar[aa]?0x60a5fa:0xf472b6);var bead=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(shortChain?.082:.055,16,14),bio3dMaterial(THREE,color,.24),p[0],p[1],p[2]);bead.userData={residue:aa,position:i+1};});
     var title="Diziye bağlı şematik amino asit zinciri • "+peptide.length+" kalıntı";
     g.userData={modelType:"sequence-derived-schematic-protein",residueCount:peptide.length,label:title};
   }
@@ -5751,7 +5807,8 @@ td { color: var(--ink); }
     host.innerHTML="";
     var w=Math.max(1,host.clientWidth||640),h=Math.max(1,host.clientHeight||500);
     st.scene=new THREE.Scene();
-    st.camera=new THREE.PerspectiveCamera(38,w/h,.1,50);st.camera.position.set(0,0,4.2);
+    var compactProtein=mode==="Mutasyon & Zincir"&&st.variant==="protein"&&(st.peptide||[]).length>0&&(st.peptide||[]).length<=14;
+    st.camera=new THREE.PerspectiveCamera(38,w/h,.1,50);st.camera.position.set(0,0,compactProtein?2.85:4.2);
     try{st.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
     catch(err){el("bioModule3DStatus").textContent="WEBGL DESTEKLENMİYOR";host.innerHTML="<div style='padding:24px;color:#fde68a;text-align:center'>Bu cihaz veya tarayıcı 3D WebGL görüntülemeyi desteklemiyor. Tarayıcıda donanım hızlandırmayı etkinleştirip tekrar deneyin.</div>";return;}
     st.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));st.renderer.setSize(w,h);host.appendChild(st.renderer.domElement);
@@ -5773,7 +5830,7 @@ td { color: var(--ink); }
     st.raf=requestAnimationFrame(frame);
   }
   function zoomBioModule3D(delta){var st=bioModule3DState;if(!st.camera)return;st.camera.position.z=Math.max(2.1,Math.min(7,st.camera.position.z+delta));}
-  function resetBioModule3D(){var st=bioModule3DState;if(!st.camera||!st.group)return;st.camera.position.set(0,0,4.2);st.group.rotation.set(-.08,.25,0);}
+  function resetBioModule3D(){var st=bioModule3DState;if(!st.camera||!st.group)return;var compactProtein=st.mode==="Mutasyon & Zincir"&&st.variant==="protein"&&(st.peptide||[]).length>0&&(st.peptide||[]).length<=14;st.camera.position.set(0,0,compactProtein?2.85:4.2);st.group.rotation.set(-.08,.25,0);}
   function toggleBioModule3DRotation(){var st=bioModule3DState;st.autoRotate=!st.autoRotate;var b=el("bioModule3DRotateBtn");if(b)b.textContent=st.autoRotate?"⟳ OTOMATİK DÖNÜŞ: AÇIK":"⏸ OTOMATİK DÖNÜŞ: KAPALI";}
   function closeBioModule3D(){var st=bioModule3DState,m=el("bioModule3DModal");if(m)m.classList.remove("open");if(st.raf){cancelAnimationFrame(st.raf);st.raf=null;}if(st.renderer){st.renderer.dispose();st.renderer=null;}if(st.group&&st.scene){st.scene.remove(st.group);st.group.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(x){x.dispose();});else o.material.dispose();}});}st.group=null;st.scene=null;st.camera=null;}
 
@@ -5809,6 +5866,87 @@ td { color: var(--ink); }
     }
   }
 
+  function decorateModuleActionButtons() {
+    var iconByFunction = {
+      openBioModule3D:"🧬", openHuman3DSim:"🫀", runSim:"▶️", analyzeCustomData:"📊",
+      calcDilution:"🧪", analyzeSeq:"🔬", scanSixFrames:"🧭", findAllORFs:"🧬",
+      scanSequenceMotifs:"🔎", complementSeq:"⇄", fetchGene:"📍",
+      analyzeUploadedPool:"📂", compareUploadedRowsChart:"📈", analyzeUploadedBatchSeqs:"🧫",
+      downloadGeneReportPDF:"📄", downloadGeneReportWord:"📝", runReferenceComparison:"⚖️",
+      loadCurrentSequenceIntoComparison:"📥", openProteinSequence3D:"🧩", showMutant:"🧬",
+      evaluateLabProtocolShield:"🛡️", saveRec:"💾", cancelEdit:"↩️", copyOutputs:"📋",
+      clearWorkspaceFields:"🧹", downloadReport:"📄", downloadReportPDF:"📕",
+      downloadReportWord:"📝", downloadCSV:"📊", exportJSON:"{ }", triggerImport:"📤",
+      clearRecs:"🗑️", compareRecords:"⚖️", plotRecordsTrend:"📈",
+      saveUploadedToRecords:"💾", clearAllUploadedFiles:"🗑️", triggerWorkFile:"📁", downloadFASTA:"🧬",
+      lookupBioGeneLocation:"📍"
+    };
+    var nodes = document.querySelectorAll("#workspace button[onclick]");
+    for (var i = 0; i < nodes.length; i++) {
+      var b = nodes[i];
+      var match = (b.getAttribute("onclick") || "").match(/^\s*([A-Za-z_$][\w$]*)\s*\(/);
+      var fn = match ? match[1] : "";
+      var icon = iconByFunction[fn] || "✦";
+      b.setAttribute("data-ui-icon", icon);
+    }
+  }
+
+  function applyModuleButtonFilter(mode) {
+    var workspace = el("workspace");
+    if (!workspace) return;
+    var common = [
+      "saveRec", "cancelEdit", "copyOutputs", "clearWorkspaceFields",
+      "downloadReport", "downloadReportPDF", "downloadReportWord", "downloadCSV",
+      "exportJSON", "triggerImport", "clearRecs", "compareRecords", "plotRecordsTrend",
+      "saveUploadedToRecords", "clearAllUploadedFiles", "triggerWorkFile",
+      "downloadFASTA"
+    ];
+    var organism = ["openBioModule3D", "runSim", "analyzeCustomData", "calcDilution", "analyzeSeq", "scanSixFrames", "findAllORFs", "scanSequenceMotifs", "complementSeq", "fetchGene", "analyzeUploadedPool", "compareUploadedRowsChart", "analyzeUploadedBatchSeqs", "downloadGeneReportPDF", "downloadGeneReportWord"];
+    var genomics = ["runReferenceComparison", "loadCurrentSequenceIntoComparison", "openProteinSequence3D", "showMutant", "analyzeSeq", "scanSixFrames", "findAllORFs", "scanSequenceMotifs", "complementSeq", "fetchGene", "downloadGeneReportPDF", "downloadGeneReportWord", "analyzeUploadedBatchSeqs"];
+    var lab = ["calcDilution", "analyzeCustomData", "analyzeUploadedPool", "compareUploadedRowsChart", "evaluateLabProtocolShield"];
+    var allowed = common.slice();
+    var modeKey = String(mode || "");
+    if (modeKey === "Insan / Memeli") {
+      allowed = allowed.concat(organism, ["openHuman3DSim", "lookupBioGeneLocation"]);
+    } else if (modeKey === "Bitki / Eksplant") {
+      allowed = allowed.concat(organism);
+    } else if (modeKey === "Mantar / Mikrop") {
+      allowed = allowed.concat(organism);
+    } else if (modeKey === "Virus / Vektor") {
+      allowed = allowed.concat(organism, genomics);
+    } else if (modeKey === "Mutasyon & Zincir") {
+      allowed = allowed.concat(genomics, ["analyzeCustomData", "analyzeUploadedPool", "compareUploadedRowsChart", "runSim"]);
+    } else if (modeKey === "Lab Protokol Kalkani") {
+      allowed = allowed.concat(lab);
+    }
+    var allowMap = {};
+    for (var i = 0; i < allowed.length; i++) allowMap[allowed[i]] = true;
+    var buttons = workspace.querySelectorAll("button[onclick]");
+    for (var j = 0; j < buttons.length; j++) {
+      var b = buttons[j];
+      var handler = (b.getAttribute("onclick") || "").match(/^\s*([A-Za-z_$][\w$]*)\s*\(/);
+      var fn = handler ? handler[1] : "";
+      var keep = !!allowMap[fn];
+      // Protokol değerlendirme düğmesi yalnızca Lab Protokol Kalkanı modülünde görünür.
+      if (fn === "evaluateLabProtocolShield") keep = modeKey === "Lab Protokol Kalkani";
+      b.classList.toggle("module-tools-hidden", !keep);
+    }
+    var presets = workspace.querySelectorAll(".preset-btn[onclick]");
+    for (var k = 0; k < presets.length; k++) {
+      var presetFn = (presets[k].getAttribute("onclick") || "");
+      var presetKeep = modeKey === "Insan / Memeli" && (presetFn.indexOf("'missense'") !== -1 || presetFn.indexOf("'nonsense'") !== -1);
+      presetKeep = presetKeep || (modeKey === "Bitki / Eksplant" && presetFn.indexOf("'plant'") !== -1);
+      presetKeep = presetKeep || (modeKey === "Lab Protokol Kalkani" && presetFn.indexOf("'protocol'") !== -1);
+      presets[k].classList.toggle("module-tools-hidden", !presetKeep);
+    }
+    var presetBar = workspace.querySelector(".preset-bar");
+    if (presetBar) {
+      var visiblePreset = presetBar.querySelector(".preset-btn:not(.module-tools-hidden)");
+      presetBar.style.display = visiblePreset ? "" : "none";
+    }
+    decorateModuleActionButtons();
+  }
+
   function selectModule(mode, btn) {
     currentMode = mode;
     // Modül değişince önceki simülasyon penceresini kapat; yanlış model üstte kalmasın.
@@ -5820,6 +5958,7 @@ td { color: var(--ink); }
     var topSimBtn=el("bioModule3DOpenBtn");
     if(topSimBtn) topSimBtn.textContent=simLabel;
     buildDynamicParams(mode);
+    applyModuleButtonFilter(mode);
     var btns = document.querySelectorAll(".option-btn");
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.remove("active");
@@ -6593,12 +6732,8 @@ td { color: var(--ink); }
   }
 
   function openReportPrintWindow(title, reportText) {
-    var win = window.open("", "_blank");
-    if (!win) { setFb("PDF penceresi açılamadı. Tarayıcı açılır pencere iznini etkinleştirip yeniden dene."); return; }
-    win.document.open();
-    win.document.write(buildFormattedReportHtml(title, reportText, true));
-    win.document.close();
-    setFb("Düzenli PDF raporu açıldı. Yazdırma ekranında ‘PDF olarak kaydet’i seç.");
+    showResultPreview(title, buildFormattedReportHtml(title, reportText, false), "application/x-biocascad-print", "biocascad_rapor.pdf");
+    setFb("Rapor ön izlemesi açıldı. İnceledikten sonra PDF olarak kaydedebilirsin.");
   }
 
   function buildGeneReportText() {
@@ -6734,16 +6869,83 @@ td { color: var(--ink); }
     reader.readAsText(file);
   }
 
-  function triggerDownload(content, filename, mime) {
-    var blob = new Blob([content], { type: mime });
+  var pendingResultDownload = null;
+
+  function ensureResultPreviewModal() {
+    var existing = document.getElementById("biocascadResultPreviewModal");
+    if (existing) return existing;
+    var style = document.createElement("style");
+    style.id = "biocascadResultPreviewStyles";
+    style.textContent = "#biocascadResultPreviewModal{position:fixed;inset:0;z-index:100500;background:rgba(3,12,9,.78);display:none;align-items:center;justify-content:center;padding:14px}#biocascadResultPreviewModal.open{display:flex}#biocascadResultPreviewModal .brp-card{width:min(980px,100%);height:min(90vh,900px);background:#f8fbf9;color:#172b22;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden}#biocascadResultPreviewModal .brp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#103b2b;color:#fff}#biocascadResultPreviewModal .brp-title{font-weight:800;font-size:15px;overflow-wrap:anywhere}#biocascadResultPreviewModal .brp-sub{font-size:11px;color:#c8e8d8;margin-top:3px}#biocascadResultPreviewModal .brp-body{padding:14px;overflow:auto;flex:1;background:#eaf0ec}#biocascadResultPreviewModal .brp-frame{display:block;width:100%;height:100%;min-height:480px;border:0;background:#fff;border-radius:10px}#biocascadResultPreviewModal .brp-pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#fff;border:1px solid #d9e4dd;border-radius:10px;padding:18px;margin:0;font:12px/1.65 Consolas,monospace;min-height:100%;color:#172b22}#biocascadResultPreviewModal .brp-actions{display:flex;justify-content:flex-end;gap:9px;padding:12px 16px;border-top:1px solid #dce6df;background:#fff}#biocascadResultPreviewModal .brp-actions button{border:0;border-radius:9px;padding:11px 16px;font-weight:800;cursor:pointer}#biocascadResultPreviewModal .brp-close{background:#edf2ef;color:#254236}#biocascadResultPreviewModal .brp-download{background:#087a55;color:#fff}#biocascadResultPreviewModal .brp-download:disabled{opacity:.5;cursor:not-allowed}@media(max-width:600px){#biocascadResultPreviewModal{padding:6px}#biocascadResultPreviewModal .brp-card{height:96vh;border-radius:12px}#biocascadResultPreviewModal .brp-head{padding:11px 12px}#biocascadResultPreviewModal .brp-body{padding:8px}#biocascadResultPreviewModal .brp-actions{padding:9px}#biocascadResultPreviewModal .brp-actions button{flex:1;padding:12px 8px}}";
+    document.head.appendChild(style);
+    var modal = document.createElement("div");
+    modal.id = "biocascadResultPreviewModal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Sonuç ön izlemesi");
+    modal.innerHTML = '<div class="brp-card"><div class="brp-head"><div><div class="brp-title" id="brpTitle">Sonuç Ön İzlemesi</div><div class="brp-sub" id="brpSub">İndirmeden önce raporunu kontrol et</div></div><button type="button" class="brp-close" onclick="closeResultPreview()" aria-label="Ön izlemeyi kapat">✕</button></div><div class="brp-body" id="brpBody"></div><div class="brp-actions"><button type="button" class="brp-close" onclick="closeResultPreview()">Kapat</button><button type="button" class="brp-download" id="brpDownloadBtn" onclick="confirmResultDownload()">İndir</button></div></div>';
+    modal.addEventListener("click", function(ev){ if(ev.target===modal) closeResultPreview(); });
+    document.body.appendChild(modal);
+    return modal;
+  }
+
+  function showResultPreview(title, content, mime, filename) {
+    var modal = ensureResultPreviewModal();
+    pendingResultDownload = { content: content, mime: mime || "text/plain;charset=utf-8", filename: filename || "biocascad_sonuc.txt", printOnly: mime === "application/x-biocascad-print" };
+    document.getElementById("brpTitle").textContent = title || "BIOCASCAD Sonuç Ön İzlemesi";
+    document.getElementById("brpSub").textContent = "Dosya: " + pendingResultDownload.filename + " • İndirmeden önce içeriği kontrol et";
+    var body = document.getElementById("brpBody");
+    body.innerHTML = "";
+    var isHtml = /msword|text\/html|application\/x-biocascad-print/i.test(mime || "");
+    if (isHtml) {
+      var frame = document.createElement("iframe");
+      frame.className = "brp-frame";
+      frame.title = "Rapor ön izlemesi";
+      frame.setAttribute("sandbox", "allow-same-origin allow-modals");
+      frame.srcdoc = String(content || "");
+      body.appendChild(frame);
+    } else {
+      var pre = document.createElement("pre");
+      pre.className = "brp-pre";
+      pre.textContent = String(content == null ? "" : content).replace(/^\uFEFF/, "");
+      body.appendChild(pre);
+    }
+    var btn = document.getElementById("brpDownloadBtn");
+    btn.textContent = pendingResultDownload.printOnly ? "PDF olarak kaydet" : "İndir";
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeResultPreview() {
+    var modal = document.getElementById("biocascadResultPreviewModal");
+    if (modal) modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function confirmResultDownload() {
+    if (!pendingResultDownload) return;
+    var item = pendingResultDownload;
+    if (item.printOnly) {
+      var frame = document.querySelector("#biocascadResultPreviewModal .brp-frame");
+      try { if (frame && frame.contentWindow) frame.contentWindow.print(); else setFb("PDF yazdırma ön izlemesi açılamadı."); }
+      catch (e) { setFb("PDF kaydetme penceresi açılamadı: " + e.message); }
+      return;
+    }
+    var blob = new Blob([item.content], { type: item.mime });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = filename;
+    a.download = item.filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    closeResultPreview();
+    setFb("Dosya indirilmeye hazırlandı: " + item.filename);
+  }
+
+  function triggerDownload(content, filename, mime) {
+    showResultPreview(filename || "BIOCASCAD Sonucu", content, mime, filename);
   }
 
   function saveStorage() {
@@ -6818,6 +7020,8 @@ td { color: var(--ink); }
   window.plotRecordsTrend = plotRecordsTrend;
   window.copyOutputs = copyOutputs;
   window.clearWorkspaceFields = clearWorkspaceFields;
+  window.closeResultPreview = closeResultPreview;
+  window.confirmResultDownload = confirmResultDownload;
   window.downloadReport = downloadReport;
   window.downloadReportPDF = downloadReportPDF;
   window.downloadReportWord = downloadReportWord;
