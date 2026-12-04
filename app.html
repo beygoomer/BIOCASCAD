@@ -14,7 +14,7 @@
 <meta property="og:description" content="Bilimsel çalışmalar ve laboratuvar araçları için BIOCASCAD platformunu keşfedin.">
 <meta property="og:type" content="website">
 
-<title>BIOCASCAD v15.25 — Genomik, Biyolojik Simülasyon &amp; Lab Suite</title>
+<title>BIOCASCAD v15.29 — Genomik, Biyolojik Simülasyon &amp; Lab Suite</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1368,7 +1368,7 @@ td { color: var(--ink); }
 .bio3d-gene-result{white-space:pre-line}
 .gene-source-note{font-size:10px;color:#a7f3d0;margin-top:6px;line-height:1.5}
 
-/* v15.25 — unified module launcher and clearer workspace hierarchy */
+/* v15.29 — unified module launcher and clearer workspace hierarchy */
 .module-launcher{margin:0 0 22px;padding:clamp(16px,2.4vw,25px);border:1px solid rgba(110,231,183,.25);border-radius:22px;background:linear-gradient(145deg,rgba(10,34,25,.94),rgba(8,22,19,.92));box-shadow:0 18px 46px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035)}
 .launcher-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
 .launcher-heading h2{margin:0 0 7px;font-size:clamp(18px,2.2vw,24px);letter-spacing:.5px;color:#f0fdf4}
@@ -1390,7 +1390,7 @@ td { color: var(--ink); }
 @media(max-width:520px){.module-launcher{padding:13px;border-radius:16px}.launcher-heading{align-items:flex-start}.launcher-count{min-width:68px;padding:9px 8px}.launcher-count strong{font-size:21px}.launcher-count span{font-size:7px}.launcher-grid{grid-template-columns:1fr;gap:9px}.module-tile{min-height:156px;padding:14px}.module-tile-top{margin-bottom:10px}.module-tile .option-desc{min-height:0}.module-filter{flex:1;padding:8px 7px}}
 
 
-/* v15.25 — guided gene discovery workflow */
+/* v15.29 — guided gene discovery workflow */
 #bio3dGeneAccession{grid-column:1/-1}.bio-gene-file{display:block;width:100%;margin-top:8px;padding:9px;border:1px dashed rgba(110,231,183,.35);border-radius:9px;background:rgba(2,14,10,.48);color:#c8f7df;font-size:10px}
 .bio-gene-file-info{font-size:10px;color:#a7f3d0;line-height:1.5;margin-top:5px;white-space:pre-line}
 .bio-discovery{margin-top:12px;padding:12px;border:1px solid rgba(52,211,153,.32);border-radius:12px;background:linear-gradient(145deg,rgba(5,35,25,.92),rgba(3,18,14,.94))}
@@ -1398,6 +1398,17 @@ td { color: var(--ink); }
 .bio-discovery-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 10px}.bio-discovery-track span{height:5px;border-radius:8px;background:rgba(148,163,184,.2)}.bio-discovery-track span.active{background:#10b981;box-shadow:0 0 8px rgba(16,185,129,.45)}
 .bio-discovery-title{font-size:12px;font-weight:900;color:#ecfdf5;margin:0 0 5px}.bio-discovery-text{font-size:10px;line-height:1.65;color:#b9d9c9;white-space:pre-line}.bio-discovery-data{margin-top:8px;padding:8px;border-radius:8px;background:rgba(0,0,0,.2);font-size:9px;line-height:1.6;color:#a7f3d0;white-space:pre-line}.bio-discovery-actions{display:flex;gap:7px;margin-top:10px}.bio-discovery-actions button{flex:1;padding:9px 7px;border:1px solid rgba(52,211,153,.35);border-radius:8px;background:rgba(16,185,129,.12);color:#d1fae5;font-size:9px;font-weight:900}.bio-discovery-actions button:disabled{opacity:.35;cursor:not-allowed}.bio-discovery-hint{margin-top:7px;font-size:9px;color:#86bda2;line-height:1.5}
 @media(max-width:600px){.bio-discovery{padding:10px}.bio-discovery-actions button{font-size:8px;padding:9px 4px}}
+
+
+/* v15.29 desktop-first responsive workspace */
+@media(min-width:1100px){body{padding:22px clamp(18px,2.2vw,40px)}.container{width:100%;max-width: min(1800px, 98vw);padding:clamp(22px,2vw,36px)}.workspace{width:100%}.launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.brand-stage{grid-template-columns:1.5fr 1fr}.dyn-box,.module-launcher{width:100%}}
+@media(min-width:1500px){.launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.form-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.global-search-results{display:none;margin:10px 0 0;padding:10px;border:1px solid rgba(110,231,183,.25);border-radius:10px;background:rgba(2,14,10,.65);color:#d1fae5;font-size:11px;line-height:1.7}.global-search-results.open{display:block}.global-search-results button{margin:4px;padding:7px 10px;border:1px solid rgba(110,231,183,.3);border-radius:8px;background:rgba(16,185,129,.12);color:#d1fae5;cursor:pointer}
+.seq-workbench{margin:16px 0;padding:16px;border:1px solid rgba(110,231,183,.28);border-radius:15px;background:linear-gradient(145deg,rgba(5,32,24,.92),rgba(4,18,14,.95))}.seq-workbench h3{margin:0 0 8px;color:#a7f3d0;font-size:14px}.seq-workbench p{font-size:10px;line-height:1.6;color:#a8c8b8}.seq-workbench .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.seq-workbench textarea{min-height:95px}.seq-workbench button{margin-top:8px}.seq-result{margin-top:12px;padding:12px;border-radius:10px;background:rgba(0,0,0,.28);font-size:11px;line-height:1.7;overflow-wrap:anywhere}.seq-result .diff{color:#fecaca;background:rgba(220,38,38,.22);border-radius:3px;padding:1px 2px;font-weight:900}.seq-result .same{color:#a7f3d0}.protein-beads{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.protein-beads span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 5px;border-radius:50%;background:rgba(16,185,129,.2);border:1px solid rgba(110,231,183,.4);font-size:9px;color:#d1fae5}
+@media(max-width:700px){.seq-workbench{padding:11px}.seq-workbench .form-row{grid-template-columns:1fr}}
+
+.rna-chain{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rna-codon{display:flex;gap:2px;padding:5px;border:1px solid rgba(103,232,249,.25);border-radius:8px;background:rgba(8,47,73,.25)}.rna-base{display:inline-flex;align-items:center;justify-content:center;width:21px;height:24px;border-radius:4px;font:800 11px Consolas,monospace;color:#ecfeff;background:rgba(8,145,178,.24)}.rna-base.a{background:rgba(16,185,129,.24);color:#a7f3d0}.rna-base.u{background:rgba(59,130,246,.25);color:#bfdbfe}.rna-base.g{background:rgba(245,158,11,.24);color:#fde68a}.rna-base.c{background:rgba(168,85,247,.24);color:#e9d5ff}.mutation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.mutation-kind{padding:9px;border-radius:9px;border:1px solid rgba(110,231,183,.2);background:rgba(2,20,14,.45)}.mutation-kind strong{display:block;color:#a7f3d0;font-size:11px}.mutation-kind span{display:block;font-size:17px;font-weight:900;color:#f8fafc;margin-top:3px}.mutation-note{padding:8px;border-left:3px solid #f59e0b;background:rgba(120,53,15,.14);color:#fde68a;border-radius:5px;margin-top:8px}.protein-beads span.hydrophobic{border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.18)}.protein-beads span.polar{border-color:rgba(96,165,250,.65);background:rgba(59,130,246,.16)}.protein-beads span.special{border-color:rgba(244,114,182,.65);background:rgba(236,72,153,.16)}
+@media(max-width:700px){.mutation-grid{grid-template-columns:1fr}.rna-base{width:19px}}
 
 </style>
 </head>
@@ -1569,7 +1580,7 @@ td { color: var(--ink); }
 <div class="guide-modal-overlay" id="guideModalOverlay" onclick="if(event.target===this) closeGuideModal()">
   <div class="guide-modal-card">
     <div class="guide-modal-head">
-      <h3 class="guide-modal-title">📘 BIOCASCAD v15.25 — HIZLI KULLANIM KILAVUZU</h3>
+      <h3 class="guide-modal-title">📘 BIOCASCAD v15.29 — HIZLI KULLANIM KILAVUZU</h3>
       <button type="button" class="secondary-btn del-btn" onclick="closeGuideModal()">✕ KAPAT</button>
     </div>
 
@@ -1617,7 +1628,7 @@ td { color: var(--ink); }
 <div class="auth-overlay" id="authOverlay">
   <div class="auth-card">
     <div class="auth-badge"><span class="live-dot"></span>KİŞİYE ÖZEL ŞİFRELİ HESAP</div>
-    <h1 class="auth-title">BIOCASCAD v15.25</h1>
+    <h1 class="auth-title">BIOCASCAD v15.29</h1>
     <p class="auth-desc">Kişisel çalışma alanınıza erişmek için kayıtlı e-posta bilgilerinizle giriş yapın, e-posta doğrulama bağlantısı ile hesap oluşturun veya misafir olarak özellikleri inceleyin.</p>
 
     <div class="auth-tabs" id="authTabsBar">
@@ -1735,7 +1746,7 @@ td { color: var(--ink); }
     <div class="brand-plaque">
       <div class="brand-top">
         <div class="brand-mark"><span class="live-dot"></span>BIOCASCAD</div>
-        <span class="brand-tag">LAB SUITE v15.25</span>
+        <span class="brand-tag">LAB SUITE v15.29</span>
       </div>
       <div class="header-sub">Dosya Tabanlı Analiz Motoru, Frameshift &amp; ORF, 3D İnsan Gen Simülasyonu, Motif &amp; Splice</div>
       <div class="pulse-line" id="sparkLine">Adım 1: Aşağıdan bir çalışma modülü seç veya dosya yükleyip tüm butonları dosya üzerinde kullan.</div>
@@ -1763,7 +1774,7 @@ td { color: var(--ink); }
   </div>
 
   <div class="boot-box" id="bootLog">
-    <div>[OK] Kişisel hesap, biyolojik simülasyonlar ve analiz araçları hazır (v15.25).</div>
+    <div>[OK] Kişisel hesap, biyolojik simülasyonlar ve analiz araçları hazır (v15.29).</div>
   </div>
 
   <section class="module-launcher" aria-labelledby="moduleLauncherTitle">
@@ -1788,6 +1799,7 @@ td { color: var(--ink); }
         <button type="button" class="module-filter" data-module-filter="lab" onclick="setBioModuleFilter('lab',this)">Laboratuvar</button>
       </div>
     </div>
+    <div id="globalSearchResults" class="global-search-results" aria-live="polite"></div>
 
     <div class="module-card-grid launcher-grid" id="moduleGrid">
       <button type="button" class="option-btn module-tile" data-category="bio" data-search="insan memeli anatomi organ doku hücre 3d" data-mode="Insan / Memeli" onclick="selectModule('Insan / Memeli', this)">
@@ -1918,6 +1930,26 @@ td { color: var(--ink); }
     <label for="seqInput">DİZİ / FASTA (Boş bırakılırsa aktif yüklü dosyadan otomatik alınır)</label>
     <textarea id="seqInput" placeholder="&gt;TP53_fragman&#10;ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea>
 
+    <section class="seq-workbench" id="sequenceWorkbench">
+      <h3>🧬 REFERANS ↔ ANALİZ DİZİSİ KARŞILAŞTIRMA</h3>
+      <p>Referans ve analiz DNA/RNA dizilerini gir. Araç global hizalama yapar; farklı bazları, ekleme/silmeleri ve hizalama koordinatlarını listeler. Protein çevirisi kodlayan DNA/RNA için ilk okuma çerçevesinden gösterilir; biyolojik etki yorumu tek başına kesin klinik sonuç değildir.</p>
+      <div class="form-row">
+        <div><label for="referenceSequenceInput">REFERANS DİZİ</label><textarea id="referenceSequenceInput" placeholder="ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea></div>
+        <div><label for="analysisSequenceInput">ANALİZ DİZİSİ</label><textarea id="analysisSequenceInput" placeholder="ATGGAGGAGCCGCAGTCAGATCCTAGC"></textarea></div>
+      </div>
+      <button type="button" class="run-btn" onclick="runReferenceComparison()">DİZİLERİ HİZALA VE FARKLARI GÖSTER</button>
+      <button type="button" class="secondary-btn" onclick="loadCurrentSequenceIntoComparison()">ANA DİZİYİ ANALİZ ALANINA AKTAR</button>
+      <div id="sequenceComparisonResult" class="seq-result" aria-live="polite">Karşılaştırma sonucu burada gösterilir.</div>
+      <div id="rnaProteinResult" class="seq-result" aria-live="polite">RNA zinciri ve protein çevirisi burada ayrı bölümlerde gösterilir.</div>
+      <div id="sequenceMutationResult" class="seq-result" aria-live="polite">Mutasyon türleri ve olası kodon/amino asit etkileri burada gösterilir.</div>
+      <div class="seq-result" style="border:1px solid rgba(110,231,183,.25)">
+        <b>PROTEİN 3D GÖRÜNTÜLEME</b>
+        <p style="margin:6px 0">Karşılaştırma sonrası analiz dizisinin ilk okuma çerçevesinden elde edilen amino asit zincirini 3D sahnede incele. Model diziye bağlı şematik zincir görünümüdür; deneysel protein katlanma yapısı değildir.</p>
+        <button type="button" class="run-btn" onclick="openProteinSequence3D()">🧬 ANALİZ PROTEİNİNİ 3D GÖSTER</button>
+        <div id="protein3DSequenceStatus" style="margin-top:7px;color:#a7f3d0;font-size:10px">Önce iki DNA/RNA dizisini karşılaştır.</div>
+      </div>
+    </section>
+
     <div style="margin-top:12px">
       <label for="customDataInput">SAYISAL / ÖLÇÜM VERİSİ (İki grubu / ile ayırabilirsin: örn. 10, 11, 12 / 22, 24, 23)</label>
       <textarea id="customDataInput" placeholder="12.4, 13.1, 12.8, 19.5"></textarea>
@@ -1996,14 +2028,14 @@ td { color: var(--ink); }
 
   <div class="status-bar">
     <span id="selectedStatus">Modül: Yok</span>
-    <span>BIOCASCAD v15.25</span>
+    <span>BIOCASCAD v15.29</span>
   </div>
 </div>
 
 <script>
 (function() {
   /* Her güncellemede bu değeri artır (ör: "15.2.0" -> "15.3.0") */
-  var APP_BUILD_VERSION = "15.25.0";
+  var APP_BUILD_VERSION = "15.29.0";
   var BUILD_VERSION_KEY = "biocascade_app_build_version";
   var TAB_SESSION_KEY = "biocascade_v150_tab_session";
 
@@ -3067,9 +3099,11 @@ td { color: var(--ink); }
       }
 
       if (remoteVersion && remoteVersion !== APP_BUILD_VERSION) {
-        try { localStorage.setItem(BUILD_VERSION_KEY, remoteVersion); } catch (e3) {}
-        if (activeUser || isGuestSession) {
-          await lockAppNow("Yeni sürüm (v" + remoteVersion + ") yayınlandı");
+        var localParts=APP_BUILD_VERSION.split(".").map(Number), remoteParts=remoteVersion.split(".").map(Number), remoteIsNewer=false;
+        for(var vi=0;vi<Math.max(localParts.length,remoteParts.length);vi++){var lv=localParts[vi]||0,rv=remoteParts[vi]||0;if(rv>lv){remoteIsNewer=true;break;}if(rv<lv)break;}
+        if(remoteIsNewer){
+          try { localStorage.setItem(BUILD_VERSION_KEY, remoteVersion); } catch (e3) {}
+          if (activeUser || isGuestSession) await lockAppNow("Yeni sürüm (v" + remoteVersion + ") yayınlandı");
         }
       }
     } finally {
@@ -4378,7 +4412,7 @@ td { color: var(--ink); }
     var entries = getFilteredSortedEntries(fObj);
     if (!entries.length) { setFb("Dışa aktarılacak satır yok."); return; }
     var out = {
-      application: "BIOCASCAD", version: "v15.25", exportedAt: new Date().toISOString(),
+      application: "BIOCASCAD", version: "v15.29", exportedAt: new Date().toISOString(),
       sourceFile: fObj.name, rowCount: entries.length,
       records: entries.map(function(e) {
         return { row: e.origIdx + 1, label: e.item.label, sequence: e.item.seq || "", values: e.item.values || "", mean: e.item.mean, outlierCandidate: !!e.item.hasOutlier, note: e.item.note || "" };
@@ -5129,13 +5163,13 @@ td { color: var(--ink); }
 
 
   // BIOCASCAD modüle özel 3D simülasyon motoru (mevcut analiz ve oturum akışından bağımsız).
-  var bioModule3DState = { renderer:null, scene:null, camera:null, group:null, raf:null, dragging:false, px:0, py:0, autoRotate:true, mode:null, variant:"fungus", resizeHandler:null, geneLocus:null, showGeneChromosome:false, guidedStage:0, geneTranscriptInfo:null, geneSequenceInfo:null };
+  var bioModule3DState = { renderer:null, scene:null, camera:null, group:null, raf:null, dragging:false, px:0, py:0, autoRotate:true, mode:null, variant:"fungus", resizeHandler:null, geneLocus:null, showGeneChromosome:false, guidedStage:0, geneTranscriptInfo:null, geneSequenceInfo:null, peptide:[] };
   var humanGeneChr3DState={renderer:null,scene:null,camera:null,group:null,raf:null,resizeHandler:null};
   var BIO3D_INFO = {
     "Bitki / Eksplant": {title:"🌿 BİTKİ HÜCRESİ VE BİTKİ ANATOMİSİ", heading:"Bitki yapısı", desc:"Bitki modelinde gövde, kök, yaprak ve çiçek yapıları birlikte gösterilir. Yapraklardaki yeşil yapılar kloroplastları temsil eder; damar çizgileri yaprak içindeki iletim dokusunu görselleştirir.", details:"Eğitsel şematik modeldir; gerçek ölçekte anatomik veya mikroskobik görüntü değildir."},
     "Mantar / Mikrop": {title:"🍄 MANTAR / MİKROP 3D SİMÜLASYONU", heading:"Hif, miselyum ve sporlar", desc:"Dallanmış hif ağı miselyumu, uç ve çevre kısımlardaki küresel yapılar sporları temsil eder. Model, maya ve küf mantarlarının temel yapısal farklarını anlatmak için hazırlanmış görsel bir temsildir.", details:"Model biyolojik yapıların eğitim amaçlı temsili olup kültür veya çoğaltma talimatı içermez."},
     "Virus / Vektor": {title:"🦠 VİRÜS / VEKTÖR 3D SİMÜLASYONU", heading:"Virüs parçacığı", desc:"Merkezde kapsid ve genomu temsil eden yapı, çevresinde zarf ve yüzey çıkıntıları bulunur. Katmanlar virüsün temel mimarisini görselleştirir.", details:"Şematik modeldir; belirli bir virüsün gerçek atomik yapısını veya enfektivitesini temsil etmez."},
-    "Mutasyon & Zincir": {title:"🧬 DNA / KROMOZOM / PROTEİN 3D SİMÜLASYONU", heading:"Genetik bilgi ve protein", desc:"DNA çift sarmalı, kromozomun paketlenmiş yapısı ve protein zincirinin katlanma temsili arasında seçim yapabilirsiniz. Mevcut dizi, ORF, kodon ve mutasyon araçları uygulamanın çalışma alanında korunur.", details:"Konum sorgusu Ensembl kayıtlarına dayanır. Organizma veya gen için kayıt bulunamazsa uygulama tahmini koordinat üretmez."},
+    "Mutasyon & Zincir": {title:"🧬 DNA / KROMOZOM / PROTEİN 3D SİMÜLASYONU", heading:"Genetik bilgi ve protein", desc:"DNA çift sarmalı, kromozomun paketlenmiş yapısı ve analiz dizisinden üretilen amino asit zincirinin 3D şematik modeli arasında seçim yapabilirsiniz. Protein modeli diziye bağlı görsel temsildir; deneysel atomik yapı veya doğrulanmış katlanma tahmini değildir.", details:"Konum sorgusu Ensembl kayıtlarına dayanır. Organizma veya gen için kayıt bulunamazsa uygulama tahmini koordinat üretmez."},
     "Lab Protokol Kalkani": {title:"🧪 LABORATUVAR GÜVENLİĞİ VE EKİPMAN 3D", heading:"Laboratuvar ortamı", desc:"Temel laboratuvar cam malzemesi, mikroskop ve kişisel koruyucu ekipman temsillerini seçebilirsiniz. Görsel, güvenlik ve kalite kontrol farkındalığı içindir.", details:"Bu ekran yalnızca eğitim amaçlıdır; biyolojik materyal üretme, çoğaltma veya işleme protokolü içermez."}
   };
 
@@ -5300,10 +5334,22 @@ td { color: var(--ink); }
     return true;
   }
   function bio3dBuildProtein(THREE,g){
-    var colors=[0x38bdf8,0x34d399,0xf59e0b,0xf472b6,0xa78bfa],pts=[];
-    for(var i=0;i<48;i++){var t=i*.43;pts.push([Math.sin(t)*(.35+.12*Math.sin(i*.17)),(i-24)*.047,Math.cos(t)*(.35+.12*Math.cos(i*.21))]);}
-    bio3dAddTube(THREE,g,pts,.055,bio3dMaterial(THREE,0x7dd3fc,.25));
-    pts.forEach(function(p,i){bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.075,14,12),bio3dMaterial(THREE,colors[i%colors.length],.28),p[0],p[1],p[2]);});
+    var peptide=(bioModule3DState.peptide||[]).filter(function(a){return a&&a!=="STOP"&&a!=="?";}).slice(0,180);
+    if(!peptide.length)peptide=["Met","Ala","Gly","Ser","Leu","Lys","Val","Thr","Phe","Asp","Arg","Pro"];
+    var hydrophobic={Ala:1,Val:1,Ile:1,Leu:1,Met:1,Phe:1,Trp:1,Pro:1},polar={Ser:1,Thr:1,Asn:1,Gln:1,Tyr:1,Cys:1,Asp:1,Glu:1,Lys:1,Arg:1,His:1};
+    var pts=[],n=peptide.length,scale=Math.min(1.35,Math.max(.55,28/Math.max(28,n)));
+    for(var i=0;i<n;i++){
+      var t=i*.72,segment=Math.floor(i/18),bend=Math.sin(i*.105)*.23+Math.cos(i*.047)*.12;
+      var radius=.38+.13*Math.sin(i*.31)+bend*.28;
+      var x=Math.cos(t)*radius+Math.sin(segment*.8)*.12;
+      var y=(i-(n-1)/2)*.035;
+      var z=Math.sin(t)*radius+Math.cos(segment*.8)*.12;
+      pts.push([x*scale,y*scale,z*scale]);
+    }
+    if(pts.length>1)bio3dAddTube(THREE,g,pts,.035,bio3dMaterial(THREE,0x7dd3fc,.28));
+    pts.forEach(function(p,i){var aa=peptide[i],color=hydrophobic[aa]?0xf59e0b:(polar[aa]?0x60a5fa:0xf472b6);var bead=bio3dAddMesh(THREE,g,new THREE.SphereGeometry(.055,14,12),bio3dMaterial(THREE,color,.24),p[0],p[1],p[2]);bead.userData={residue:aa,position:i+1};});
+    var title="Diziye bağlı şematik amino asit zinciri • "+peptide.length+" kalıntı";
+    g.userData={modelType:"sequence-derived-schematic-protein",residueCount:peptide.length,label:title};
   }
   function bio3dBuildMicroscope(THREE,g){
     var metal=bio3dMaterial(THREE,0xb8c7d9,.28),dark=bio3dMaterial(THREE,0x334155,.35),glass=bio3dMaterial(THREE,0x67e8f9,.2,true,.25),green=bio3dMaterial(THREE,0x34d399,.3);
@@ -5659,7 +5705,7 @@ td { color: var(--ink); }
     } else if(currentMode==="Virus / Vektor"){
       variantWrap.style.display="block";variantSelect.innerHTML="<option value='enveloped'>Zarflı virüs</option><option value='naked'>Zarfsız virüs</option><option value='phage'>Bakteriyofaj</option>";variantSelect.value="enveloped";bioModule3DState.variant="enveloped";
     } else if(currentMode==="Mutasyon & Zincir"){
-      variantWrap.style.display="block";variantSelect.innerHTML="<option value='dna'>DNA çift sarmalı</option><option value='chromosome'>Kromozom</option><option value='protein'>Protein zinciri / katlanma</option>";variantSelect.value=bioModule3DState.geneLocus?"chromosome":"dna";bioModule3DState.variant=variantSelect.value;
+      variantWrap.style.display="block";variantSelect.innerHTML="<option value='dna'>DNA çift sarmalı</option><option value='chromosome'>Kromozom</option><option value='protein'>Protein zinciri / şematik 3D</option>";variantSelect.value=(bioModule3DState.peptide&&bioModule3DState.peptide.length)?"protein":(bioModule3DState.geneLocus?"chromosome":"dna");bioModule3DState.variant=variantSelect.value;
     } else if(currentMode==="Lab Protokol Kalkani"){
       variantWrap.style.display="block";variantSelect.innerHTML="<option value='equipment'>Laboratuvar cam malzemesi</option><option value='microscope'>Mikroskop</option><option value='ppe'>Kişisel koruyucu ekipman</option>";variantSelect.value="equipment";bioModule3DState.variant="equipment";
     } else {variantWrap.style.display="none";bioModule3DState.variant="";}
@@ -5714,7 +5760,7 @@ td { color: var(--ink); }
     var fill=new THREE.DirectionalLight(0x5eead4,.75);fill.position.set(3,1,-3);st.scene.add(fill);
     st.group=buildBioModule3DModel(THREE,mode,st.variant);st.scene.add(st.group);st.mode=mode;st.autoRotate=true;
     st.group.rotation.x=-.08;st.group.rotation.y=.25;
-    el("bioModule3DStatus").textContent="MODEL AÇIK • "+mode.toUpperCase();
+    el("bioModule3DStatus").textContent=(mode==="Mutasyon & Zincir"&&st.variant==="protein"?"DİZİDEN TÜRETİLEN ŞEMATİK PROTEİN • "+(st.peptide||[]).length+" AA":"MODEL AÇIK • "+mode.toUpperCase());
     var stage=el("bioModule3DStage");
     stage.onpointerdown=function(e){st.dragging=true;st.px=e.clientX;st.py=e.clientY;try{stage.setPointerCapture(e.pointerId);}catch(x){}};
     stage.onpointermove=function(e){if(!st.dragging||!st.group)return;var dx=e.clientX-st.px,dy=e.clientY-st.py;st.px=e.clientX;st.py=e.clientY;st.group.rotation.y+=dx*.009;st.group.rotation.x+=dy*.009;};
@@ -5746,12 +5792,21 @@ td { color: var(--ink); }
     cards.forEach(function (card) {
       const categoryMatch = bioModuleFilter === "all" || card.dataset.category === bioModuleFilter;
       const textMatch = !query || ((card.dataset.search || "") + " " + card.innerText).toLocaleLowerCase("tr-TR").includes(query);
-      const show = categoryMatch && textMatch;
-      card.hidden = !show;
-      if (show) visible++;
+      const show = categoryMatch && textMatch; card.hidden = !show; if (show) visible++;
     });
-    const empty = document.getElementById("moduleEmptyState");
-    if (empty) empty.hidden = visible !== 0;
+    const empty = document.getElementById("moduleEmptyState"); if (empty) empty.hidden = visible !== 0;
+    const panel=document.getElementById("globalSearchResults");
+    if(panel){
+      if(!query){panel.classList.remove("open");panel.innerHTML="";return;}
+      const targets=Array.from(document.querySelectorAll("#workspace button, #workspace label, #workspace .dyn-title, #workspace h2, #workspace h3"));
+      const hits=targets.filter(function(node){return (node.innerText||node.textContent||"").toLocaleLowerCase("tr-TR").includes(query);}).slice(0,12);
+      let html="<b>Arama sonuçları</b><br>";
+      if(visible)html+="<span>Modül eşleşmesi: "+visible+"</span><br>";
+      if(hits.length){html+=hits.map(function(node,i){var label=(node.innerText||node.textContent||"").trim().replace(/\s+/g," ").slice(0,90);var id=node.id||"";return "<button type='button' data-search-hit='"+i+"'>"+esc(label)+"</button>";}).join("");}
+      else html+="<span>Çalışma alanında bu ifadeyle eşleşen araç yok. Modül adlarını ve araç başlıklarını da arayabilirsin.</span>";
+      panel.innerHTML=html;panel.classList.add("open");
+      panel.querySelectorAll("button[data-search-hit]").forEach(function(b){b.addEventListener("click",function(){var i=Number(b.getAttribute("data-search-hit")),node=hits[i];if(node){node.scrollIntoView({behavior:"smooth",block:"center"});if(node.focus)node.focus();}});});
+    }
   }
 
   function selectModule(mode, btn) {
@@ -6055,6 +6110,66 @@ td { color: var(--ink); }
         "<table><tr><th>Çerçeve</th><th>Başlangıç</th><th>Bitiş</th><th>Peptit</th><th>Durum</th></tr>" + rows + "</table>";
       setFb(orfs.length + " ORF adayı listelendi.", "En uzun ORF: +" + orfs[0].frame + " çerçevede " + orfs[0].aaLen + " aa");
     }, "Tüm ORF'ler listesi gizlendi.");
+  }
+
+  function cleanNucleotideInput(raw){return String(raw||"").replace(/^>.*$/gm,"").replace(/\s+/g,"").toUpperCase().replace(/[^ACGTUN]/g,"").replace(/U/g,"T");}
+  function loadCurrentSequenceIntoComparison(){var r=resolveEffectiveSeqInput(),s=r&&r.seq?r.seq:"";el("analysisSequenceInput").value=s;el("referenceSequenceInput").value=s;setFb("Aktif dizi karşılaştırma alanlarına aktarıldı.");}
+  function alignSequencesGlobal(a,b){
+    if(Math.max(a.length,b.length)>1400)throw new Error("Karşılaştırma güvenli tarayıcı performansı için en fazla 1.400 bazlık parçalarla yapılır.");
+    var n=a.length,m=b.length,cols=m+1,score=new Int32Array((n+1)*(m+1)),trace=new Uint8Array((n+1)*(m+1));
+    for(var i=1;i<=n;i++){score[i*cols]=-2*i;trace[i*cols]=1;}for(var j=1;j<=m;j++){score[j]=-2*j;trace[j]=2;}
+    for(var x=1;x<=n;x++)for(var y=1;y<=m;y++){var k=x*cols+y,diag=score[(x-1)*cols+y-1]+(a[x-1]===b[y-1]?2:-1),up=score[(x-1)*cols+y]-2,left=score[x*cols+y-1]-2;if(diag>=up&&diag>=left){score[k]=diag;trace[k]=0;}else if(up>=left){score[k]=up;trace[k]=1;}else{score[k]=left;trace[k]=2;}}
+    var aa=[],bb=[],x2=n,y2=m;while(x2>0||y2>0){var t=trace[x2*cols+y2];if(x2>0&&y2>0&&t===0){aa.push(a[--x2]);bb.push(b[--y2]);}else if(x2>0&&(y2===0||t===1)){aa.push(a[--x2]);bb.push("-");}else{aa.push("-");bb.push(b[--y2]);}}
+    return {a:aa.reverse().join(""),b:bb.reverse().join(""),score:score[n*cols+m]};
+  }
+  function translateAlignedProtein(seq){var rna=seq.replace(/T/g,"U");if(typeof translateRNA==="function")return translateRNA(rna);return [];}
+  function renderProteinBeads(peptide){var html="<div class='protein-beads'>";for(var i=0;i<peptide.length&&i<180;i++){var aa=peptide[i],kind=HYDROPHOBIC_AA[aa]?"hydrophobic":(POLAR_CHARGED_AA[aa]?"polar":"special");html+="<span class='"+kind+"' title='Amino asit "+(i+1)+" • "+esc(aa)+"'>"+esc(aa==="STOP"?"*":aa)+"</span>";}return html+"</div>";}
+  function renderRNAChain(rna){var html="<div class='rna-chain' aria-label='Kodonlara ayrılmış RNA zinciri'>";for(var i=0;i<rna.length;i+=3){html+="<span class='rna-codon' title='Kodon "+(Math.floor(i/3)+1)+"'>";for(var j=i;j<Math.min(i+3,rna.length);j++){var b=rna[j].toLowerCase();html+="<span class='rna-base "+b+"'>"+rna[j]+"</span>";}html+="</span>";}return html+"</div>";}
+  function classifyMutationEffects(ref,alt,alignedA,alignedB){
+    var rows=[],sub=0,ins=0,del=0,frameNotes=[];
+    for(var i=0;i<alignedA.length;){if(alignedA[i]===alignedB[i]){i++;continue;}var j=i,aa="",bb="";while(j<alignedA.length&&alignedA[j]!==alignedB[j]){aa+=alignedA[j];bb+=alignedB[j];j++;}
+      if(aa.indexOf("-")>=0||bb.indexOf("-")>=0){var aCount=(bb.match(/[^-]/g)||[]).length,bCount=(aa.match(/[^-]/g)||[]).length;var type=aa.indexOf("-")>=0?"Ekleme":"Silme";if(type==="Ekleme")ins+=aCount;else del+=bCount;var delta=aCount-bCount;rows.push({type:type,from:aa,to:bb,frame:delta%3!==0?"Okuma çerçevesi kayması olası":"Üçün katı uzunluk değişimi; çerçeve korunabilir"});if(delta%3!==0)frameNotes.push(type+" uzunluğu 3'ün katı değil; aşağı akış kodonları değişebilir.");}
+      else {sub+=bb.length;rows.push({type:"Baz değişimi",from:aa,to:bb,frame:"Kodon/amino asit etkisi ilk okuma çerçevesinde ayrıca kontrol edildi"});}
+      i=j;
+    }
+    return {rows:rows,sub:sub,ins:ins,del:del,frameNotes:frameNotes};
+  }
+  function renderMutationEffects(ref,alt,p1,p2,mutation){
+    var aaChanges=[];for(var i=0;i<Math.max(p1.length,p2.length);i++){var a=p1[i]||"—",b=p2[i]||"—";if(a!==b)aaChanges.push("#"+(i+1)+" "+a+" → "+b);}
+    var rows=mutation.rows.slice(0,80).map(function(r){return "<li><b>"+esc(r.type)+"</b>: "+esc(r.from)+" → "+esc(r.to)+" <small>• "+esc(r.frame)+"</small></li>";}).join("");
+    var total=mutation.sub+mutation.ins+mutation.del;
+    var html="<b>Mutasyon türleri — ayrı değerlendirme</b><div class='mutation-grid'><div class='mutation-kind'><strong>BAZ DEĞİŞİMİ</strong><span>"+mutation.sub+"</span></div><div class='mutation-kind'><strong>EKLEME</strong><span>"+mutation.ins+"</span></div><div class='mutation-kind'><strong>SİLME</strong><span>"+mutation.del+"</span></div></div>";
+    html+="<b>Hizalamada saptanan olaylar</b>"+(rows?"<ol>"+rows+"</ol>":"<p>Fark saptanmadı.</p>");
+    html+="<b>İlk okuma çerçevesindeki amino asit değişimleri</b><p>"+esc(aaChanges.join(" • ")||"Çeviri çıktısında fark saptanmadı")+"</p>";
+    if(mutation.frameNotes.length)html+="<div class='mutation-note'>"+esc(mutation.frameNotes.join(" "))+"</div>";
+    html+="<small>Bu sınıflandırma girilen parçaların global hizalamasına dayanır. Gerçek biyolojik etki için doğru transkript, kodlayan zincir, okuma çerçevesi ve varyant anotasyonu gerekir.</small>";
+    return html;
+  }
+  function openProteinSequence3D(){
+    if(!requireRegisteredUser("Protein 3D zincir görüntüleme"))return;
+    var peptide=bioModule3DState.peptide||[];
+    if(!peptide.length){var status=el("protein3DSequenceStatus");if(status)status.textContent="Önce referans ve analiz dizilerini karşılaştırarak amino asit zinciri oluştur.";return;}
+    currentMode="Mutasyon & Zincir";bioModule3DState.peptide=peptide.slice(0,180);openBioModule3D();
+  }
+  function runReferenceComparison(){
+    if(!requireRegisteredUser("Referans ve Analiz DNA Karşılaştırması"))return;
+    var ref=cleanNucleotideInput(el("referenceSequenceInput").value),alt=cleanNucleotideInput(el("analysisSequenceInput").value),out=el("sequenceComparisonResult"),bio=el("rnaProteinResult"),mutOut=el("sequenceMutationResult");
+    if(!ref||!alt){out.textContent="Lütfen iki alana da DNA/RNA dizisi gir.";bio.textContent="RNA/protein çıktısı için iki dizi gereklidir.";mutOut.textContent="Mutasyon sınıflandırması için iki dizi gereklidir.";return;}
+    try{
+      var al=alignSequencesGlobal(ref,alt),ra=al.a,rb=al.b,posR=0,posA=0,changes=[],diffHtmlA="",diffHtmlB="",matches=0,subs=0,ins=0,dels=0;
+      for(var i=0;i<ra.length;i++){var x=ra[i],y=rb[i],different=x!==y;if(x!=="-")posR++;if(y!=="-")posA++;if(!different)matches++;else{var kind=x==="-"?"Ekleme":(y==="-"?"Silme":"Baz değişimi");if(kind==="Ekleme")ins++;else if(kind==="Silme")dels++;else subs++;if(changes.length<300)changes.push({kind:kind,refPos:x==="-"?"—":posR,altPos:y==="-"?"—":posA,from:x,to:y,align:i+1});}
+        diffHtmlA+=different?"<span class='diff'>"+x+"</span>":"<span class='same'>"+x+"</span>";diffHtmlB+=different?"<span class='diff'>"+y+"</span>":"<span class='same'>"+y+"</span>";
+      }
+      var identity=(matches/Math.max(1,ra.length)*100).toFixed(2),list=changes.length?changes.map(function(c){return "<li>"+c.kind+" • referans: "+c.refPos+" • analiz: "+c.altPos+" • "+c.from+" → "+c.to+"</li>";}).join(""):"<li>Hizalamada fark bulunmadı.</li>";
+      out.innerHTML="<b>Hizalama özeti</b><br>Benzerlik: "+identity+"% • Baz değişimi: "+subs+" • Ekleme: "+ins+" • Silme: "+dels+"<br>Referans: "+ref.length+" nt • Analiz: "+alt.length+" nt<br><b>Hizalanmış referans</b><div style='overflow-wrap:anywhere;word-break:break-all'>"+diffHtmlA+"</div><b>Hizalanmış analiz</b><div style='overflow-wrap:anywhere;word-break:break-all'>"+diffHtmlB+"</div><b>Fark konumları (en fazla 300 kayıt)</b><ol>"+list+"</ol><small>Konumlar girilen referans/analiz parçalarına göredir; kromozom koordinatı değildir. Tekrarlı bölgelerde hizalama eşit skorlu alternatifler içerebilir.</small>";
+      var p1=translateAlignedProtein(ref),p2=translateAlignedProtein(alt),aaDiff=[];for(var q=0;q<Math.max(p1.length,p2.length);q++)if((p1[q]||"—")!==(p2[q]||"—"))aaDiff.push("#"+(q+1)+" "+(p1[q]||"—")+" → "+(p2[q]||"—"));
+      bioModule3DState.peptide=p2.filter(function(a){return a!=="STOP"&&a!=="?";}).slice(0,180);
+      var refRNA=ref.replace(/T/g,"U"),altRNA=alt.replace(/T/g,"U");
+      bio.innerHTML="<b>1. RNA zinciri — ayrı görünüm (5′ → 3′)</b><br><b>Referans mRNA varsayımı:</b> "+esc(refRNA)+renderRNAChain(refRNA)+"<b>Analiz RNA:</b> "+esc(altRNA)+renderRNAChain(altRNA)+"<small>DNA girdisinde T→U dönüşümü, girilen zincirin kodlayan zincir olduğu varsayımıyla yapılır. DNA kalıp zincirse gerçek mRNA komplementer yön ve zincir bilgisiyle kurulmalıdır.</small><hr style='border-color:rgba(110,231,183,.2);margin:10px 0'><b>2. Amino asit / protein zinciri</b><br><b>Referans peptit:</b> "+esc(p1.join("–")||"Çeviri üretilemedi")+renderProteinBeads(p1)+"<b>Analiz peptit:</b> "+esc(p2.join("–")||"Çeviri üretilemedi")+renderProteinBeads(p2)+"<b>Amino asit farkları:</b> "+esc(aaDiff.join(", ")||"İlk çerçevede fark yok")+"<small>İlk okuma çerçevesi çevirisidir; gerçek transkript, ekzon yapısı, başlangıç kodonu ve genin doğru okuma çerçevesi ayrıca doğrulanmalıdır.</small>";
+      var mutation=classifyMutationEffects(ref,alt,ra,rb);mutOut.innerHTML=renderMutationEffects(ref,alt,p1,p2,mutation);
+      var status=el("protein3DSequenceStatus");if(status)status.textContent=bioModule3DState.peptide.length?"3D için analiz zinciri hazır: "+bioModule3DState.peptide.length+" amino asit kalıntısı.":"İlk çerçevede gösterilebilir amino asit kalıntısı bulunamadı.";
+      setFb("Referans–analiz hizalaması tamamlandı.",subs+" baz değişimi, "+ins+" ekleme, "+dels+" silme.");
+    }catch(e){out.textContent="Karşılaştırma yapılamadı: "+e.message;}
   }
 
   function mutateSeq(seq, pos1, type, val) {
@@ -6405,7 +6520,7 @@ td { color: var(--ink); }
     var lines = [
       "BIOCASCAD ÇALIŞMA RAPORU", "", "RAPOR BİLGİLERİ",
       "Tarih: " + new Date().toLocaleString("tr-TR"),
-      "Kullanıcı: " + (activeUser ? activeUser.name : "Misafir"), "Uygulama: v15.25",
+      "Kullanıcı: " + (activeUser ? activeUser.name : "Misafir"), "Uygulama: v15.29",
       "", "ÇALIŞMA BİLGİLERİ",
       "Modül: " + (currentMode || "Seçilmedi"),
       "Tür: " + (el("speciesSelect") ? el("speciesSelect").value : ""),
@@ -6578,7 +6693,7 @@ td { color: var(--ink); }
     if (!requireRegisteredUser("Yedek İndirme")) return;
     var payload = {
       application: "BIOCASCAD",
-      version: "v15.25",
+      version: "v15.29",
       exportedAt: new Date().toISOString(),
       owner: activeUser ? activeUser.name : "",
       activeModule: currentMode || "",
@@ -6744,6 +6859,10 @@ td { color: var(--ink); }
   window.togglePassVisibility = togglePassVisibility;
   window.openGuideModal = openGuideModal;
   window.closeGuideModal = closeGuideModal;
+  // v15.29 fix: expose sequence-workbench handlers used by inline onclick attributes.
+  window.runReferenceComparison = runReferenceComparison;
+  window.loadCurrentSequenceIntoComparison = loadCurrentSequenceIntoComparison;
+  window.openProteinSequence3D = openProteinSequence3D;
 
   var introDismissed = false;
   var introAnimId = null;
@@ -6774,7 +6893,7 @@ td { color: var(--ink); }
       "5'-ATG GAG GAG CCG CAG TCA GAT-3'",
       "5'-GCT AGC TTA CGG ATC GTA CCG-3'",
       "5'-TAA GGC CTA ACG TCA TGA GCC-3'",
-      "BIOCASCAD v15.25 • HAZIR"
+      "BIOCASCAD v15.29 • HAZIR"
     ];
 
     function frame(now) {
