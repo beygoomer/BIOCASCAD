@@ -1496,6 +1496,47 @@ td { color: var(--ink); }
 .seq-quick-guide small{display:block;color:#b8cbd0;font-size:10px;line-height:1.45}
 .sequence-view-switch button[aria-pressed="true"]{border-color:rgba(110,231,183,.7);background:rgba(16,185,129,.18);color:#d1fae5}
 #directProteinSequenceInput{min-height:74px;width:100%;resize:vertical}
+
+
+/* v15.29.7 — masaüstü tam genişlik düzeni; mobil düzen ve işlevler korunur */
+@media (min-width: 1100px) {
+  html, body { width: 100%; min-width: 0; }
+  body {
+    padding: clamp(10px, 1.15vw, 22px) !important;
+    overflow-x: hidden;
+  }
+  .container {
+    display: none;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+    padding: clamp(18px, 1.65vw, 30px) !important;
+    border-radius: 20px !important;
+  }
+  .workspace,
+  .module-launcher,
+  .dyn-box,
+  .seq-workbench {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .launcher-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+@media (min-width: 1600px) {
+  body { padding: 14px 1vw !important; }
+  .container { padding: 30px 34px !important; }
+  .launcher-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1100px) and (max-width: 1350px) {
+  .container { padding: 18px !important; }
+}
+@media (max-width: 1099px) {
+  /* Tablet ve telefon: önceki duyarlı yerleşim aynen korunur. */
+  .container { max-width: 100%; }
+}
+
 </style>
 </head>
 <body>
